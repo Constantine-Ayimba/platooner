@@ -1,0 +1,276 @@
+Platooner::logVehicleData - Vehicle [6]: speed -  1.4822e-322, distance to PL - 3.31556e-316
+Event 908,792
+
+** Event #908478  t=46.496  Autopista.car[1].udpApp[0] (Platooner, id=467)  on selfmsg recordData (omnetpp::cMessage, id=32601)
+
+INFO (Platooner)Autopista.car[1].udpApp[0]: Platooner::sendCarPacket - Sending frame[414]
+INFO (Platooner)Autopista.car[1].udpApp[0]: Platooner::logVehicleData - Vehicle [0]: speed -  1.4822e-322, distance to PL - 3.14526e-316
+
+INFO (UDP)Autopista.car[1].udp: Sending app packet CarPack over IPv4.
+** Event #908483  t=46.496  Autopista.car[1].networkLayer.ip (IPv4, id=483)  on CarPack (inet::UDPPacket, id=880415)
+
+INFO (IPv4)Autopista.car[1].networkLayer.ip: Received (inet::UDPPacket)CarPack from upper layer.
+DETAIL (IPv4)Autopista.car[1].networkLayer.ip: Sending datagram (inet::IPv4Datagram)CarPack with destination = 192.168.0.1
+INFO (IPv4)Autopista.car[1].networkLayer.ip: Routing (inet::IPv4Datagram)CarPack with destination = 192.168.0.1, output interface = wlan, next hop address = <unspec>
+INFO (IPv4)Autopista.car[1].networkLayer.ip: Sending (inet::IPv4Datagram)CarPack to output interface = wlan.
+** Event #908484  t=46.496  Autopista.car[1].lteNic.ip2lte (IP2lte, id=472)  on CarPack (inet::IPv4Datagram, id=880417)
+
+INFO (IP2lte)Autopista.car[1].lteNic.ip2lte: LteIp: message from transport: send to stack
+INFO (IP2lte)Autopista.car[1].lteNic.ip2lte: Src IP : 10.0.1.206
+INFO (IP2lte)Autopista.car[1].lteNic.ip2lte: Dst IP : 192.168.0.1
+INFO (IP2lte)Autopista.car[1].lteNic.ip2lte: Src Port : 1025
+INFO (IP2lte)Autopista.car[1].lteNic.ip2lte: Dst Port : 3001
+INFO (IP2lte)Autopista.car[1].lteNic.ip2lte: Seq Num  : 414
+INFO (IP2lte)Autopista.car[1].lteNic.ip2lte: Header Size : 28
+** Event #908485  t=46.496  Autopista.car[1].lteNic.pdcpRrc (LtePdcpRrcUe, id=473)  on CarPack (inet::IPv4Datagram, id=880417)
+
+INFO (LtePdcpRrcUe)Autopista.car[1].lteNic.pdcpRrc: LtePdcp : Received packet CarPack from port DataPort$i
+INFO (LtePdcpRrcUe)Autopista.car[1].lteNic.pdcpRrc: LteRrc : Received CID request for Traffic [ Source: 10.0.1.206@1025 Destination: 192.168.0.1@3001 ]
+INFO (LtePdcpRrcUe)Autopista.car[1].lteNic.pdcpRrc: LteRrc : Assigned Lcid: 1
+INFO (LtePdcpRrcUe)Autopista.car[1].lteNic.pdcpRrc: LteRrc : Assigned Node ID: 1026
+INFO (LtePdcpRrcUe)Autopista.car[1].lteNic.pdcpRrc: LtePdcpRrcBase::getEntity - Using old PdcpEntity for Lcid: 1
+INFO (LtePdcpRrcUe)Autopista.car[1].lteNic.pdcpRrc: LtePdcp : Preparing to send BACKGROUND traffic
+INFO (LtePdcpRrcUe)Autopista.car[1].lteNic.pdcpRrc: LtePdcp : Packet size 69 Bytes
+INFO (LtePdcpRrcUe)Autopista.car[1].lteNic.pdcpRrc: LtePdcp : Sending packet LtePdcpPdu on port UM_Sap$o
+** Event #908486  t=46.496  Autopista.car[1].lteNic.rlc.um (LteRlcUmRealistic, id=479)  on LtePdcpPdu (LtePdcpPdu, id=880421)
+
+INFO (LteRlcUmRealistic)Autopista.car[1].lteNic.rlc.um: LteRlcUm : Received packet LtePdcpPdu from port UM_Sap_up$i
+INFO (LteRlcUmRealistic)Autopista.car[1].lteNic.rlc.um: LteRlcUmRealistic::handleUpperMessage - Received packet LtePdcpPdu from upper layer, size 69
+INFO (LteRlcUmRealistic)Autopista.car[1].lteNic.rlc.um: LteRlcUmRealistic : Using old UmTxBuffer: 756 for node: 1026 for Lcid: 1
+INFO (LteRlcUmRealistic)Autopista.car[1].lteNic.rlc.um: LteRlcUmRealistic::handleUpperMessage - Sending message newDataPkt to port UM_Sap_down$o
+INFO (LteRlcUmRealistic)Autopista.car[1].lteNic.rlc.um: LteRlcUmRealistic::handleUpperMessage - Enque packet rlcUmPkt into the Tx Buffer
+INFO (LteRlcUmRealistic)Autopista.car[1].lteNic.rlc.um: 46.496 UmTxEntity::enque - bufferize new SDU
+** Event #908487  t=46.496  Autopista.car[1].lteNic.rlc.mux (LteRlcMux, id=481)  on newDataPkt (LteRlcPdu, id=880424)
+
+INFO (LteRlcMux)Autopista.car[1].lteNic.rlc.mux: LteRlcMux : Received packet newDataPkt from port UM_Sap$i
+INFO (LteRlcMux)Autopista.car[1].lteNic.rlc.mux: LteRlcMux : Sending packet newDataPkt to port RLC_to_MAC
+** Event #908488  t=46.496  Autopista.car[1].lteNic.mac (LteMacUeRealistic, id=475)  on newDataPkt (LteRlcPdu, id=880424)
+
+INFO (LteMacUeRealistic)Autopista.car[1].lteNic.mac: LteMacBase : Received packet newDataPkt from port RLC_to_MAC
+INFO (LteMacUeRealistic)Autopista.car[1].lteNic.mac: ctrlInfoToMacCid - dir[1] - ueId[1026] - lcid[1]
+INFO (LteMacUeRealistic)Autopista.car[1].lteNic.mac: LteMacBuffers : Using old buffer on node: 1026 for Lcid: 1, Space left in the Queue: 69
+
+** Event #908771  t=46.504  Autopista.eNodeB3.lteNic.pdcpRrc (LtePdcpRrcEnb, id=404)  on LtePdcpPdu (LtePdcpPdu, id=880761)
+
+INFO (LtePdcpRrcEnb)Autopista.eNodeB3.lteNic.pdcpRrc: LtePdcp : Received packet LtePdcpPdu from port UM_Sap$i
+INFO (LtePdcpRrcEnb)Autopista.eNodeB3.lteNic.pdcpRrc: LtePdcp : Received packet with CID 1
+INFO (LtePdcpRrcEnb)Autopista.eNodeB3.lteNic.pdcpRrc: LtePdcp : Packet size 69 Bytes
+INFO (LtePdcpRrcEnb)Autopista.eNodeB3.lteNic.pdcpRrc: LtePdcp : Sending packet CarPack on port DataPort$o
+** Event #908772  t=46.504  Autopista.eNodeB3.lteNic.ip2lte (IP2lte, id=403)  on CarPack (inet::IPv4Datagram, id=880763)
+
+INFO (IP2lte)Autopista.eNodeB3.lteNic.ip2lte: IP2lte::toIpEnb - message from stack: send to IP layer
+** Event #908773  t=46.504  Autopista.eNodeB3.trafficFlowFilter (TrafficFlowFilterSimplified, id=383)  on CarPack (inet::IPv4Datagram, id=880763)
+
+INFO (TrafficFlowFilterSimplified)Autopista.eNodeB3.trafficFlowFilter: TrafficFlowFilterSimplified::handleMessage - Received Packet:
+INFO (TrafficFlowFilterSimplified)Autopista.eNodeB3.trafficFlowFilter: name: CarPack
+INFO (TrafficFlowFilterSimplified)Autopista.eNodeB3.trafficFlowFilter: TrafficFlowFilterSimplified::handleMessage - Received datagram : CarPack - src[10.0.1.206] - dest[192.168.0.1]
+INFO (TrafficFlowFilterSimplified)Autopista.eNodeB3.trafficFlowFilter: TrafficFlowFilterSimplified::handleMessage - setting tft=-1
+** Event #908774  t=46.504  Autopista.eNodeB3.gtpUser (GtpUserSimplified, id=384)  on CarPack (inet::IPv4Datagram, id=880763)
+
+INFO (GtpUserSimplified)Autopista.eNodeB3.gtpUser: GtpUserSimplified::handleMessage - message from trafficFlowFilter
+INFO (GtpUserSimplified)Autopista.eNodeB3.gtpUser: GtpUserSimplified::handleFromTrafficFlowFilter - Received a tftMessage with flowId[-1]
+** Event #908775  t=46.504  Autopista.eNodeB3.udp (UDP, id=380)  on GtpUserMessage (GtpUserMsg, id=880767)
+
+INFO (UDP)Autopista.eNodeB3.udp: Sending app packet GtpUserMessage over IPv4.
+** Event #908776  t=46.504  Autopista.eNodeB3.networkLayer.ip (IPv4, id=387)  on GtpUserMessage (inet::UDPPacket, id=880769)
+
+INFO (IPv4)Autopista.eNodeB3.networkLayer.ip: Received (inet::UDPPacket)GtpUserMessage from upper layer.
+DETAIL (IPv4)Autopista.eNodeB3.networkLayer.ip: Sending datagram (inet::IPv4Datagram)GtpUserMessage with destination = 192.168.3.1
+INFO (IPv4)Autopista.eNodeB3.networkLayer.ip: Routing (inet::IPv4Datagram)GtpUserMessage with destination = 192.168.3.1, output interface = pppIf, next hop address = 192.168.5.1
+INFO (IPv4)Autopista.eNodeB3.networkLayer.ip: Sending (inet::IPv4Datagram)GtpUserMessage to output interface = pppIf.
+** Event #908777  t=46.504  Autopista.eNodeB3.pppIf.queue (DropTailQueue, id=414)  on GtpUserMessage (inet::IPv4Datagram, id=880771)
+
+** Event #908778  t=46.504  Autopista.eNodeB3.pppIf.ppp (PPP, id=415)  on GtpUserMessage (inet::IPv4Datagram, id=880771)
+
+INFO (PPP)Autopista.eNodeB3.pppIf.ppp: Received (inet::IPv4Datagram)GtpUserMessage from upper layer.
+INFO (PPP)Autopista.eNodeB3.pppIf.ppp: Transmission of (inet::PPPFrame)GtpUserMessage started.
+
+** Event #908792  t=46.5040000824  Autopista.eNodeB3.pppIf.ppp (PPP, id=415)  on selfmsg pppEndTxEvent (omnetpp::cMessage, id=50)
+
+INFO (PPP)Autopista.eNodeB3.pppIf.ppp: Transmission successfully completed.
+** Event #908793  t=46.5040001324  Autopista.pgw.ppp[2].ppp (PPP, id=159)  on GtpUserMessage (inet::PPPFrame, id=880774)
+
+INFO (PPP)Autopista.pgw.ppp[2].ppp: Received (inet::PPPFrame)GtpUserMessage from network.
+INFO (PPP)Autopista.pgw.ppp[2].ppp: Sending (inet::IPv4Datagram)GtpUserMessage to upper layer.
+** Event #908794  t=46.5040001324  Autopista.pgw.networkLayer.ip (IPv4, id=128)  on GtpUserMessage (inet::IPv4Datagram, id=880794)
+
+INFO (IPv4)Autopista.pgw.networkLayer.ip: Received (inet::IPv4Datagram)GtpUserMessage from network.
+DETAIL (IPv4)Autopista.pgw.networkLayer.ip: Received datagram `GtpUserMessage' with dest=192.168.3.1
+INFO (IPv4)Autopista.pgw.networkLayer.ip: Delivering (inet::IPv4Datagram)GtpUserMessage locally.
+** Event #908795  t=46.5040001324  Autopista.pgw.udp (UDP, id=125)  on GtpUserMessage (inet::UDPPacket, id=880796)
+
+INFO (UDP)Autopista.pgw.udp: Packet GtpUserMessage received from network, dest port 31
+INFO (UDP)Autopista.pgw.udp: Sending payload up to socket sockId=0
+** Event #908796  t=46.5040001324  Autopista.pgw.gtp_user (GtpUserSimplified, id=126)  on GtpUserMessage (GtpUserMsg, id=880798)
+
+INFO (GtpUserSimplified)Autopista.pgw.gtp_user: GtpUserSimplified::handleMessage - message from udp layer
+INFO (GtpUserSimplified)Autopista.pgw.gtp_user: GtpUserSimplified::handleFromUdp - Decapsulating and sending to local connection.
+** Event #908797  t=46.5040001324  Autopista.pgw.pppInterface.queue (DropTailQueue, id=164)  on CarPack (inet::IPv4Datagram, id=880800)
+
+** Event #908798  t=46.5040001324  Autopista.pgw.pppInterface.ppp (PPP, id=165)  on CarPack (inet::IPv4Datagram, id=880800)
+
+INFO (PPP)Autopista.pgw.pppInterface.ppp: Received (inet::IPv4Datagram)CarPack from upper layer.
+INFO (PPP)Autopista.pgw.pppInterface.ppp: Transmission of (inet::PPPFrame)CarPack started.
+** Event #908799  t=46.5040001924  Autopista.pgw.pppInterface.ppp (PPP, id=165)  on selfmsg pppEndTxEvent (omnetpp::cMessage, id=10)
+
+INFO (PPP)Autopista.pgw.pppInterface.ppp: Transmission successfully completed.
+** Event #908800  t=46.5040002424  Autopista.router.ppp[1].ppp (PPP, id=99)  on CarPack (inet::PPPFrame, id=880803)
+
+INFO (PPP)Autopista.router.ppp[1].ppp: Received (inet::PPPFrame)CarPack from network.
+INFO (PPP)Autopista.router.ppp[1].ppp: Sending (inet::IPv4Datagram)CarPack to upper layer.
+** Event #908801  t=46.5040002424  Autopista.router.networkLayer.ip (IPv4, id=76)  on CarPack (inet::IPv4Datagram, id=880805)
+
+INFO (IPv4)Autopista.router.networkLayer.ip: Received (inet::IPv4Datagram)CarPack from network.
+DETAIL (IPv4)Autopista.router.networkLayer.ip: Received datagram `CarPack' with dest=192.168.0.1
+INFO (IPv4)Autopista.router.networkLayer.ip: Routing (inet::IPv4Datagram)CarPack with destination = 192.168.0.1, output interface = ppp0, next hop address = <unspec>
+INFO (IPv4)Autopista.router.networkLayer.ip: Sending (inet::IPv4Datagram)CarPack to output interface = ppp0.
+** Event #908802  t=46.5040002424  Autopista.router.ppp[0].queue (DropTailQueue, id=92)  on CarPack (inet::IPv4Datagram, id=880805)
+
+** Event #908803  t=46.5040002424  Autopista.router.ppp[0].ppp (PPP, id=93)  on CarPack (inet::IPv4Datagram, id=880805)
+
+INFO (PPP)Autopista.router.ppp[0].ppp: Received (inet::IPv4Datagram)CarPack from upper layer.
+INFO (PPP)Autopista.router.ppp[0].ppp: Transmission of (inet::PPPFrame)CarPack started.
+
+** Event #908804  t=46.5040003024  Autopista.router.ppp[0].ppp (PPP, id=93)  on selfmsg pppEndTxEvent (omnetpp::cMessage, id=3)
+
+INFO (PPP)Autopista.router.ppp[0].ppp: Transmission successfully completed.
+** Event #908805  t=46.5040003524  Autopista.server.ppp[0].ppp (PPP, id=57)  on CarPack (inet::PPPFrame, id=880809)
+
+INFO (PPP)Autopista.server.ppp[0].ppp: Received (inet::PPPFrame)CarPack from network.
+INFO (PPP)Autopista.server.ppp[0].ppp: Sending (inet::IPv4Datagram)CarPack to upper layer.
+** Event #908806  t=46.5040003524  Autopista.server.networkLayer.ip (IPv4, id=44)  on CarPack (inet::IPv4Datagram, id=880811)
+
+INFO (IPv4)Autopista.server.networkLayer.ip: Received (inet::IPv4Datagram)CarPack from network.
+DETAIL (IPv4)Autopista.server.networkLayer.ip: Received datagram `CarPack' with dest=192.168.0.1
+INFO (IPv4)Autopista.server.networkLayer.ip: Delivering (inet::IPv4Datagram)CarPack locally.
+ERROR (IPv4)Autopista.server.networkLayer.ip: Transport protocol ID=17 not connected, discarding packet
+DETAIL (ICMP)Autopista.server.networkLayer.icmp: Autopista.server.networkLayer.icmp: sending ICMP error ICMP-error-#2305-type3-code2
+INFO (ICMP)Autopista.server.networkLayer.icmp: Autopista.server.networkLayer.icmp: Sending (inet::ICMPMessage)ICMP-error-#2305-type3-code2 to lower layer.
+** Event #908807  t=46.5040003524  Autopista.server.networkLayer.ip (IPv4, id=44)  on ICMP-error-#2305-type3-code2 (inet::ICMPMessage, id=880813)
+
+INFO (IPv4)Autopista.server.networkLayer.ip: Received (inet::ICMPMessage)ICMP-error-#2305-type3-code2 from upper layer.
+DETAIL (IPv4)Autopista.server.networkLayer.ip: Sending datagram (inet::IPv4Datagram)ICMP-error-#2305-type3-code2 with destination = 10.0.1.206
+INFO (IPv4)Autopista.server.networkLayer.ip: Routing (inet::IPv4Datagram)ICMP-error-#2305-type3-code2 with destination = 10.0.1.206, output interface = ppp0, next hop address = 192.168.0.2
+INFO (IPv4)Autopista.server.networkLayer.ip: Sending (inet::IPv4Datagram)ICMP-error-#2305-type3-code2 to output interface = ppp0.
+** Event #908808  t=46.5040003524  Autopista.server.ppp[0].queue (DropTailQueue, id=56)  on ICMP-error-#2305-type3-code2 (inet::IPv4Datagram, id=880815)
+
+** Event #908809  t=46.5040003524  Autopista.server.ppp[0].ppp (PPP, id=57)  on ICMP-error-#2305-type3-code2 (inet::IPv4Datagram, id=880815)
+
+INFO (PPP)Autopista.server.ppp[0].ppp: Received (inet::IPv4Datagram)ICMP-error-#2305-type3-code2 from upper layer.
+INFO (PPP)Autopista.server.ppp[0].ppp: Transmission of (inet::PPPFrame)ICMP-error-#2305-type3-code2 started.
+** Event #908810  t=46.5040004028  Autopista.server.ppp[0].ppp (PPP, id=57)  on selfmsg pppEndTxEvent (omnetpp::cMessage, id=1)
+
+INFO (PPP)Autopista.server.ppp[0].ppp: Transmission successfully completed.
+** Event #908811  t=46.5040004528  Autopista.router.ppp[0].ppp (PPP, id=93)  on ICMP-error-#2305-type3-code2 (inet::PPPFrame, id=880818)
+
+INFO (PPP)Autopista.router.ppp[0].ppp: Received (inet::PPPFrame)ICMP-error-#2305-type3-code2 from network.
+INFO (PPP)Autopista.router.ppp[0].ppp: Sending (inet::IPv4Datagram)ICMP-error-#2305-type3-code2 to upper layer.
+** Event #908812  t=46.5040004528  Autopista.router.networkLayer.ip (IPv4, id=76)  on ICMP-error-#2305-type3-code2 (inet::IPv4Datagram, id=880820)
+
+INFO (IPv4)Autopista.router.networkLayer.ip: Received (inet::IPv4Datagram)ICMP-error-#2305-type3-code2 from network.
+DETAIL (IPv4)Autopista.router.networkLayer.ip: Received datagram `ICMP-error-#2305-type3-code2' with dest=10.0.1.206
+INFO (IPv4)Autopista.router.networkLayer.ip: Routing (inet::IPv4Datagram)ICMP-error-#2305-type3-code2 with destination = 10.0.1.206, output interface = ppp1, next hop address = 192.168.1.2
+INFO (IPv4)Autopista.router.networkLayer.ip: Sending (inet::IPv4Datagram)ICMP-error-#2305-type3-code2 to output interface = ppp1.
+** Event #908813  t=46.5040004528  Autopista.router.ppp[1].queue (DropTailQueue, id=98)  on ICMP-error-#2305-type3-code2 (inet::IPv4Datagram, id=880820)
+
+** Event #908814  t=46.5040004528  Autopista.router.ppp[1].ppp (PPP, id=99)  on ICMP-error-#2305-type3-code2 (inet::IPv4Datagram, id=880820)
+
+INFO (PPP)Autopista.router.ppp[1].ppp: Received (inet::IPv4Datagram)ICMP-error-#2305-type3-code2 from upper layer.
+INFO (PPP)Autopista.router.ppp[1].ppp: Transmission of (inet::PPPFrame)ICMP-error-#2305-type3-code2 started.
+** Event #908815  t=46.5040005032  Autopista.router.ppp[1].ppp (PPP, id=99)  on selfmsg pppEndTxEvent (omnetpp::cMessage, id=4)
+
+INFO (PPP)Autopista.router.ppp[1].ppp: Transmission successfully completed.
+** Event #908816  t=46.5040005532  Autopista.pgw.pppInterface.ppp (PPP, id=165)  on ICMP-error-#2305-type3-code2 (inet::PPPFrame, id=880824)
+
+INFO (PPP)Autopista.pgw.pppInterface.ppp: Received (inet::PPPFrame)ICMP-error-#2305-type3-code2 from network.
+INFO (PPP)Autopista.pgw.pppInterface.ppp: Sending (inet::IPv4Datagram)ICMP-error-#2305-type3-code2 to upper layer.
+** Event #908817  t=46.5040005532  Autopista.pgw.trafficFlowFilter (TrafficFlowFilterSimplified, id=123)  on ICMP-error-#2305-type3-code2 (inet::IPv4Datagram, id=880826)
+
+INFO (TrafficFlowFilterSimplified)Autopista.pgw.trafficFlowFilter: TrafficFlowFilterSimplified::handleMessage - Received Packet:
+INFO (TrafficFlowFilterSimplified)Autopista.pgw.trafficFlowFilter: name: ICMP-error-#2305-type3-code2
+INFO (TrafficFlowFilterSimplified)Autopista.pgw.trafficFlowFilter: TrafficFlowFilterSimplified::handleMessage - Received datagram : ICMP-error-#2305-type3-code2 - src[192.168.0.1] - dest[10.0.1.206]
+INFO (TrafficFlowFilterSimplified)Autopista.pgw.trafficFlowFilter: TrafficFlowFilterSimplified::handleMessage - setting tft=3
+** Event #908818  t=46.5040005532  Autopista.pgw.gtp_user (GtpUserSimplified, id=126)  on ICMP-error-#2305-type3-code2 (inet::IPv4Datagram, id=880826)
+
+INFO (GtpUserSimplified)Autopista.pgw.gtp_user: GtpUserSimplified::handleMessage - message from trafficFlowFilter
+INFO (GtpUserSimplified)Autopista.pgw.gtp_user: GtpUserSimplified::handleFromTrafficFlowFilter - Received a tftMessage with flowId[3]
+** Event #908819  t=46.5040005532  Autopista.pgw.udp (UDP, id=125)  on GtpUserMessage (GtpUserMsg, id=880829)
+
+INFO (UDP)Autopista.pgw.udp: Sending app packet GtpUserMessage over IPv4.
+** Event #908820  t=46.5040005532  Autopista.pgw.networkLayer.ip (IPv4, id=128)  on GtpUserMessage (inet::UDPPacket, id=880831)
+
+INFO (IPv4)Autopista.pgw.networkLayer.ip: Received (inet::UDPPacket)GtpUserMessage from upper layer.
+DETAIL (IPv4)Autopista.pgw.networkLayer.ip: Sending datagram (inet::IPv4Datagram)GtpUserMessage with destination = 10.0.0.3
+INFO (IPv4)Autopista.pgw.networkLayer.ip: Routing (inet::IPv4Datagram)GtpUserMessage with destination = 10.0.0.3, output interface = ppp2, next hop address = 192.168.5.2
+INFO (IPv4)Autopista.pgw.networkLayer.ip: Sending (inet::IPv4Datagram)GtpUserMessage to output interface = ppp2.
+** Event #908821  t=46.5040005532  Autopista.pgw.ppp[2].queue (DropTailQueue, id=158)  on GtpUserMessage (inet::IPv4Datagram, id=880833)
+
+** Event #908822  t=46.5040005532  Autopista.pgw.ppp[2].ppp (PPP, id=159)  on GtpUserMessage (inet::IPv4Datagram, id=880833)
+
+INFO (PPP)Autopista.pgw.ppp[2].ppp: Received (inet::IPv4Datagram)GtpUserMessage from upper layer.
+INFO (PPP)Autopista.pgw.ppp[2].ppp: Transmission of (inet::PPPFrame)GtpUserMessage started.
+** Event #908823  t=46.504000626  Autopista.pgw.ppp[2].ppp (PPP, id=159)  on selfmsg pppEndTxEvent (omnetpp::cMessage, id=9)
+
+INFO (PPP)Autopista.pgw.ppp[2].ppp: Transmission successfully completed.
+** Event #908824  t=46.504000676  Autopista.eNodeB3.pppIf.ppp (PPP, id=415)  on GtpUserMessage (inet::PPPFrame, id=880836)
+
+INFO (PPP)Autopista.eNodeB3.pppIf.ppp: Received (inet::PPPFrame)GtpUserMessage from network.
+INFO (PPP)Autopista.eNodeB3.pppIf.ppp: Sending (inet::IPv4Datagram)GtpUserMessage to upper layer.
+** Event #908825  t=46.504000676  Autopista.eNodeB3.networkLayer.ip (IPv4, id=387)  on GtpUserMessage (inet::IPv4Datagram, id=880838)
+
+INFO (IPv4)Autopista.eNodeB3.networkLayer.ip: Received (inet::IPv4Datagram)GtpUserMessage from network.
+DETAIL (IPv4)Autopista.eNodeB3.networkLayer.ip: Received datagram `GtpUserMessage' with dest=10.0.0.3
+INFO (IPv4)Autopista.eNodeB3.networkLayer.ip: Delivering (inet::IPv4Datagram)GtpUserMessage locally.
+** Event #908826  t=46.504000676  Autopista.eNodeB3.udp (UDP, id=380)  on GtpUserMessage (inet::UDPPacket, id=880840)
+
+INFO (UDP)Autopista.eNodeB3.udp: Packet GtpUserMessage received from network, dest port 31
+INFO (UDP)Autopista.eNodeB3.udp: Sending payload up to socket sockId=9
+** Event #908827  t=46.504000676  Autopista.eNodeB3.gtpUser (GtpUserSimplified, id=384)  on GtpUserMessage (GtpUserMsg, id=880842)
+
+INFO (GtpUserSimplified)Autopista.eNodeB3.gtpUser: GtpUserSimplified::handleMessage - message from udp layer
+INFO (GtpUserSimplified)Autopista.eNodeB3.gtpUser: GtpUserSimplified::handleFromUdp - Decapsulating and sending to local connection.
+** Event #908828  t=46.504000676  Autopista.eNodeB3.lteNic.ip2lte (IP2lte, id=403)  on ICMP-error-#2305-type3-code2 (inet::IPv4Datagram, id=880844)
+
+INFO (IP2lte)Autopista.eNodeB3.lteNic.ip2lte: IP2lte::fromIpEnb - message from IP layer: send to stack
+INFO (IP2lte)Autopista.eNodeB3.lteNic.ip2lte: Src IP : 192.168.0.1
+INFO (IP2lte)Autopista.eNodeB3.lteNic.ip2lte: Dst IP : 10.0.1.206
+INFO (IP2lte)Autopista.eNodeB3.lteNic.ip2lte: Src Port : 0
+INFO (IP2lte)Autopista.eNodeB3.lteNic.ip2lte: Dst Port : 0
+INFO (IP2lte)Autopista.eNodeB3.lteNic.ip2lte: Seq Num  : 15
+INFO (IP2lte)Autopista.eNodeB3.lteNic.ip2lte: Header Size : 0
+** Event #908829  t=46.504000676  Autopista.eNodeB3.lteNic.pdcpRrc (LtePdcpRrcEnb, id=404)  on ICMP-error-#2305-type3-code2 (inet::IPv4Datagram, id=880844)
+
+INFO (LtePdcpRrcEnb)Autopista.eNodeB3.lteNic.pdcpRrc: LtePdcp : Received packet ICMP-error-#2305-type3-code2 from port DataPort$i
+INFO (LtePdcpRrcEnb)Autopista.eNodeB3.lteNic.pdcpRrc: LteRrc : Received CID request for Traffic [ Source: 192.168.0.1@0 Destination: 10.0.1.206@0 ]
+INFO (LtePdcpRrcEnb)Autopista.eNodeB3.lteNic.pdcpRrc: LteRrc : Assigned Lcid: 2
+INFO (LtePdcpRrcEnb)Autopista.eNodeB3.lteNic.pdcpRrc: LteRrc : Assigned Node ID: 3
+INFO (LtePdcpRrcEnb)Autopista.eNodeB3.lteNic.pdcpRrc: LtePdcpRrcBase::getEntity - Using old PdcpEntity for Lcid: 2
+INFO (LtePdcpRrcEnb)Autopista.eNodeB3.lteNic.pdcpRrc: LtePdcp : Preparing to send BACKGROUND traffic
+INFO (LtePdcpRrcEnb)Autopista.eNodeB3.lteNic.pdcpRrc: LtePdcp : Packet size 57 Bytes
+INFO (LtePdcpRrcEnb)Autopista.eNodeB3.lteNic.pdcpRrc: LtePdcp : Sending packet LtePdcpPdu on port UM_Sap$o
+** Event #908830  t=46.504000676  Autopista.eNodeB3.lteNic.rlc.um (LteRlcUmRealistic, id=411)  on LtePdcpPdu (LtePdcpPdu, id=880848)
+
+INFO (LteRlcUmRealistic)Autopista.eNodeB3.lteNic.rlc.um: LteRlcUm : Received packet LtePdcpPdu from port UM_Sap_up$i
+INFO (LteRlcUmRealistic)Autopista.eNodeB3.lteNic.rlc.um: LteRlcUmRealistic::handleUpperMessage - Received packet LtePdcpPdu from upper layer, size 57
+INFO (LteRlcUmRealistic)Autopista.eNodeB3.lteNic.rlc.um: LteRlcUmRealistic : Using old UmTxBuffer: 754 for node: 1026 for Lcid: 2
+INFO (LteRlcUmRealistic)Autopista.eNodeB3.lteNic.rlc.um: LteRlcUmRealistic::handleUpperMessage - Sending message newDataPkt to port UM_Sap_down$o
+INFO (LteRlcUmRealistic)Autopista.eNodeB3.lteNic.rlc.um: LteRlcUmRealistic::handleUpperMessage - Enque packet rlcUmPkt into the Tx Buffer
+INFO (LteRlcUmRealistic)Autopista.eNodeB3.lteNic.rlc.um: 46.504000676 UmTxEntity::enque - bufferize new SDU
+** Event #908831  t=46.504000676  Autopista.eNodeB3.lteNic.rlc.mux (LteRlcMux, id=413)  on newDataPkt (LteRlcPdu, id=880851)
+
+INFO (LteRlcMux)Autopista.eNodeB3.lteNic.rlc.mux: LteRlcMux : Received packet newDataPkt from port UM_Sap$i
+INFO (LteRlcMux)Autopista.eNodeB3.lteNic.rlc.mux: LteRlcMux : Sending packet newDataPkt to port RLC_to_MAC
+** Event #908832  t=46.504000676  Autopista.eNodeB3.lteNic.mac (LteMacEnbRealistic, id=406)  on newDataPkt (LteRlcPdu, id=880851)
+
+INFO (LteMacEnbRealistic)Autopista.eNodeB3.lteNic.mac: LteMacBase : Received packet newDataPkt from port RLC_to_MAC
+INFO (LteMacEnbRealistic)Autopista.eNodeB3.lteNic.mac: ctrlInfoToMacCid - dir[0] - ueId[1026] - lcid[2]
+INFO (LteMacEnbRealistic)Autopista.eNodeB3.lteNic.mac: LteMacBuffers : Using old buffer on node: 1026 for Lcid: 2, Space left in the Queue: 57
+INFO (LteMacEnbRealistic)Autopista.eNodeB3.lteNic.mac: LteSchedulerEnb::backlog - backlogged data for Logical Cid 67239938
+INFO (LteMacEnbRealistic)Autopista.eNodeB3.lteNic.mac: 46.504000676LteMaxCI::notify CID notified 67239938
+** Event #908833  t=46.505  Autopista.car[1].lteNic.dlFbGen (LteDlFeedbackGenerator, id=477)  on selfmsg timer (TTimerMsg, id=880737)
+
+INFO (LteDlFeedbackGenerator)Autopista.car[1].lteNic.dlFbGen: 46.505 Periodic Tx
+INFO (LteDlFeedbackGenerator)Autopista.car[1].lteNic.dlFbGen: sendFeedback() in DL
+INFO (LteDlFeedbackGenerator)Autopista.car[1].lteNic.dlFbGen: Periodicity: PERIODIC nodeId: 0
+INFO (LtePhyUe)Autopista.car[1].lteNic.phy: Autopista.car[1].lteNic.phy: LtePhyUe: feedback from Feedback Generator
+INFO (LtePhyUe)Autopista.car[1].lteNic.phy: Autopista.car[1].lteNic.phy: LtePhy: UE with id 1026 sending feedback to the air channel
