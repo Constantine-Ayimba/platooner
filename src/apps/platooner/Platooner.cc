@@ -81,7 +81,6 @@ void Platooner::initTraffic()
     }
     else
     {
-        delete initTraffic_;
 
         destAddress_ = inet::L3AddressResolver().resolve(par("destAddress").stringValue());
         socket.setOutputGate(gate("udpOut"));
