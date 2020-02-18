@@ -67,7 +67,7 @@ class Platooner : public cSimpleModule
     // determines position and role of each vehicle
     platooner::BasePositionHelper* positionHelper;
     virtual void logVehicleData(bool crashed = false);
-    virtual void setAccelerationDirective(const double accDirect,const platooner::VEHICLE_DATA vd);
+    virtual void setAccelerationDirective(const double accDirect,double ctrlTime);
 
     // output vectors for mobility stats
     // id of the vehicle

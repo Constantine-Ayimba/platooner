@@ -65,33 +65,14 @@ void Platooner::handleMessage(cMessage *msg)
     }else if (!strcmp(msg->getName(), "ctrlPack")){
         controlPacket* ctrlPack = check_and_cast<controlPacket*>(msg);
         EV << simTime() << " Platooner::handleCtrlMsg accelerate Directive " << ctrlPack->getCtrlAcc() << " m/s" << endl;
-
-        platooner::VEHICLE_DATA VD;
-        plexeTraciVehicle->getVehicleData(&VD);
-
-        setAccelerationDirective(ctrlPack->getCtrlAcc(),VD);
+        setAccelerationDirective(ctrlPack->getCtrlAcc(),ctrlPack->getTimestamp().dbl());
     }
 }
 
-void Platooner::setAccelerationDirective(const double accDirect,const platooner::VEHICLE_DATA vd){
-    // send data about every vehicle to the CACC. this is needed by the consensus controller
-
-    struct platooner::VEHICLE_DATA vehicleData;
-    vehicleData.index = myId;
-    vehicleData.acceleration = vd.acceleration;
-    vehicleData.length = vd.length;
-    vehicleData.positionX = vd.positionX;
-    vehicleData.positionY = vd.positionY;
-    vehicleData.speed = vd.speed;
-    vehicleData.time = vd.time;
-    vehicleData.u = accDirect;
-    vehicleData.speedX = vd.speedX;
-    vehicleData.speedY = vd.speedY;
-    vehicleData.angle = vd.angle;
-    // send information to CACC
-    plexeTraciVehicle->setVehicleData(&vehicleData);
-    plexeTraciVehicle->useControllerAcceleration(true);
-    plexeTraciVehicle->setActiveController(platooner::ACC);
+void Platooner::setAccelerationDirective(const double accDirect,double ctrlTime){
+    platooner::VEHICLE_DATA VD;
+    plexeTraciVehicle->getVehicleData(&VD);
+    traciVehicle->setSpeed(accDirect*(ctrlTime-VD.time)+VD.speed);
 }
 
 void Platooner::initTraffic(){

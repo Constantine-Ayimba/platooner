@@ -75,10 +75,7 @@ void Controller::handleMessage(cMessage *msg){
         if((int)carPack->getRelVel()==0 && (int)carPack->getHowFar()==-1){
             PL_Vel  = carPack->getCarSpeed();
             PL_Acc = carPack->getCarAcc();
-
             now_U = -(1/head_Time)*(PL_Vel-wanted_Speed+((lambda*head_Time)*PL_Vel));
-
-            EV << simTime() << " Controller::handler om Platoon Leader Car[" << carPack->getCarID() << "], Speed at " << PL_Vel << "- acceleration at " << now_U <<"\n";
         }else{
             if(accParams.size()>carPack->getCarID()){
                 acc_ahead = accHistVal[carPack->getCarID()-1];
@@ -86,6 +83,8 @@ void Controller::handleMessage(cMessage *msg){
             }
             now_U = (alpha1*acc_ahead)+(alpha2*PL_Acc)+(alpha3*carPack->getRelVel())+(alpha4*(carPack->getCarSpeed()-PL_Vel)+(alpha5*(carPack->getHowFar()+platoon_gap)));
         }
+
+        EV << simTime() << " Controller::handler om Car[" << carPack->getCarID() << "], Speed at " << PL_Vel << "- acceleration directive @ " << now_U <<"\n";
 
         if(accParams.size()>carPack->getCarID()){
             accHistVal[carPack->getCarID()] = (carPack->getCarSpeed()-velHistVal[carPack->getCarID()])/(carPack->getTimestamp().dbl()-(velHistTime[carPack->getCarID()]).dbl());
