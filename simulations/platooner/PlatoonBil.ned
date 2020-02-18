@@ -60,6 +60,8 @@ module PlatoonBil
         //# D2D capability
         bool d2dCapable = default(false);
         string nicType = d2dCapable ? "LteNicUeD2D" : "LteNicUe";
+        
+        //string nicType = "LteNicUe";
 
         //# Network Layer specs
         string networkLayerType = default("IPv4NetworkLayer");
@@ -72,10 +74,10 @@ module PlatoonBil
 		//input radioNic;
     submodules:
 
-        helper: <helper_type> like BasePositionHelper {
-            parameters:
-                @display("p=49.068,280.836");
-        }
+        //helper: <helper_type> like BasePositionHelper {
+        //    parameters:
+        //        @display("p=49.068,280.836");
+        //}
 
         //prot: <protocol_type> like BaseProtocol {
         //    parameters:
@@ -86,7 +88,7 @@ module PlatoonBil
         //    parameters:
         //        @display("p=60,300");
         //}
-        mobility: <mobilityType> like IMobility {
+        mobility: VeinsInetMobility {
             @display("p=50,175;is=s");
         }
 

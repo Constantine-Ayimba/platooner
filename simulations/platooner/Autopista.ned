@@ -35,7 +35,7 @@ network Autopista
         double playgroundSizeX @unit(m); // x size of the area the nodes are in (in meters)
         double playgroundSizeY @unit(m); // y size of the area the nodes are in (in meters)
         double playgroundSizeZ @unit(m); // z size of the area the nodes are in (in meters)
-        @display("bgb=732,483");
+        @display("bgb=732,627");
 
     submodules:
 
@@ -46,7 +46,6 @@ network Autopista
             @display("p=50,125");
             config = xmldoc("net_routing.xml");
         }
-
         //# Veins manager module
         veinsManager: VeinsInetManager {
             parameters:
@@ -65,7 +64,7 @@ network Autopista
                 playgroundSizeX = playgroundSizeX;
                 playgroundSizeY = playgroundSizeY;
                 playgroundSizeZ = playgroundSizeZ;
-                @display("p=51,392;i=misc/globe");
+                @display("p=50,377;i=misc/globe");
         }
 
         //# LTE modules
@@ -94,10 +93,10 @@ network Autopista
         edgeCompute2: EdgeHost {
             @display("p=601,400;is=s;i=device/server");
         }
-        eNodeB1: eNodeBEdge {
+        eNodeB1: eNodeB {
             @display("p=171,75;is=vl");
         }
-        eNodeB2: eNodeBEdge {
+        eNodeB2: eNodeB {
             @display("p=269,235;is=vl");
         }
 
@@ -105,7 +104,7 @@ network Autopista
         //    nodeType = "PGW";
         //    @display("p=462,400;is=l");
         //}
-        eNodeB3: eNodeBEdge {
+        eNodeB3: eNodeB {
             @display("p=269,392;is=vl");
         }
         plexe: PlexeManager {
@@ -119,8 +118,8 @@ network Autopista
         router.pppg++ <--> Eth10G <--> pgw.filterGate;
 
 
-        edgeCompute.ethg++ <--> Eth10G <--> router2.ethg++;        
-                
+        edgeCompute.ethg++ <--> Eth10G <--> router2.ethg++;
+
         router2.pppg++ <--> Eth10G <--> pgw.pppg++;
         router2.pppg++ <--> Eth10G <--> eNodeB1.ppp;
         //router.pppg++ <--> Eth10G <--> pgw1.filterGate;
@@ -132,8 +131,8 @@ network Autopista
 
         //pgw1.ethg++ <--> Eth10G <--> edgeCompute2.ethg++;
         //pgw.pppg++ <--> Eth10G <--> eNodeB1.ppp;
-        
-        
+
+
 
         pgw.pppg++ <--> Eth10G <--> eNodeB2.ppp;
         pgw.pppg++ <--> Eth10G <--> eNodeB3.ppp;

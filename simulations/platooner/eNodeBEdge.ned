@@ -26,7 +26,7 @@ import lte.x2.LteX2App;
 import lte.stack.phy.ILteNic;
 import lte.stack.phy.LteNicEnb;
 import lte.stack.phy.LteNicEnbD2D;
-import lte.corenetwork.deployer.LteDeployer;
+//import lte.corenetwork.deployer.LteDeployer;
 import lte.epc.gtp.GtpUserSimplified;
 import lte.epc.TrafficFlowFilterSimplified;
 import lte.epc.gtp.GtpUserX2;
@@ -80,9 +80,9 @@ module eNodeBEdge
         int macCellId = default(0);  // TODO: this is not a real parameter
         double txPower @unit(mw) = default(100mw);
         bool d2dCapable = default(false);
-        //string nicType = d2dCapable ? "LteNicEnbD2D" : "LteNicEnb";
+        string nicType = d2dCapable ? "LteNicEnbD2D" : "LteNicEnb";
 
-        string nicType = "LteNicEnb";
+        //string nicType = "LteNicEnb";
 
         //# Network Layer specs        
         *.interfaceTableModule = default(absPath(".interfaceTable"));
@@ -143,9 +143,9 @@ module eNodeBEdge
             @display("p=50,175;is=s");
         }
         // NOTE: LteDeployer must be created first
-        deployer: LteDeployer {
-            @display("p=50,225;is=s");
-        }
+        //deployer: LteDeployer {
+        //    @display("p=50,225;is=s");
+        //}
 
         //#
         //# lteNic modules

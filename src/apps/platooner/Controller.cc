@@ -31,21 +31,17 @@ void Controller::initialize(int stage)
 
     cSimpleModule::initialize(stage);
 
-    initBaseApp(stage);
-    //**
-    // avoid multiple initializations
-    if (stage!=inet::INITSTAGE_APPLICATION_LAYER)
+    if (stage != INITSTAGE_APPLICATION_LAYER)
         return;
 
-    iDframe_ = 0;
-    timestamp_ = 0;
-    size_ = par("PacketSize");
-    localPort_ = par("localPort");
-    destPort_ = par("destPort");
+    serverPort = par("localPort");
 
-    ControlData = new cMessage("ControlData");
-    initTraffic_ = new cMessage("initTraffic");
-    initTraffic();
+    // set up UDP socket
+    socket.setOutputGate(gate("udpOut"));
+    socket.bind(serverPort);
+
+
+    //initTraffic();
 
     // init statistics collection. round to 0.1 seconds
     //SimTime rounded = SimTime(floor(simTime().dbl() * 1000 + 100), SIMTIME_MS);
@@ -53,95 +49,91 @@ void Controller::initialize(int stage)
     //**/
 }
 
-void Controller::handleMessage(cMessage *msg)
-{
-    if (msg->isSelfMessage())
-    {
+void Controller::handleMessage(cMessage *msg){
+    if (msg->isSelfMessage()){
         if (!strcmp(msg->getName(), "ControlData")){
             sendControlPacket();
         }else{
-            initTraffic();
+            //initTraffic();
+        }
+    }else if (!strcmp(msg->getName(), "CarPack")){
+        carPacket* carPack = check_and_cast<carPacket*>(msg);
+
+        L3Address destAddress_ = inet::L3AddressResolver().resolve(par("destAddress").stringValue());
+        int destPort_ = par("destPort");
+
+        EV << simTime() << " Controller::handler om: Car with IP: " << destAddress_.str() << " , port - " << destPort_ << " , carID - " << carPack->getCarID() << endl;
+
+        double now_U;
+        double alpha1 = 1.00 - c1;
+        double alpha2 = c1;
+        double alpha5 = 0-(omega*omega);
+        double alpha4 = -(c1*omega*(eta + sqrt(eta*eta-1)));
+        double alpha3 = -(2*eta*omega+alpha4);
+        double acc_ahead = 0.00;double speed_ahead = 0.00;
+
+        if((int)carPack->getRelVel()==0){
+            PL_Vel  = carPack->getCarSpeed();
+            PL_Acc = carPack->getCarAcc();
+
+            now_U = -(1/head_Time)*(PL_Vel-wanted_Speed+((lambda*head_Time)*PL_Vel));
+
+            EV << simTime() << " Controller::handler om Platoon Leader Car[" << carPack->getCarID() << "], Speed at " << PL_Vel << "- acceleration at " << now_U <<"\n";
+        }else{
+            if(accParams.size()>carPack->getCarID()){
+                acc_ahead = accHistVal[carPack->getCarID()-1];
+                speed_ahead = velHistVal[carPack->getCarID()-1];
+            }
+            now_U = (alpha1*acc_ahead)+(alpha2*PL_Acc)+(alpha3*carPack->getRelVel())+(alpha4*(carPack->getCarSpeed()-PL_Vel)+(alpha5*(carPack->getHowFar()+platoon_gap)));
+        }
+
+        if(accParams.size()>carPack->getCarID()){
+            accHistVal[carPack->getCarID()] = (carPack->getCarSpeed()-velHistVal[carPack->getCarID()])/(carPack->getTimestamp().dbl()-(velHistTime[carPack->getCarID()]).dbl());
+            velHistVal[carPack->getCarID()] = carPack->getCarSpeed();
+            velHistTime[carPack->getCarID()] = carPack->getTimestamp();
+        }else{
+            accHistVal.push_back(0.00);
+            velHistTime.push_back(carPack->getTimestamp());
+            velHistVal.push_back(carPack->getCarSpeed());
+        }
+
+
+        if(accParams.size()>carPack->getCarID()){
+            accParams[carPack->getCarID()]= now_U;//calculate actual acceleration later
+            clientAddr[carPack->getCarID()]=destAddress_;
+            vclientsPort[carPack->getCarID()]=destPort_;
+            sendAt[carPack->getCarID()] = SimTime(floor(simTime().dbl() * 1000 + 100), SIMTIME_MS);
+        }else{
+            accParams.push_back(now_U);//calculate actual acceleration later
+            clientAddr.push_back(destAddress_);
+            vclientsPort.push_back(destPort_);
+            sendAt.push_back(SimTime(floor(simTime().dbl() * 1000 + 100), SIMTIME_MS));
+        }
+
+
+
+        ControlData = new cMessage("ControlData");
+        //vary the time lag from +100 to smaller for uRLLC type communication
+        SimTime rounded = SimTime(floor(simTime().dbl() * 1000 + 100), SIMTIME_MS);
+        scheduleAt(rounded, ControlData);
+    }
+}
+
+
+void Controller::sendControlPacket(){
+    controlPacket* packet;
+
+    for(int CarPos=0;CarPos<sendAt.size();CarPos++){
+        if(sendAt[CarPos].dbl()>=simTime().dbl()){
+            if((int)accParams[CarPos]!=-1){
+                packet = new controlPacket("ctrlPack");
+                packet->setCarID(CarPos);
+                packet->setCtrlAcc(accParams[CarPos]);
+                EV << simTime() << " Controller::sendControlPacket sending accleration for Car[" << CarPos << "] - value" << accParams[CarPos] <<"\n";
+                socket.sendTo(packet, clientAddr[CarPos], vclientsPort[CarPos]);
+                packet = nullptr;
+                accParams[CarPos]= -1.00;
+            }
         }
     }
-}
-
-void Controller::initTraffic()
-{
-    std::string destAddress = par("destAddress").stringValue();
-    cModule* destModule = getModuleByPath(par("destAddress").stringValue());
-    if (destModule == NULL)
-    {
-        // this might happen when users are created dynamically
-        EV << simTime() << "Controller::initTraffic - destination " << destAddress << " not found" << endl;
-
-        simtime_t offset = 0.01; // TODO check value
-        scheduleAt(simTime()+offset, initTraffic_);
-        EV << simTime() << "Controller::initTraffic - the node will retry to initialize traffic in " << offset << " seconds " << endl;
-    }
-    else
-    {
-        delete initTraffic_;
-
-        destAddress_ = inet::L3AddressResolver().resolve(par("destAddress").stringValue());
-        socket.setOutputGate(gate("udpOut"));
-        socket.bind(localPort_);
-
-        EV << simTime() << "VoIPSender::initialize - binding to port: local:" << localPort_ << " , dest: " << destAddress_.str() << ":" << destPort_ << endl;
-
-        // calculating traffic starting time
-        simtime_t startTime = par("startTime");
-
-        // TODO maybe un-necesessary
-        // this conversion is made in order to obtain ms-aligned start time, even in case of random generated ones
-        simtime_t offset = (round(SIMTIME_DBL(startTime)*1000)/1000);
-
-        scheduleAt(simTime()+startTime, ControlData);
-        EV << "\t starting traffic in " << startTime << " seconds " << endl;
-    }
-}
-
-void Controller::initBaseApp(int stage){
-    if (stage == 0) {
-        char strMsg[] = "BaseApp::initialize Stage 0 start";
-        if (getEnvir()->isGUI())
-            getParentModule()->getParentModule()->bubble(strMsg);
-
-        // set names for output vectors
-        // distance from front vehicle
-        distanceOut.setName("distance");
-        // relative speed w.r.t. front vehicle
-        relSpeedOut.setName("relativeSpeed");
-        // vehicle id
-        nodeIdOut.setName("nodeId");
-        // current speed
-        speedOut.setName("speed");
-        // vehicle position
-        posxOut.setName("posx");
-        posyOut.setName("posy");
-        // vehicle acceleration
-        accelerationOut.setName("acceleration");
-        controllerAccelerationOut.setName("controllerAcceleration");
-
-    }
-
-    if (stage == 1) {
-
-
-    }
-
-}
-
-void Controller::sendControlPacket()
-{
-    carPacket* packet = new carPacket("CarPack");
-    //packet->setSize(size);
-    packet->setByteLength(size_);
-    packet->setIDframe(iDframe_);
-    packet->setTimestamp(simTime());
-    EV << "Controller::sendControlPacket - Sending frame[" << iDframe_ << "]\n";
-
-    socket.sendTo(packet, destAddress_, destPort_);
-    ++iDframe_;
-    SimTime rounded = SimTime(floor(simTime().dbl() * 1000 + 100), SIMTIME_MS);
-    scheduleAt(rounded, ControlData);
 }

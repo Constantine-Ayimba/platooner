@@ -15,12 +15,17 @@
 
 #include "inet/transportlayer/contract/udp/UDPSocket.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
+#include "inet/networklayer/ipv4/IPv4Datagram.h"
 #include "apps/platooner/carPacket_m.h"
+#include "apps/platooner/controlPacket_m.h"
 
+using namespace std;
+using namespace inet;
 
 class Controller : public cSimpleModule
 {
-    inet::UDPSocket socket;
+    int serverPort;
+    UDPSocket socket;
 
     cMessage* selfSource_;
     //sender
@@ -30,12 +35,20 @@ class Controller : public cSimpleModule
     simtime_t sampling_time;
 
     cMessage *selfSender_;
-    cMessage *initTraffic_;
 
     simtime_t timestamp_;
-    int localPort_;
-    int destPort_;
-    inet::L3Address destAddress_;
+
+    std::vector<L3Address> clientAddr;
+    std::vector<int> vclientsPort;
+
+    std::vector<double> accParams;
+
+    std::vector<simtime_t> velHistTime;
+    std::vector<double> velHistVal;
+    std::vector<double> accHistVal;
+
+    std::vector<simtime_t> sendAt;
+
 
     void initTraffic();
 
@@ -56,6 +69,15 @@ class Controller : public cSimpleModule
     cOutVector speedOut, posxOut, posyOut;
     // real acceleration and controller acceleration
     cOutVector accelerationOut, controllerAccelerationOut;
+    double PL_Acc, PL_Vel;
+
+    double c1 = 0.5;
+    double eta = 1.0;
+    double omega = 0.2;
+    double platoon_gap = 2.0;
+    double head_Time = 1.5;
+    double lambda = 0.1;
+    double wanted_Speed = 15.0;
 
     // messages for scheduleAt
     cMessage* ControlData;
@@ -64,7 +86,6 @@ class Controller : public cSimpleModule
 
     virtual int numInitStages() const { return inet::NUM_INIT_STAGES; }
     void initialize(int stage);
-    void initBaseApp(int stage);
     void handleMessage(cMessage *msg);
 };
 

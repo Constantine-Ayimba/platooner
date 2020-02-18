@@ -17,4 +17,10 @@ packet carPacket
     simtime_t timestamp;
     simtime_t arrivalTime;
     unsigned int IDframe;
+    unsigned int platoonID;
+    unsigned int CarID;
+    double CarSpeed;
+    double CarAcc;
+    double HowFar;
+    double RelVel;   
 }

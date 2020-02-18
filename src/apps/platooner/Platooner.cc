@@ -55,19 +55,48 @@ void Platooner::initialize(int stage)
 
 void Platooner::handleMessage(cMessage *msg)
 {
-    if (msg->isSelfMessage())
-    {
+    if (msg->isSelfMessage()){
         if (!strcmp(msg->getName(), "recordData")){
             sendCarPacket();
             logVehicleData(plexeTraciVehicle->isCrashed());
         }else{
             initTraffic();
         }
+    }else if (!strcmp(msg->getName(), "ctrlPack")){
+        controlPacket* ctrlPack = check_and_cast<controlPacket*>(msg);
+        EV << simTime() << " Platooner::handleCtrlMsg accelerate Directive " << ctrlPack->getCtrlAcc() << " m/s" << endl;
+
+        platooner::VEHICLE_DATA VD;
+        plexeTraciVehicle->getVehicleData(&VD);
+
+        setAccelerationDirective(ctrlPack->getCtrlAcc(),VD);
     }
 }
 
-void Platooner::initTraffic()
-{
+void Platooner::setAccelerationDirective(const double accDirect,const platooner::VEHICLE_DATA vd){
+    // send data about every vehicle to the CACC. this is needed by the consensus controller
+    /**
+    struct platooner::VEHICLE_DATA vehicleData;
+    vehicleData.index = myId;
+    vehicleData.acceleration = vd.acceleration;
+    vehicleData.length = vd.length;
+    vehicleData.positionX = vd.positionX;
+    vehicleData.positionY = vd.positionY;
+    vehicleData.speed = vd.speed;
+    vehicleData.time = vd.time;
+    vehicleData.u = accDirect;
+    vehicleData.speedX = vd.speedX;
+    vehicleData.speedY = vd.speedY;
+    vehicleData.angle = vd.angle;
+    // send information to CACC
+    plexeTraciVehicle->useControllerAcceleration(true);
+    plexeTraciVehicle->setVehicleData(&vehicleData);
+    //**/
+    plexeTraciVehicle->setFixedAcceleration(1,accDirect);
+
+}
+
+void Platooner::initTraffic(){
     std::string destAddress = par("destAddress").stringValue();
     cModule* destModule = getModuleByPath(par("destAddress").stringValue());
     if (destModule == NULL)
@@ -86,7 +115,7 @@ void Platooner::initTraffic()
         socket.setOutputGate(gate("udpOut"));
         socket.bind(localPort_);
 
-        EV << simTime() << "VoIPSender::initialize - binding to port: local:" << localPort_ << " , dest: " << destAddress_.str() << ":" << destPort_ << endl;
+        EV << simTime() << " Platooner::initTraffic - binding to port: local:" << localPort_ << " , dest: " << destAddress_.str() << ":" << destPort_ << endl;
 
         // calculating traffic starting time
         simtime_t startTime = par("startTime");
@@ -129,14 +158,16 @@ void Platooner::initBaseApp(int stage){
         mobility = veins::TraCIMobilityAccess().get(getParentModule());
         traci = mobility->getCommandInterface();
         traciVehicle = mobility->getVehicleCommandInterface();
-        positionHelper = veins::FindModule<platooner::BasePositionHelper*>::findSubModule(getParentModule());
-        myId = positionHelper->getId();//std::stoi(mobility->getExternalId());//
+        //positionHelper = veins::FindModule<platooner::BasePositionHelper*>::findSubModule(getParentModule());
+        //myId = positionHelper->getId();//std::stoi(mobility->getExternalId());//
+        myId = std::stoi(mobility->getExternalId());
 
         auto plexe = veins::FindModule<platooner::PlexeManager*>::findGlobalModule();
         ASSERT(plexe);
         plexeTraci = plexe->getCommandInterface();
         plexeTraciVehicle.reset(new platooner::traci::CommandInterface::Vehicle(plexeTraci, mobility->getExternalId()));
-
+        platoonID = 1;//positionHelper->getPlatoonId();
+        CarID = myId;
     }
 
 }
@@ -163,7 +194,12 @@ void Platooner::logVehicleData(bool crashed)
     posxOut.record(data.positionX);
     posyOut.record(data.positionY);
 
-    EV << "Platooner::logVehicleData - Vehicle [" << myId << "]: speed -  " << data.speed << ", acceleration - " << data.acceleration << "\n";
+
+    CarSpeed = data.speed; CarAcc = data.acceleration; HowFar = distance; RelVel = relSpeed;
+
+    EV << "Platooner::logVehicleData - Vehicle [" << myId << "]: speed -  " << data.speed << ", acceleration - "
+            << data.acceleration << ", Relative Speed " << relSpeed << ", distance_2_front "
+            << distance << ", X " << data.positionX << ", Y "<< data.positionY <<"\n";
 
 }
 
@@ -174,6 +210,15 @@ void Platooner::sendCarPacket()
     packet->setByteLength(size_);
     packet->setIDframe(iDframe_);
     packet->setTimestamp(simTime());
+
+    packet->setPlatoonID(platoonID);
+    packet->setCarID(CarID);
+    packet->setCarSpeed(CarSpeed);
+    packet->setCarAcc(CarAcc);
+    packet->setHowFar(HowFar);
+    packet->setRelVel(RelVel);
+
+
     EV << "Platooner::sendCarPacket - Sending frame[" << iDframe_ << "]\n";
 
     socket.sendTo(packet, destAddress_, destPort_);

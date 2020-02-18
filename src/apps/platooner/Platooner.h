@@ -21,6 +21,7 @@
 #include "inet/transportlayer/contract/udp/UDPSocket.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 #include "apps/platooner/carPacket_m.h"
+#include "apps/platooner/controlPacket_m.h"
 
 
 class Platooner : public cSimpleModule
@@ -32,6 +33,10 @@ class Platooner : public cSimpleModule
 
     int iDframe_;
     int size_;
+    int platoonID, CarID;
+    double CarSpeed, CarAcc;
+    double HowFar, RelVel;
+
     simtime_t sampling_time;
 
     cMessage *selfSender_;
@@ -62,6 +67,7 @@ class Platooner : public cSimpleModule
     // determines position and role of each vehicle
     platooner::BasePositionHelper* positionHelper;
     virtual void logVehicleData(bool crashed = false);
+    virtual void setAccelerationDirective(const double accDirect,const platooner::VEHICLE_DATA vd);
 
     // output vectors for mobility stats
     // id of the vehicle
