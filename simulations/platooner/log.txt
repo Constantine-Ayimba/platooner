@@ -1,0 +1,17 @@
+***Starting server on port 57287 ***
+Loading net-file from 'heterogeneous.net.xml'... done (6ms).
+Loading done.
+Simulation version 1.2.0 started with time: 0.00
+Simulation ended at time: 46.60
+Reason: TraCI requested termination.
+Performance: 
+ Duration: 2078497ms
+ Real time factor: 0.02242
+ UPS: 0.582151
+Vehicles: 
+ Inserted: 3 (Loaded: 10)
+ Running: 3
+ Waiting: 7
+
+0
+

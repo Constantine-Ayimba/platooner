@@ -75,7 +75,7 @@ void Platooner::handleMessage(cMessage *msg)
 
 void Platooner::setAccelerationDirective(const double accDirect,const platooner::VEHICLE_DATA vd){
     // send data about every vehicle to the CACC. this is needed by the consensus controller
-    /**
+
     struct platooner::VEHICLE_DATA vehicleData;
     vehicleData.index = myId;
     vehicleData.acceleration = vd.acceleration;
@@ -89,11 +89,9 @@ void Platooner::setAccelerationDirective(const double accDirect,const platooner:
     vehicleData.speedY = vd.speedY;
     vehicleData.angle = vd.angle;
     // send information to CACC
-    plexeTraciVehicle->useControllerAcceleration(true);
     plexeTraciVehicle->setVehicleData(&vehicleData);
-    //**/
-    plexeTraciVehicle->setFixedAcceleration(1,accDirect);
-
+    plexeTraciVehicle->useControllerAcceleration(true);
+    plexeTraciVehicle->setActiveController(platooner::ACC);
 }
 
 void Platooner::initTraffic(){

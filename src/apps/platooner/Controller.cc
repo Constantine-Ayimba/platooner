@@ -72,7 +72,7 @@ void Controller::handleMessage(cMessage *msg){
         double alpha3 = -(2*eta*omega+alpha4);
         double acc_ahead = 0.00;double speed_ahead = 0.00;
 
-        if((int)carPack->getRelVel()==0){
+        if((int)carPack->getRelVel()==0 && (int)carPack->getHowFar()==-1){
             PL_Vel  = carPack->getCarSpeed();
             PL_Acc = carPack->getCarAcc();
 
