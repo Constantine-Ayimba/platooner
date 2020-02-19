@@ -43,9 +43,10 @@ class Controller : public cSimpleModule
 
     std::vector<double> accParams;
 
-    std::vector<simtime_t> velHistTime;
+    std::vector<double> velHistTime;
     std::vector<double> velHistVal;
     std::vector<double> accHistVal;
+    std::vector<double> accCalcTime;
 
     std::vector<simtime_t> sendAt;
 
@@ -70,14 +71,15 @@ class Controller : public cSimpleModule
     // real acceleration and controller acceleration
     cOutVector accelerationOut, controllerAccelerationOut;
     double PL_Acc, PL_Vel;
+    double readTime;
 
-    double c1 = 0.5;
-    double eta = 1.0;
-    double omega = 0.2;
-    double platoon_gap = 2.0;
-    double head_Time = 1.5;
+    double c1 = 0.9;
+    double eta = 1.0;//damping ratio
+    double omega = 0.2;//controller bandwidth
+    double platoon_gap = 5.0;
+    double head_Time = 0.5;
     double lambda = 0.1;
-    double wanted_Speed = 15.0;
+    double wanted_Speed = 10.0;
 
     // messages for scheduleAt
     cMessage* ControlData;

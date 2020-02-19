@@ -36,6 +36,7 @@ class Platooner : public cSimpleModule
     int platoonID, CarID;
     double CarSpeed, CarAcc;
     double HowFar, RelVel;
+    double readTime;
 
     simtime_t sampling_time;
 

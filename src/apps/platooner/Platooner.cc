@@ -65,14 +65,21 @@ void Platooner::handleMessage(cMessage *msg)
     }else if (!strcmp(msg->getName(), "ctrlPack")){
         controlPacket* ctrlPack = check_and_cast<controlPacket*>(msg);
         EV << simTime() << " Platooner::handleCtrlMsg accelerate Directive " << ctrlPack->getCtrlAcc() << " m/s" << endl;
-        setAccelerationDirective(ctrlPack->getCtrlAcc(),ctrlPack->getTimestamp().dbl());
+        setAccelerationDirective(ctrlPack->getCtrlAcc(),ctrlPack->getReadTime());
     }
 }
 
 void Platooner::setAccelerationDirective(const double accDirect,double ctrlTime){
-    platooner::VEHICLE_DATA VD;
-    plexeTraciVehicle->getVehicleData(&VD);
-    traciVehicle->setSpeed(accDirect*(ctrlTime-VD.time)+VD.speed);
+    if((int)HowFar==-1 && (int)RelVel==0){
+        //traciVehicle->setSpeed(accDirect);
+        plexeTraciVehicle->setActiveController(platooner::ACC);
+        plexeTraciVehicle->setCruiseControlDesiredSpeed(accDirect);
+    }else{
+        //platooner::VEHICLE_DATA VD;
+        //plexeTraciVehicle->getVehicleData(&VD);
+        //traciVehicle->setSpeed(accDirect*(ctrlTime-VD.time)+VD.speed);
+        plexeTraciVehicle->setFixedAcceleration(1, accDirect);
+    }
 }
 
 void Platooner::initTraffic(){
@@ -174,11 +181,11 @@ void Platooner::logVehicleData(bool crashed)
     posyOut.record(data.positionY);
 
 
-    CarSpeed = data.speed; CarAcc = data.acceleration; HowFar = distance; RelVel = relSpeed;
+    CarSpeed = data.speed; CarAcc = data.acceleration; HowFar = distance; RelVel = relSpeed;readTime=data.time;
 
     EV << "Platooner::logVehicleData - Vehicle [" << myId << "]: speed -  " << data.speed << ", acceleration - "
             << data.acceleration << ", Relative Speed " << relSpeed << ", distance_2_front "
-            << distance << ", X " << data.positionX << ", Y "<< data.positionY <<"\n";
+            << distance << ", DataTime " << readTime << ", simTime "<< simTime().dbl() <<"\n";
 
 }
 
@@ -196,6 +203,7 @@ void Platooner::sendCarPacket()
     packet->setCarAcc(CarAcc);
     packet->setHowFar(HowFar);
     packet->setRelVel(RelVel);
+    packet->setReadTime(readTime);
 
 
     EV << "Platooner::sendCarPacket - Sending frame[" << iDframe_ << "]\n";

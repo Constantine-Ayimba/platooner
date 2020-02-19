@@ -75,7 +75,8 @@ void Controller::handleMessage(cMessage *msg){
         if((int)carPack->getRelVel()==0 && (int)carPack->getHowFar()==-1){
             PL_Vel  = carPack->getCarSpeed();
             PL_Acc = carPack->getCarAcc();
-            now_U = -(1/head_Time)*(PL_Vel-wanted_Speed+((lambda*head_Time)*PL_Vel));
+            //now_U = -(1/head_Time)*(PL_Vel-wanted_Speed+((lambda*head_Time)*PL_Vel));
+            now_U = wanted_Speed;
         }else{
             if(accParams.size()>carPack->getCarID()){
                 acc_ahead = accHistVal[carPack->getCarID()-1];
@@ -84,16 +85,18 @@ void Controller::handleMessage(cMessage *msg){
             now_U = (alpha1*acc_ahead)+(alpha2*PL_Acc)+(alpha3*carPack->getRelVel())+(alpha4*(carPack->getCarSpeed()-PL_Vel)+(alpha5*(carPack->getHowFar()+platoon_gap)));
         }
 
-        EV << simTime() << " Controller::handler om Car[" << carPack->getCarID() << "], Speed at " << PL_Vel << "- acceleration directive @ " << now_U <<"\n";
+        EV << simTime() << " Controller::handler om Car[" << carPack->getCarID() << "], Speed @ " << carPack->getReadTime() << " = " << carPack->getCarSpeed() << ", acceleration directive = " << now_U <<"\n";
 
         if(accParams.size()>carPack->getCarID()){
-            accHistVal[carPack->getCarID()] = (carPack->getCarSpeed()-velHistVal[carPack->getCarID()])/(carPack->getTimestamp().dbl()-(velHistTime[carPack->getCarID()]).dbl());
+            accHistVal[carPack->getCarID()] = (carPack->getCarSpeed()-velHistVal[carPack->getCarID()])/(carPack->getReadTime()-(velHistTime[carPack->getCarID()]));
             velHistVal[carPack->getCarID()] = carPack->getCarSpeed();
-            velHistTime[carPack->getCarID()] = carPack->getTimestamp();
+            velHistTime[carPack->getCarID()] = carPack->getReadTime();
+            accCalcTime[carPack->getCarID()] = simTime().dbl();
         }else{
             accHistVal.push_back(0.00);
-            velHistTime.push_back(carPack->getTimestamp());
+            velHistTime.push_back(carPack->getReadTime());
             velHistVal.push_back(carPack->getCarSpeed());
+            accCalcTime.push_back(simTime().dbl());
         }
 
 
@@ -108,8 +111,6 @@ void Controller::handleMessage(cMessage *msg){
             vclientsPort.push_back(destPort_);
             sendAt.push_back(SimTime(floor(simTime().dbl() * 1000 + 100), SIMTIME_MS));
         }
-
-
 
         ControlData = new cMessage("ControlData");
         //vary the time lag from +100 to smaller for uRLLC type communication
@@ -128,6 +129,7 @@ void Controller::sendControlPacket(){
                 packet = new controlPacket("ctrlPack");
                 packet->setCarID(CarPos);
                 packet->setCtrlAcc(accParams[CarPos]);
+                packet->setReadTime(accCalcTime[CarPos]);
                 EV << simTime() << " Controller::sendControlPacket sending accleration for Car[" << CarPos << "] - value" << accParams[CarPos] <<"\n";
                 socket.sendTo(packet, clientAddr[CarPos], vclientsPort[CarPos]);
                 packet = nullptr;
