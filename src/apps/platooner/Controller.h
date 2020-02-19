@@ -73,11 +73,11 @@ class Controller : public cSimpleModule
     double PL_Acc, PL_Vel;
     double readTime;
 
-    double c1 = 0.9;
+    double c1 = 0.5;
     double eta = 1.0;//damping ratio
     double omega = 0.2;//controller bandwidth
     double platoon_gap = 5.0;
-    double head_Time = 0.5;
+    double head_Time = 1.5;
     double lambda = 0.1;
     double wanted_Speed = 10.0;
 
