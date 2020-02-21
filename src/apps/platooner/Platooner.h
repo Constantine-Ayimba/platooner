@@ -37,6 +37,7 @@ class Platooner : public cSimpleModule
     double CarSpeed, CarAcc;
     double HowFar, RelVel;
     double readTime;
+    double PosX,PosY;
 
     simtime_t sampling_time;
 

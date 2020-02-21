@@ -181,11 +181,11 @@ void Platooner::logVehicleData(bool crashed)
     posyOut.record(data.positionY);
 
 
-    CarSpeed = data.speed; CarAcc = data.acceleration; HowFar = distance; RelVel = relSpeed;readTime=data.time;
+    CarSpeed = data.speed; CarAcc = data.acceleration; HowFar = distance; RelVel = relSpeed;readTime=data.time;PosX=data.positionX;PosY=data.positionY;
 
-    EV << "Platooner::logVehicleData - Vehicle [" << myId << "]: speed -  " << data.speed << ", acceleration - "
+    EV << "Platooner::logVehicleData - Vehicle [" << myId << "]: speed " << data.speed << ", acceleration "
             << data.acceleration << ", Relative Speed " << relSpeed << ", distance_2_front "
-            << distance << ", DataTime " << readTime << ", simTime "<< simTime().dbl() <<"\n";
+            << distance << ", X " << data.positionX << ", Y "<< data.positionY <<", length " << data.length <<"\n";
 
 }
 
@@ -204,6 +204,7 @@ void Platooner::sendCarPacket()
     packet->setHowFar(HowFar);
     packet->setRelVel(RelVel);
     packet->setReadTime(readTime);
+    packet->setPosX(PosX);packet->setPosY(PosY);
 
 
     EV << "Platooner::sendCarPacket - Sending frame[" << iDframe_ << "]\n";

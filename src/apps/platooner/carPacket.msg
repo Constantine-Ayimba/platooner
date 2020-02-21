@@ -23,5 +23,7 @@ packet carPacket
     double CarAcc;
     double HowFar;
     double RelVel; 
-    double ReadTime; 
+    double ReadTime;
+    double PosX;
+    double PosY;
 }
