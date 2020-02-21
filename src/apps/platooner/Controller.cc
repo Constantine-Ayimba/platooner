@@ -67,7 +67,7 @@ void Controller::handleMessage(cMessage *msg){
         double now_U;
         double alpha1 = 1.00 - c1;
         double alpha2 = c1;
-        double alpha5 = 0-(omega*omega);
+        double alpha5 = -(omega*omega);
         double alpha4 = -(c1*omega*(eta + sqrt(eta*eta-1)));
         double alpha3 = -(2*eta*omega+alpha4);
         double acc_ahead = 0.00;double speed_ahead = 0.00;
@@ -99,7 +99,7 @@ void Controller::handleMessage(cMessage *msg){
                     carSpeed = sqrt((SpeedPosX*SpeedPosX)+(SpeedPosY*SpeedPosY))/timeDiff[1];
                 }
             }
-            now_U = (alpha1*acc_ahead)+(alpha2*PL_Acc)+(alpha3*speed_ahead)+(alpha4*(carSpeed-PL_Vel)+(alpha5*(carSpace+platoon_gap)));
+            now_U = (alpha1*acc_ahead)+(alpha2*PL_Acc)+(alpha3*speed_ahead)+(alpha4*(carSpeed-PL_Vel)+(alpha5*(platoon_gap-carSpace)));
         }
 
         EV << simTime() << " Controller::handler om Car[" << carPack->getCarID() << "], Speed(Radar) = " << carPack->getCarSpeed() << ", acceleration directive = " << now_U <<"\n";
