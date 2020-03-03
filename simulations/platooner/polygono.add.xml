@@ -1,0 +1,13 @@
+<additional>
+	<rerouter id="RR1" edges="-gneE2" probability="1">
+		<interval begin="0" end="500">
+			<destProbReroute id="-gneE9"/>
+		</interval>
+	</rerouter>
+	
+	<rerouter id="RR1" edges="-gneE9" probability="1">
+		<interval begin="0" end="500">
+			<destProbReroute id="-gneE2"/>
+		</interval>
+	</rerouter>
+</additional>
