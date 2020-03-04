@@ -1,0 +1,7 @@
+<launch>
+  <basedir path="simulations/platooner/" />
+	  <copy file="straight.net.xml"/>
+	  <copy file="straight.rou.xml"/>
+	  <copy file="gui-settings.xml"/>
+	  <copy file="straight.sumo.cfg" type="config"/>  
+</launch>

@@ -1,0 +1,20 @@
+<routes>
+  <!--Namespace(N=75, filecount=None, input='routes.txt', launch=False, output='singleIntersection.rou.xml', quarter=100)-->
+    <vType id="vtypeauto" accel="2.5" decel="9.0" sigma="0.5" length="4" minGap="0" maxSpeed="1000" color="1,0,0" probability="1" speedFactor="2"
+        carFollowModel="CC" tauEngine="0.5" omegaN="0.2" xi="1" c1="0.5" lanesCount="4" ccAccel="1.5" ploegKp="0.2" ploegKd="0.7" ploegH="0.5" />
+        
+        <vType id="car" accel="15.0" decel="15.0" sigma="0.5" length="4" minGap="0" maxSpeed="1000" guiShape="passenger" speedFactor="1.5" carFollowModel="CC" lanesCount="2" tauEngine="0.5" />
+  
+  <route id="2" edges="gneE0 gneE1 gneE2"/>
+  
+	<vehicle id="0" type="car" route="2" depart="0" />
+	<vehicle id="1" type="car" route="2" depart="1" />
+	<!-- <vehicle id="2" type="car" route="2" depart="0"/>
+	<vehicle id="3" type="car" route="2" depart="0"/>
+	<vehicle id="4" type="car" route="2" depart="0"/>
+	<vehicle id="5" type="car" route="2" depart="0"/>
+	<vehicle id="6" type="car" route="2" depart="0"/>
+	<vehicle id="7" type="car" route="2" depart="0"/>
+	<vehicle id="8" type="car" route="2" depart="0"/>
+	<vehicle id="9" type="car" route="2" depart="0"/> -->  
+ </routes>
