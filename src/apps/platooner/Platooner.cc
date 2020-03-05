@@ -46,6 +46,8 @@ void Platooner::initialize(int stage)
     recordData = new cMessage("recordData");
     initTraffic_ = new cMessage("initTraffic");
     initTraffic();
+    plexeTraciVehicle->setActiveController(platooner::ACC);
+    traciVehicle->setSpeedMode(0);
 
     // init statistics collection. round to 0.1 seconds
     //SimTime rounded = SimTime(floor(simTime().dbl() * 1000 + 100), SIMTIME_MS);
@@ -72,7 +74,6 @@ void Platooner::handleMessage(cMessage *msg)
 void Platooner::setAccelerationDirective(const double accDirect,double ctrlTime){
     if((int)HowFar==-1 && (int)RelVel==0){
         //traciVehicle->setSpeed(accDirect);
-        plexeTraciVehicle->setActiveController(platooner::ACC);
         plexeTraciVehicle->setCruiseControlDesiredSpeed(accDirect);
     }else{
         //platooner::VEHICLE_DATA VD;
