@@ -19,15 +19,15 @@
 #include "apps/platooner/carPacket_m.h"
 #include "apps/platooner/controlPacket_m.h"
 
-using namespace std;
-using namespace inet;
 
 class Controller : public cSimpleModule
 {
     int serverPort;
-    UDPSocket socket;
+    int carID;
+    inet::UDPSocket socket;
 
     cMessage* selfSource_;
+    cMessage* initTraffic_;
     //sender
 
     int iDframe_;
@@ -37,25 +37,22 @@ class Controller : public cSimpleModule
     cMessage *selfSender_;
 
     simtime_t timestamp_;
+    int localPort_;
+    int destPort_;
+    inet::L3Address destAddress_;
 
-    std::vector<L3Address> clientAddr;
-    std::vector<int> vclientsPort;
+    static std::vector<double> accParams;
 
-    std::vector<double> accParams;
+    static double velHistTime[10];
+    static double velHistVal[10];
 
-    std::vector<double> velHistTime;
-    std::vector<double> velHistVal;
+    static double accHistVal[10];
+    static double accCalcTime[10];
 
+    static double PL_Acc;
+    static double PL_Vel;
 
-    double posHistVal[10][4];
-
-    double timeHistVal[10][2];
-
-    std::vector<double> accHistVal;
-    std::vector<double> accCalcTime;
-
-    std::vector<simtime_t> sendAt;
-
+    static std::vector<simtime_t> sendAt;
 
     void initTraffic();
 
@@ -64,7 +61,6 @@ class Controller : public cSimpleModule
   public:
     ~Controller();
     Controller();
-
   protected:
 
     // output vectors for mobility stats
@@ -76,7 +72,7 @@ class Controller : public cSimpleModule
     cOutVector speedOut, posxOut, posyOut;
     // real acceleration and controller acceleration
     cOutVector accelerationOut, controllerAccelerationOut;
-    double PL_Acc, PL_Vel;
+
     double readTime;
 
     double c1 = 0.5;

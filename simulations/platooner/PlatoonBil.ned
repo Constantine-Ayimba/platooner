@@ -40,7 +40,7 @@ module PlatoonBil
 {
     parameters:
         @networkNode();
-        @display("i=car.png;bgb=400,518");
+        @display("i=device/car;is=vs;bgb=400,518");
 
         //# Apps
         int numTcpApps = default(0);  // no of TCP apps

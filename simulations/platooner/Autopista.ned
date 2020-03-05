@@ -35,7 +35,7 @@ network Autopista
         double playgroundSizeX @unit(m); // x size of the area the nodes are in (in meters)
         double playgroundSizeY @unit(m); // y size of the area the nodes are in (in meters)
         double playgroundSizeZ @unit(m); // z size of the area the nodes are in (in meters)
-        @display("bgb=732,627");
+        @display("bgb=1065.128,639.834");
 
     submodules:
 
@@ -75,29 +75,26 @@ network Autopista
             @display("p=50,175;is=s");
         }
         server: StandardHost {
-            @display("p=643,241;is=n;i=device/server");
+            @display("p=642.358,254.924;is=n;i=device/server");
         }
         router: Router {
-            @display("p=459,240;i=device/smallrouter");
+            @display("p=689.052,179.204;i=device/smallrouter");
         }
         router2: Router {
-            @display("p=283,74;i=device/smallrouter");
+            @display("p=523.81,173.7125;i=device/smallrouter;is=s");
         }
-        pgw: PgwEdgeSimplified {
+        pgw: PgwStandardSimplified {
             nodeType = "PGW";
-            @display("p=458,75;is=l");
+            @display("p=511.11,225.898;is=l");
         }
-        edgeCompute: EdgeHost {
-            @display("p=283,136;i=device/server;is=s");
-        }
-        edgeCompute2: EdgeHost {
-            @display("p=601,400;is=s;i=device/server");
+        edgeCompute: StandardHost {
+            @display("p=459.368,174.156;i=device/server;is=s");
         }
         eNodeB1: eNodeB {
-            @display("p=171,75;is=vl");
+            @display("p=542.66,74.458;is=vl");
         }
         eNodeB2: eNodeB {
-            @display("p=269,235;is=vl");
+            @display("p=148.916,225.898;is=vl");
         }
 
         //pgw1: PgwEdgeSimplified {
@@ -105,7 +102,10 @@ network Autopista
         //    @display("p=462,400;is=l");
         //}
         eNodeB3: eNodeB {
-            @display("p=269,392;is=vl");
+            @display("p=512.372,397.53;is=vl");
+        }
+        eNodeB4: eNodeB {
+            @display("p=887.186,225.898;is=vl");
         }
         plexe: PlexeManager {
             @display("p=51,304");
@@ -136,6 +136,7 @@ network Autopista
 
         pgw.pppg++ <--> Eth10G <--> eNodeB2.ppp;
         pgw.pppg++ <--> Eth10G <--> eNodeB3.ppp;
+        pgw.pppg++ <--> Eth10G <--> eNodeB4.ppp;
 
         //pgw1.pppg++ <--> Eth10G <--> eNodeB3.ppp;
         //pgw1.pppg++ <--> Eth10G <--> eNodeB4.ppp;
@@ -143,6 +144,8 @@ network Autopista
         //# X2 connections
         eNodeB1.x2++ <--> Eth10G <--> eNodeB2.x2++;
         eNodeB2.x2++ <--> Eth10G <--> eNodeB3.x2++;
+        eNodeB3.x2++ <--> Eth10G <--> eNodeB4.x2++;
+        eNodeB4.x2++ <--> Eth10G <--> eNodeB1.x2++;
 
 }
 

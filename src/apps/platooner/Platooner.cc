@@ -46,6 +46,7 @@ void Platooner::initialize(int stage)
     recordData = new cMessage("recordData");
     initTraffic_ = new cMessage("initTraffic");
     initTraffic();
+
     plexeTraciVehicle->setActiveController(platooner::ACC);
     traciVehicle->setSpeedMode(0);
 
@@ -71,14 +72,14 @@ void Platooner::handleMessage(cMessage *msg)
     }
 }
 
-void Platooner::setAccelerationDirective(const double accDirect,double ctrlTime){
+void Platooner::setAccelerationDirective(const double accDirect,const double ctrlTime){
     if((int)HowFar==-1 && (int)RelVel==0){
         //traciVehicle->setSpeed(accDirect);
         plexeTraciVehicle->setCruiseControlDesiredSpeed(accDirect);
     }else{
         //platooner::VEHICLE_DATA VD;
         //plexeTraciVehicle->getVehicleData(&VD);
-        //traciVehicle->setSpeed(accDirect*(ctrlTime-VD.time)+VD.speed);
+        //traciVehicle->setSpeed(accDirect*(0.1)+VD.speed);
         plexeTraciVehicle->setFixedAcceleration(1, accDirect);
     }
 }
@@ -97,7 +98,7 @@ void Platooner::initTraffic(){
     }
     else
     {
-
+        delete initTraffic_;
         destAddress_ = inet::L3AddressResolver().resolve(par("destAddress").stringValue());
         socket.setOutputGate(gate("udpOut"));
         socket.bind(localPort_);
@@ -109,8 +110,8 @@ void Platooner::initTraffic(){
 
         // TODO maybe un-necesessary
         // this conversion is made in order to obtain ms-aligned start time, even in case of random generated ones
-        simtime_t offset = (round(SIMTIME_DBL(startTime)*1000)/1000);
 
+        simtime_t offset = (round(SIMTIME_DBL(startTime)*1000)/1000);
         scheduleAt(simTime()+startTime, recordData);
         EV << "\t starting traffic in " << startTime << " seconds " << endl;
     }
@@ -208,10 +209,11 @@ void Platooner::sendCarPacket()
     packet->setPosX(PosX);packet->setPosY(PosY);
 
 
-    EV << "Platooner::sendCarPacket - Sending frame[" << iDframe_ << "]\n";
+    EV << "Platooner::sendCarPacket - for Car[" << CarID << "] clearance from front vehicle" <<  packet->getHowFar() << "\n";
 
     socket.sendTo(packet, destAddress_, destPort_);
     ++iDframe_;
+
     SimTime rounded = SimTime(floor(simTime().dbl() * 1000 + 100), SIMTIME_MS);
     scheduleAt(rounded, recordData);
 }
