@@ -128,8 +128,13 @@ void Controller::handleMessage(cMessage *msg){
                     carSpace = carSpace + ((speed_ahead-carSpeed)*timeDiff);
                 }
             }
+
+
             now_U = (alpha1*acc_ahead)+(alpha2*PL_Acc)+(alpha3*(carSpeed-speed_ahead))+(alpha4*(carSpeed-PL_Vel))+(alpha5*(platoon_gap-carSpace));
-            //now_U = (alpha5*(platoon_gap-carSpace));
+
+            if(((now_U*0.1*0.1)+((carSpeed-speed_ahead)*0.1))>carSpace){
+                now_U = -0.3; //if too close for comfort deccelerate at fixed rate
+            }
         }
         EV << simTime() << " Controller::handler om Car[" << carID << "] @ simTime = " << carPack->getReadTime() << "\n";
         EV << simTime() << " Controller::handler om Car[" << carID << "] acc_ahead = " << acc_ahead << ", speed_ahead = " << speed_ahead << ", carSpeed = " << carSpeed << ", PL_Vel = " << PL_Vel << ", carSpace = " << carSpace <<"\n";

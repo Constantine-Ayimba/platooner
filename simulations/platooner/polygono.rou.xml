@@ -8,13 +8,13 @@
   <route id="2" edges="-gneE2 -gneE9 -gneE8 -gneE7 -gneE6 -gneE5 -gneE4 -gneE3"/> 
   
   	<vehicle id="0" type="vtypeauto" route="2" depart="0" />
-	<vehicle id="1" type="vtypeauto" route="2" depart="10" />
-	<vehicle id="2" type="vtypeauto" route="2" depart="15"/>
-	<vehicle id="3" type="vtypeauto" route="2" depart="20"/>
-	<vehicle id="4" type="vtypeauto" route="2" depart="25"/>
-	<vehicle id="5" type="vtypeauto" route="2" depart="30"/>
-	<vehicle id="6" type="vtypeauto" route="2" depart="35"/>
-	<vehicle id="7" type="vtypeauto" route="2" depart="40"/>
-	<vehicle id="8" type="vtypeauto" route="2" depart="45"/>
-	<vehicle id="9" type="vtypeauto" route="2" depart="50"/> -->    
+	<vehicle id="1" type="vtypeauto" route="2" depart="2" />
+	<vehicle id="2" type="vtypeauto" route="2" depart="4"/>
+	<vehicle id="3" type="vtypeauto" route="2" depart="6"/>
+	<vehicle id="4" type="vtypeauto" route="2" depart="8"/>
+	<vehicle id="5" type="vtypeauto" route="2" depart="10"/>
+	<vehicle id="6" type="vtypeauto" route="2" depart="12"/>
+	<vehicle id="7" type="vtypeauto" route="2" depart="14"/>
+	<vehicle id="8" type="vtypeauto" route="2" depart="16"/>
+	<vehicle id="9" type="vtypeauto" route="2" depart="18"/> -->    
  </routes>

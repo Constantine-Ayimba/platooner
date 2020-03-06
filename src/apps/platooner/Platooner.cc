@@ -49,19 +49,14 @@ void Platooner::initialize(int stage)
 
     plexeTraciVehicle->setActiveController(platooner::ACC);
     traciVehicle->setSpeedMode(0);
-
-    // init statistics collection. round to 0.1 seconds
-    //SimTime rounded = SimTime(floor(simTime().dbl() * 1000 + 100), SIMTIME_MS);
-    //scheduleAt(rounded, recordData);
-    //**/
 }
 
 void Platooner::handleMessage(cMessage *msg)
 {
     if (msg->isSelfMessage()){
         if (!strcmp(msg->getName(), "recordData")){
-            sendCarPacket();
             logVehicleData(plexeTraciVehicle->isCrashed());
+            sendCarPacket();
         }else{
             initTraffic();
         }
