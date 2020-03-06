@@ -81,7 +81,7 @@ class Controller : public cSimpleModule
     double platoon_gap = 5.0;
     double head_Time = 1.5;
     double lambda = 0.1;
-    double wanted_Speed = 15.0;
+    double wanted_Speed = 20.0;
 
     // messages for scheduleAt
     cMessage* ControlData;
