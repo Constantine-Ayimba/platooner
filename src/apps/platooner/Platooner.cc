@@ -85,11 +85,11 @@ void Platooner::initTraffic(){
     if (destModule == NULL)
     {
         // this might happen when users are created dynamically
-        EV << simTime() << "VoIPSender::initTraffic - destination " << destAddress << " not found" << endl;
+        EV << simTime() << " Platooner::initTraffic - destination " << destAddress << " not found" << endl;
 
         simtime_t offset = 0.01; // TODO check value
         scheduleAt(simTime()+offset, initTraffic_);
-        EV << simTime() << "VoIPSender::initTraffic - the node will retry to initialize traffic in " << offset << " seconds " << endl;
+        EV << simTime() << " Platooner::initTraffic - the node will retry to initialize traffic in " << offset << " seconds " << endl;
     }
     else
     {
@@ -106,7 +106,7 @@ void Platooner::initTraffic(){
         // TODO maybe un-necesessary
         // this conversion is made in order to obtain ms-aligned start time, even in case of random generated ones
 
-        simtime_t offset = (round(SIMTIME_DBL(startTime)*1000)/1000);
+
         scheduleAt(simTime()+startTime, recordData);
         EV << "\t starting traffic in " << startTime << " seconds " << endl;
     }
@@ -209,6 +209,6 @@ void Platooner::sendCarPacket()
     socket.sendTo(packet, destAddress_, destPort_);
     ++iDframe_;
 
-    SimTime rounded = SimTime(floor(simTime().dbl() * 1000 + 100), SIMTIME_MS);
-    scheduleAt(rounded, recordData);
+    SimTime runAt = SimTime((simTime().dbl() * 1000 + 100), SIMTIME_MS);
+    scheduleAt(runAt, recordData);
 }

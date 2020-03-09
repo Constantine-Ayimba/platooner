@@ -1,19 +1,22 @@
-***Starting server on port 50159 ***
-Loading net-file from 'polygono.net.xml'... done (1ms).
+***Starting server on port 37851 ***
+Loading net-file from 'polygono.net.xml'... done (2ms).
 Loading additional-files from 'polygono.add.xml'... done (0ms).
 Loading done.
 Error: The number of lanes needs to be specified in the attributes of carFollowing-CC with the "lanesCount" attribute
 Simulation started with time: 0.00
-Simulation ended at time: 186.10
+Warning: Teleporting vehicle '2'; collision with vehicle '1', lane='-gneE2_0', gap=-0.04, time=15.70 stage=move.
+Warning: Vehicle '2' ends teleporting on edge '-gneE9', time 15.70.
+Simulation ended at time: 15.90
 Reason: TraCI requested termination.
 Performance: 
- Duration: 115120ms
- Real time factor: 1.61657
- UPS: 153.240097
+ Duration: 217538ms
+ Real time factor: 0.0730907
+ UPS: 3.148875
 Vehicles: 
- Inserted: 10
- Running: 10
+ Inserted: 8 (Loaded: 10)
+ Running: 8
  Waiting: 0
+Teleports: 1 (Collisions: 1)
 
-DijkstraRouter answered 40 queries and explored 5.00 edges on average.
+DijkstraRouter answered 9 queries and explored 2.67 edges on average.
 DijkstraRouter spent 0ms answering queries (0.00ms on average).

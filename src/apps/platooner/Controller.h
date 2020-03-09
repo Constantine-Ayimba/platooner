@@ -41,7 +41,13 @@ class Controller : public cSimpleModule
     int destPort_;
     inet::L3Address destAddress_;
 
-    static std::vector<double> accParams;
+    static std::vector<inet::L3Address> SendTo;
+
+    static double accParams[10];
+    static double speedParams[10];
+    static double spaceParams[10];
+    static double deltaDirective[9];
+
 
     static double velHistTime[10];
     static double velHistVal[10];
