@@ -14,12 +14,13 @@ const UserTxParams& AmcPilotAuto::computeTxParams(MacNodeId id, const Direction 
     EV << NOW << " AmcPilot" << getName() << "::computeTxParams for UE " << id << ", direction " << dirToA(dir) << endl;
 
     // Check if user transmission parameters have been already allocated
+    EV << NOW << " AmcPilotAuto::computeTxParams -- START amc existTxParams -- " << endl;
     if(amc_->existTxParams(id, dir))
     {
         EV << NOW << " AmcPilot" << getName() << "::computeTxParams The Information for this user have been already assigned \n";
         return amc_->getTxParams(id, dir);
     }
-
+    EV << NOW << " AmcPilotAuto::computeTxParams -- END amc existTxParams -- " << endl;
     // TODO make it configurable from NED
     // default transmission mode
     TxMode txMode = TRANSMIT_DIVERSITY;

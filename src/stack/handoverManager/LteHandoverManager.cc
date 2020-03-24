@@ -127,6 +127,8 @@ void LteHandoverManager::forwardDataToTargetEnb(IPv4Datagram* datagram, MacNodeI
     hoMsg->encapsulate(datagram);
     hoMsg->setControlInfo(ctrlInfo);
 
+    EV<<NOW<<" LteHandoverManager::forwardDataToTargetEnb Trouble Shooting, From [" << datagram->getSourceAddress().str() << "] To  [" << datagram->getDestinationAddress().str() << "]" << endl;
+
     EV<<NOW<<" LteHandoverManager::forwardDataToTargetEnb - Send IP datagram to eNB " << targetEnb << endl;
 
     // send to X2 Manager

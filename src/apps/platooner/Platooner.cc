@@ -62,19 +62,18 @@ void Platooner::handleMessage(cMessage *msg)
         }
     }else if (!strcmp(msg->getName(), "ctrlPack")){
         controlPacket* ctrlPack = check_and_cast<controlPacket*>(msg);
-        EV << simTime() << " Platooner::handleCtrlMsg accelerate Directive " << ctrlPack->getCtrlAcc() << " m/s" << endl;
-        setAccelerationDirective(ctrlPack->getCtrlAcc(),ctrlPack->getReadTime());
+        EV << simTime() << " Platooner::handleCtrlMsg accelerate Directive " << ctrlPack->getCtrlAcc() << " m/s^2" << endl;
+        if(ctrlPack->getCarID()==CarID){
+            setAccelerationDirective(ctrlPack->getCtrlAcc(),ctrlPack->getReadTime(),ctrlPack->getCoalese());
+        }
     }
 }
 
-void Platooner::setAccelerationDirective(const double accDirect,const double ctrlTime){
+void Platooner::setAccelerationDirective(const double accDirect,const double ctrlTime,const bool blnCoalese){
     if((int)HowFar==-1 && (int)RelVel==0){
-        //traciVehicle->setSpeed(accDirect);
         plexeTraciVehicle->setCruiseControlDesiredSpeed(accDirect);
     }else{
-        //platooner::VEHICLE_DATA VD;
-        //plexeTraciVehicle->getVehicleData(&VD);
-        //traciVehicle->setSpeed(accDirect*(0.1)+VD.speed);
+        EV << simTime() << " Platooner::setAccelerationDirective for car[" << myId << "] Back @ 1 " << accDirect << " m/s^2" << endl;
         plexeTraciVehicle->setFixedAcceleration(1, accDirect);
     }
 }
@@ -82,33 +81,21 @@ void Platooner::setAccelerationDirective(const double accDirect,const double ctr
 void Platooner::initTraffic(){
     std::string destAddress = par("destAddress").stringValue();
     cModule* destModule = getModuleByPath(par("destAddress").stringValue());
-    if (destModule == NULL)
-    {
+    if (destModule == NULL){
         // this might happen when users are created dynamically
         EV << simTime() << " Platooner::initTraffic - destination " << destAddress << " not found" << endl;
 
         simtime_t offset = 0.01; // TODO check value
-        scheduleAt(simTime()+offset, initTraffic_);
+        scheduleAt(simTime() + SimTime(10, SIMTIME_MS), initTraffic_);
         EV << simTime() << " Platooner::initTraffic - the node will retry to initialize traffic in " << offset << " seconds " << endl;
-    }
-    else
-    {
+    }else{
         delete initTraffic_;
         destAddress_ = inet::L3AddressResolver().resolve(par("destAddress").stringValue());
         socket.setOutputGate(gate("udpOut"));
         socket.bind(localPort_);
 
         EV << simTime() << " Platooner::initTraffic - binding to port: local:" << localPort_ << " , dest: " << destAddress_.str() << ":" << destPort_ << endl;
-
-        // calculating traffic starting time
-        simtime_t startTime = par("startTime");
-
-        // TODO maybe un-necesessary
-        // this conversion is made in order to obtain ms-aligned start time, even in case of random generated ones
-
-
-        scheduleAt(simTime()+startTime, recordData);
-        EV << "\t starting traffic in " << startTime << " seconds " << endl;
+        scheduleAt(simTime() + SimTime(100, SIMTIME_MS), recordData);
     }
 }
 
@@ -209,6 +196,6 @@ void Platooner::sendCarPacket()
     socket.sendTo(packet, destAddress_, destPort_);
     ++iDframe_;
 
-    SimTime runAt = SimTime((simTime().dbl() * 1000 + 100), SIMTIME_MS);
+    SimTime runAt = simTime() + SimTime(100, SIMTIME_MS);
     scheduleAt(runAt, recordData);
 }

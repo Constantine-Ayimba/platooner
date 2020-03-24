@@ -40,16 +40,16 @@ network Autopista
     submodules:
 
         routingRecorder: RoutingTableRecorder {
-            @display("p=50,75;is=s");
+            @display("p=610.66626,593.295;is=s");
         }
         configurator: IPv4NetworkConfigurator {
-            @display("p=50,125");
+            @display("p=669.46124,593.295");
             config = xmldoc("net_routing.xml");
         }
         //# Veins manager module
         veinsManager: VeinsInetManager {
             parameters:
-                @display("p=51,241");
+                @display("p=811.10376,593.295");
         }
         //manager: TraCIScenarioManagerForker {
         //   parameters:
@@ -64,51 +64,47 @@ network Autopista
                 playgroundSizeX = playgroundSizeX;
                 playgroundSizeY = playgroundSizeY;
                 playgroundSizeZ = playgroundSizeZ;
-                @display("p=50,377;i=misc/globe");
+                @display("p=972.79,594.6312;i=misc/globe");
         }
 
         //# LTE modules
         channelControl: LteChannelControl {
-            @display("p=49,25;is=s");
+            @display("p=461.00626,593.295;is=s");
         }
         binder: LteBinder {
-            @display("p=50,175;is=s");
+            @display("p=740.2825,593.295;is=s");
         }
         server: StandardHost {
-            @display("p=642.358,254.924;is=n;i=device/server");
+            @display("p=637.39124,84.18375;is=s;i=device/server");
         }
         router: Router {
-            @display("p=689.052,179.204;i=device/smallrouter");
+            @display("p=637.39124,161.68625;i=device/smallrouter;is=s");
         }
-        router2: Router {
-            @display("p=523.81,173.7125;i=device/smallrouter;is=s");
-        }
+        //router2: Router {
+        //    @display("p=535.83624,163.0225;i=device/smallrouter;is=s");
+        //}
         pgw: PgwStandardSimplified {
             nodeType = "PGW";
-            @display("p=511.11,225.898;is=l");
+            @display("p=518.465,161.68625");
         }
-        edgeCompute: StandardHost {
-            @display("p=459.368,174.156;i=device/server;is=s");
-        }
+        //edgeCompute: StandardHost {
+        //    @display("p=618.6838,163.0225;i=device/server;is=vs");
+        //}
         eNodeB1: eNodeB {
-            @display("p=542.66,74.458;is=vl");
+            @display("p=783.0425,216.4725;is=l");
         }
         eNodeB2: eNodeB {
-            @display("p=148.916,225.898;is=vl");
+            @display("p=196.42876,216.4725;is=l");
         }
 
-        //pgw1: PgwEdgeSimplified {
-        //    nodeType = "PGW";
-        //    @display("p=462,400;is=l");
+        //eNodeB3: eNodeB {
+        //    @display("p=845.84625,216.4725;is=l");
         //}
-        eNodeB3: eNodeB {
-            @display("p=512.372,397.53;is=vl");
-        }
-        eNodeB4: eNodeB {
-            @display("p=887.186,225.898;is=vl");
-        }
+        //eNodeB4: eNodeB {
+        //    @display("p=887.186,225.898;is=l");
+        //}
         plexe: PlexeManager {
-            @display("p=51,304");
+            @display("p=881.925,593.295");
         }
 
 
@@ -118,34 +114,27 @@ network Autopista
         router.pppg++ <--> Eth10G <--> pgw.filterGate;
 
 
-        edgeCompute.ethg++ <--> Eth10G <--> router2.ethg++;
+        //edgeCompute.ethg++ <--> Eth10G <--> router2.ethg++;
 
-        router2.pppg++ <--> Eth10G <--> pgw.pppg++;
-        router2.pppg++ <--> Eth10G <--> eNodeB1.ppp;
-        //router.pppg++ <--> Eth10G <--> pgw1.filterGate;
+        //router2.pppg++ <--> Eth10G <--> pgw.pppg++;
+        //router2.pppg++ <--> Eth10G <--> eNodeB1.ppp;
 
-        //eNodeB1.ethg++ <--> Eth10G <--> router2.pppg++;
-
-        //eNodeB3.ethg++ <--> Eth10G <--> router2.pppg++;
-        //router2.pppg++ <--> Eth10G <--> 
-
-        //pgw1.ethg++ <--> Eth10G <--> edgeCompute2.ethg++;
-        //pgw.pppg++ <--> Eth10G <--> eNodeB1.ppp;
-
-
-
+        pgw.pppg++ <--> Eth10G <--> eNodeB1.ppp;
         pgw.pppg++ <--> Eth10G <--> eNodeB2.ppp;
-        pgw.pppg++ <--> Eth10G <--> eNodeB3.ppp;
-        pgw.pppg++ <--> Eth10G <--> eNodeB4.ppp;
+        //pgw.pppg++ <--> Eth10G <--> eNodeB3.ppp;
+        //pgw.pppg++ <--> Eth10G <--> eNodeB4.ppp;
 
         //pgw1.pppg++ <--> Eth10G <--> eNodeB3.ppp;
         //pgw1.pppg++ <--> Eth10G <--> eNodeB4.ppp;
 
         //# X2 connections
         eNodeB1.x2++ <--> Eth10G <--> eNodeB2.x2++;
-        eNodeB2.x2++ <--> Eth10G <--> eNodeB3.x2++;
-        eNodeB3.x2++ <--> Eth10G <--> eNodeB4.x2++;
-        eNodeB4.x2++ <--> Eth10G <--> eNodeB1.x2++;
+        //eNodeB2.x2++ <--> Eth10G <--> eNodeB3.x2++;
+        //eNodeB3.x2++ <--> Eth10G <--> eNodeB1.x2++;
+
+        //eNodeB3.x2++ <--> Eth10G <--> eNodeB4.x2++;
+        //eNodeB2.x2++ <--> Eth10G <--> eNodeB4.x2++;
+        //eNodeB4.x2++ <--> Eth10G <--> eNodeB1.x2++;
 
 }
 

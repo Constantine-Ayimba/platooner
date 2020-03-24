@@ -65,6 +65,11 @@ module eNodeB
         inout x2[];               // connection to the X2 interface
 
     submodules:
+        
+        // NOTE: LteDeployer must be created first
+        deployer: LteDeployer {
+            @display("p=50,225;is=s");
+        }
 
         interfaceTable: InterfaceTable {
             @display("p=50,75;is=s");
@@ -78,11 +83,7 @@ module eNodeB
         mobility: StationaryMobility {
             @display("p=50,175;is=s");
         }
-        // NOTE: LteDeployer must be created first
-        deployer: LteDeployer {
-            @display("p=50,225;is=s");
-        }
-
+        
         //#
         //# lteNic modules
         //#

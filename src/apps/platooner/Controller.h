@@ -12,12 +12,14 @@
 
 #include <string.h>
 #include <omnetpp.h>
+#include <queue>
 
 #include "inet/transportlayer/contract/udp/UDPSocket.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 #include "inet/networklayer/ipv4/IPv4Datagram.h"
 #include "apps/platooner/carPacket_m.h"
 #include "apps/platooner/controlPacket_m.h"
+#include "apps/platooner/ctrlData_m.h"
 
 
 class Controller : public cSimpleModule
@@ -25,6 +27,7 @@ class Controller : public cSimpleModule
     int serverPort;
     int carID;
     inet::UDPSocket socket;
+
 
     cMessage* selfSource_;
     cMessage* initTraffic_;
@@ -41,12 +44,35 @@ class Controller : public cSimpleModule
     int destPort_;
     inet::L3Address destAddress_;
 
-    static std::vector<inet::L3Address> SendTo;
+    double TmpAccHistVal[10];
+    double TmpVelHistVal[10];
+    double TmpSpaceParams[10];
+    static double TmpAccCalcTime[10][10];
+    static double TmpAccParams[10][10];
 
+
+    struct CarPacKey {
+        //CarPacKey(int Car_ID,double packTime){}
+        int Car_ID;
+        double packTime;
+        const bool operator<(CarPacKey const& other) const {
+            if (packTime < other.packTime) return true; else
+            if (packTime == other.packTime) {
+                if (Car_ID < other.Car_ID) return true;
+            }
+            return false;
+        }
+    };
+
+
+    static std::vector<inet::L3Address> SendTo;
+    static std::map<CarPacKey,carPacket*> cPackQ;
+    bool blnCoalese;
+
+    static SimTime packetQueueTime;
     static double accParams[10];
     static double speedParams[10];
     static double spaceParams[10];
-    static double deltaDirective[9];
 
 
     static double velHistTime[10];
@@ -58,11 +84,19 @@ class Controller : public cSimpleModule
     static double PL_Acc;
     static double PL_Vel;
 
-    static std::vector<simtime_t> sendAt;
+    static double maxAcc;
+
+    static double c1;
+    static double eta;//damping ratio
+    static double omega;//controller bandwidth
+    static double platoon_gap;
+    static double head_Time;
+    static double lambda;
+    static double wanted_Speed[5];
 
     void initTraffic();
 
-    void sendControlPacket();
+    void sendControlPacket(int CarPos);
 
   public:
     ~Controller();
@@ -81,16 +115,9 @@ class Controller : public cSimpleModule
 
     double readTime;
 
-    double c1 = 0.5;
-    double eta = 1.0;//damping ratio
-    double omega = 0.2;//controller bandwidth
-    double platoon_gap = 5.0;
-    double head_Time = 1.5;
-    double lambda = 0.1;
-    double wanted_Speed = 20.0;
-
     // messages for scheduleAt
     cMessage* ControlData;
+    cMessage* SafetyCarCode;
     // message to stop the simulation in case of collision
     cMessage* stopSimulation;
 

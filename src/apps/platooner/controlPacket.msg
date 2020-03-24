@@ -20,4 +20,5 @@ packet controlPacket
     unsigned int CarID;    
     double CtrlAcc;
     double ReadTime;
+    bool Coalese;
 }
