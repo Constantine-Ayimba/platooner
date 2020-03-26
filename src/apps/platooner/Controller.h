@@ -97,6 +97,8 @@ class Controller : public cSimpleModule
     void initTraffic();
 
     void sendControlPacket(int CarPos);
+    void filterSendingMap(std::map<CarPacKey,carPacket*> &mMapper);
+    void cleanSendingMap(std::map<CarPacKey,carPacket*>::iterator &IT);
 
   public:
     ~Controller();

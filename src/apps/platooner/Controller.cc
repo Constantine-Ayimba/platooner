@@ -69,8 +69,8 @@ void Controller::initialize(int stage)
 
     if (stage != inet::INITSTAGE_APPLICATION_LAYER)
         return;
-    wanted_Speed[0]=30;
-    wanted_Speed[1]=30;
+    wanted_Speed[0]=20;
+    wanted_Speed[1]=20;
     wanted_Speed[2]=30;
     wanted_Speed[3]=30;
     wanted_Speed[4]=30;
@@ -117,31 +117,14 @@ void Controller::handleMessage(cMessage *msg){
     double alpha3 = -((2*eta-(c1*(eta + sqrt(eta*eta-1))))*omega);
 
     if (msg->isSelfMessage()){
-        if (!strcmp(msg->getName(), "ControlData")){
+        if (!strcmp(msg->getName(), "ControlData") && cPackQ.size()>0){
             int breakAT;bool blnCoalese=true;int currentCarID;int waitCounter=0;
             double carSpace;double carSpeed;SimTime runAT = simTime();std::string strRead="";double TransAvg=0;int avgCount=1;
             std::list< std::map<CarPacKey,carPacket*>::iterator> iteratorList;
 
-            //filter for latest entries only
-            bool firstRun=false;
-            std::list<CarPacKey> checkList;
-            CarPacKey firstCar;
-            for(std::map<Controller::CarPacKey,carPacket*>::iterator it=cPackQ.begin(); it!=cPackQ.end();++it){
-                if(!firstRun){
-                    firstCar = it->first;
-                    firstRun=true;
-                    continue;
-                }
-                if(firstCar.Car_ID==it->first.Car_ID){
-                    checkList.push_back(firstCar);
-                }
-                firstCar = it->first;
-            }
-            while(!checkList.empty()){
-                cPackQ.erase (cPackQ.find(checkList.front()));
-                checkList.pop_front();
-            }
+            filterSendingMap(cPackQ);
 
+            EV << simTime() << " Controller::handler om cPackQ Size after Filter = [" << cPackQ.size() << "] \n";
 
             for(std::map<Controller::CarPacKey,carPacket*>::iterator it=cPackQ.begin(); it!=cPackQ.end();++it){
                 double TmpAccHistVal[10];
@@ -168,6 +151,10 @@ void Controller::handleMessage(cMessage *msg){
                     PL_Vel = carSpeed;
                     PL_Acc = carPack->getCarAcc();
                 }else{
+                    if((simTime().dbl()-carPack->getReadTime())>3){ //don't use old information
+                        cleanSendingMap(it);if(cPackQ.empty()) break;
+                        continue;
+                    }
                     acc_ahead = accHistVal[currentCarID-1];
                     speed_ahead = velHistVal[currentCarID-1];
 
@@ -180,7 +167,6 @@ void Controller::handleMessage(cMessage *msg){
 
                     now_U = (alpha1*acc_ahead)+(alpha2*PL_Acc)+(alpha3*(carSpeed-speed_ahead))+(alpha4*(carSpeed-PL_Vel))+(alpha5*(platoon_gap-carSpace));
 
-                    //if(carSpace<(platoon_gap) && (carSpeed-speed_ahead)>0 && now_U>0){
 
                     TransAvg=(TransAvg+(simTime().dbl()-carPack->getReadTime()))/avgCount;avgCount++;
                     if((((carSpeed-speed_ahead)*TransAvg)*2 > (carSpace*0.5)) || (simTime().dbl()-carPack->getReadTime() > 0.3)){
@@ -225,13 +211,13 @@ void Controller::handleMessage(cMessage *msg){
                     TmpSpaceParams[k] = carSpace;
                     TmpAccCalcTime[currentCarID][k] = simTime().dbl();
                     TmpAccParams[currentCarID][k] = accAT;
+
+                    if((simTime().dbl()-accCalcTime[k])>3){//Substitute old values if last node communication was too long ago
+                        accHistVal[k]=accAT;
+                        accCalcTime[k]=simTime().dbl();
+                        velHistVal[k]=carSpeed;
+                    }
                 }
-
-                iteratorList.push_back(it);
-
-                //cPackQ.erase(cPackQ.find(Controller::CarPacKey(carPack->getCarID(),carPack->getReadTime())));
-                //vary the time lag from +100 to smaller for uRLLC type communication
-
                 if(!blnCoalese){
                     runAT = runAT + SimTime(0, SIMTIME_MS);
                     EV << simTime() << " Controller::handler om Car[" << currentCarID << "] URLLC delivery \n";
@@ -242,9 +228,8 @@ void Controller::handleMessage(cMessage *msg){
                 ctrlD->setCarID(currentCarID);ctrlD->setReadTime(carPack->getReadTime());
                 scheduleAt(runAT, ctrlD);
                 blnCoalese=true;
-            }
-            while(!iteratorList.empty()){
-                cPackQ.erase(iteratorList.front());iteratorList.pop_front();
+
+                cleanSendingMap(it);if(cPackQ.empty()) break;
             }
         }else if (!strcmp(msg->getName(), "initTraffic")){
             initTraffic();
@@ -257,11 +242,37 @@ void Controller::handleMessage(cMessage *msg){
         Controller::CarPacKey cpkt = {static_cast<int>(carPktTmp->getCarID()),carPktTmp->getReadTime()};
         cPackQ[cpkt] = carPktTmp;
         ControlData  = new cMessage("ControlData");
-        EV << simTime() << " Controller::handler om cPackQ Size = [" << cPackQ.size() << "] ";
-        scheduleAt(simTime() + SimTime(100, SIMTIME_MS), ControlData);
+        EV << simTime() << " Controller::handler om carPktTmp.CarID = [" << carPktTmp->getCarID() << "] packetTime = [" << carPktTmp->getReadTime() << "] \n";
+        EV << simTime() << " Controller::handler om cPackQ Size b4 Filter = [" << cPackQ.size() << "] \n";
+        scheduleAt(simTime() + SimTime(50, SIMTIME_MS), ControlData);
     }
 }
 
+void Controller::cleanSendingMap(std::map<Controller::CarPacKey,carPacket*>::iterator &IT){
+    cPackQ.erase(IT);
+}
+
+void Controller::filterSendingMap(std::map<Controller::CarPacKey,carPacket*> &mMapper){
+    //filter for latest entries only
+    bool firstRun=false;
+    std::list<CarPacKey> checkList;
+    CarPacKey firstCar;
+    for(std::map<Controller::CarPacKey,carPacket*>::iterator it=mMapper.begin(); it!=mMapper.end();++it){
+        if(!firstRun){
+            firstCar = it->first;
+            firstRun=true;
+            continue;
+        }
+        if(firstCar.Car_ID==it->first.Car_ID && firstCar.packTime<it->first.packTime){
+            checkList.push_back(firstCar);
+        }
+        firstCar = it->first;
+    }
+    while(!checkList.empty()){
+        mMapper.erase(mMapper.find(checkList.front()));
+        checkList.pop_front();
+    }
+}
 
 void Controller::sendControlPacket(int CarPos){
     controlPacket* packet;
@@ -274,7 +285,6 @@ void Controller::sendControlPacket(int CarPos){
     packet = nullptr;
 
     //cascade to followers
-
     for(int j=CarPos+1;j<SendTo.size();j++){
         packet = new controlPacket("ctrlPack");
         packet->setCarID(j);
