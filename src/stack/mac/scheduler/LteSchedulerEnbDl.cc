@@ -11,6 +11,7 @@
 #include "stack/mac/layer/LteMacEnb.h"
 #include "stack/mac/scheduler/LteScheduler.h"
 #include "stack/mac/allocator/LteAllocationModule.h"
+#include "stack/mac/buffer/LteMacBuffer.h"
 
 bool
 LteSchedulerEnbDl::checkEligibility(MacNodeId id, Codeword& cw)
@@ -58,7 +59,7 @@ LteSchedulerEnbDl::schedulePerAcidRtx(MacNodeId nodeId, Codeword cw, unsigned ch
         // Create a vector of band limit using all bands
         bandLim = &tempBandLim;
 
-        unsigned int numBands = mac_->getDeployer()->getNumBands();
+        unsigned int numBands = mac_->getCellInfo()->getNumBands();
         // for each band of the band vector provided
         for (unsigned int i = 0; i < numBands; i++)
         {
@@ -74,6 +75,7 @@ LteSchedulerEnbDl::schedulePerAcidRtx(MacNodeId nodeId, Codeword cw, unsigned ch
             bandLim->push_back(elem);
         }
     }
+
     EV << NOW << "LteSchedulerEnbDl::rtxAcid - Node [" << mac_->getMacNodeId() << "], User[" << nodeId << "],  Codeword [" << cw << "]  of [" << codewords << "] , ACID [" << (int)acid << "] " << endl;
     //! \test REALISTIC!!!  Multi User MIMO support
     if (mac_->muMimo() && (txParams.readTxMode() == MULTI_USER))
@@ -141,8 +143,16 @@ LteSchedulerEnbDl::schedulePerAcidRtx(MacNodeId nodeId, Codeword cw, unsigned ch
     {
         // save the band and the relative limit
         Band b = bandLim->at(i).band_;
-
         int limit = bandLim->at(i).limit_.at(remappedCw);
+
+        EV << "LteSchedulerEnbDl::schedulePerAcidRtx --- BAND " << b << " LIMIT " << limit << "---" << endl;
+        // if the limit flag is set to skip, jump off
+        if (limit == -2)
+        {
+            EV << "LteSchedulerEnbDl::schedulePerAcidRtx - skipping logical band according to limit value" << endl;
+            continue;
+        }
+
         unsigned int available = 0;
         // if a codeword has been already scheduled for retransmission, limit available blocks to what's been  allocated on that codeword
         if ((allocatedCw != 0))
@@ -177,7 +187,7 @@ LteSchedulerEnbDl::schedulePerAcidRtx(MacNodeId nodeId, Codeword cw, unsigned ch
             bytes = 0;
         }
 
-        if ((allocatedCw == 0))
+        if (allocatedCw == 0)
         {
             unsigned int blocks = mac_->getAmc()->computeReqRbs(nodeId, b, remappedCw, allocation, direction_);
 
@@ -262,6 +272,8 @@ LteSchedulerEnbDl::rtxschedule()
     HarqTxBuffers::iterator it = harqQueues->begin();
     HarqTxBuffers::iterator et = harqQueues->end();
 
+    std::vector<BandLimit> usableBands;
+
     // examination of HARQ process in rtx status, adding them to scheduling list
     for(; it != et; ++it)
     {
@@ -278,10 +290,7 @@ LteSchedulerEnbDl::rtxschedule()
                 continue;
         }
         LteHarqBufferTx* currHarq = it->second;
-
-        // get harq status vector
-        BufferStatus harqStatus = currHarq->getBufferStatus();
-        BufferStatus::iterator jt = harqStatus.begin(), jet= harqStatus.end();
+        std::vector<LteHarqProcessTx *> * processes = currHarq->getHarqProcesses();
 
         // Get user transmission parameters
         const UserTxParams& txParams = mac_->getAmc()->computeTxParams(nodeId, direction_);// get the user info
@@ -290,33 +299,46 @@ LteSchedulerEnbDl::rtxschedule()
 
         EV << NOW << " LteSchedulerEnbDl::rtxschedule  UE: " << nodeId << endl;
         EV << NOW << " LteSchedulerEnbDl::rtxschedule Number of codewords: " << codewords << endl;
+
+
+        // get the number of HARQ processes
         unsigned int process=0;
-        for(; jt != jet; ++jt,++process)
+        unsigned int maxProcesses = currHarq->getNumProcesses();
+        for(process = 0; process < maxProcesses; ++process )
         {
             // for each HARQ process
+            LteHarqProcessTx * currProc = (*processes)[process];
+
             if (allocatedCws_[nodeId] == codewords)
                 break;
             for (Codeword cw = 0; cw < codewords; ++cw)
             {
+
                 if (allocatedCws_[nodeId]==codewords)
-                break;
+                    break;
                 EV << NOW << " LteSchedulerEnbDl::rtxschedule process " << process << endl;
                 EV << NOW << " LteSchedulerEnbDl::rtxschedule ------- CODEWORD " << cw << endl;
 
                 // skip processes which are not in rtx status
-                if (jt->at(cw).second != TXHARQ_PDU_BUFFERED)
+                if (currProc->getUnitStatus(cw) != TXHARQ_PDU_BUFFERED)
                 {
-                    EV << NOW << " LteSchedulerEnbDl::rtxschedule detected Acid: " << jt->at(cw).first << " in status " << jt->at(cw).second << endl;
-
+                    EV << NOW << " LteSchedulerEnbDl::rtxschedule detected Acid: " << process << " in status " << currProc->getUnitStatus(cw) << endl;
                     continue;
                 }
 
                 EV << NOW << " LteSchedulerEnbDl::rtxschedule " << endl;
-                EV << NOW << " LteSchedulerEnbDl::rtxschedule detected RTX Acid: " << jt->at(cw).first << endl;
+                EV << NOW << " LteSchedulerEnbDl::rtxschedule detected RTX Acid: " << process << endl;
+
+                // Get the bandLimit for the current user
+                std::vector<BandLimit>* bandLim;
+                bool ret = getBandLimit(&usableBands, nodeId);
+                if (!ret)
+                    bandLim = NULL;
+                else
+                    bandLim = &usableBands;
 
                 // perform the retransmission
-
-                unsigned int bytes = schedulePerAcidRtx(nodeId,cw,process);
+                unsigned int bytes = schedulePerAcidRtx(nodeId,cw,process,bandLim);
 
                 // if a value different from zero is returned, there was a service
                 if(bytes > 0)
@@ -337,8 +359,49 @@ LteSchedulerEnbDl::rtxschedule()
     return (availableBlocks == 0);
 }
 
-unsigned int LteSchedulerEnbDl::scheduleGrant(MacCid cid, unsigned int bytes, bool& terminate, bool& active, bool& eligible,
-    std::vector<BandLimit>* bandLim, Remote antenna, bool limitBl)
+bool LteSchedulerEnbDl::getBandLimit(std::vector<BandLimit>* bandLimit, MacNodeId ueId)
 {
-    return LteSchedulerEnb::scheduleGrant(cid, bytes, terminate, active, eligible, bandLim, antenna, limitBl);
+    bandLimit->clear();
+
+    // get usable bands for this user
+    UsableBands* usableBands = NULL;
+    bool ret = mac_->getAmc()->getPilotUsableBands(ueId, usableBands);
+    if (!ret)
+    {
+//        bandLimit = NULL; // all bands available
+        // leave the bandLimit empty
+        return false;
+    }
+
+    // check the number of codewords
+    unsigned int numCodewords = 1;
+    unsigned int numBands = mac_->getCellInfo()->getNumBands();
+    // for each band of the band vector provided
+    for (unsigned int i = 0; i < numBands; i++)
+    {
+        BandLimit elem;
+        elem.band_ = Band(i);
+
+        int limit = -2;
+
+        // check whether band i is in the set of usable bands
+        UsableBands::iterator it = usableBands->begin();
+        for (; it != usableBands->end(); ++it)
+        {
+            if (*it == i)
+            {
+                // band i must be marked as unlimited
+                limit = -1;
+                break;
+            }
+        }
+
+        elem.limit_.clear();
+        for (unsigned int j = 0; j < numCodewords; j++)
+            elem.limit_.push_back(limit);
+
+        bandLimit->push_back(elem);
+    }
+
+    return true;
 }

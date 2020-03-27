@@ -87,7 +87,7 @@ void LtePhyUe::initialize(int stage)
         mac_ = check_and_cast<LteMacUe *>(
             getParentModule()-> // nic
             getSubmodule("mac"));
-        rlcUm_ = check_and_cast<LteRlcUm *>(
+        rlcUm_ = check_and_cast<LteRlcUm*>(
             getParentModule()-> // nic
             getSubmodule("rlc")->
                 getSubmodule("um"));
@@ -115,6 +115,7 @@ void LtePhyUe::initialize(int stage)
                 cInfo->setSourceId(cellId);
                 cInfo->setTxPower(cellTxPower);
                 cInfo->setCoord(cellPos);
+                cInfo->setFrameType(FEEDBACKPKT);
 
                 // get RSSI from the eNB
                 std::vector<double>::iterator it;
@@ -137,7 +138,7 @@ void LtePhyUe::initialize(int stage)
 
             // set serving cell
             masterId_ = candidateMasterId_;
-            getAncestorPar("masterId").setLongValue(masterId_);
+            getAncestorPar("masterId").setIntValue(masterId_);
             currentMasterRssi_ = candidateMasterRssi_;
             updateHysteresisTh(candidateMasterRssi_);
         }
@@ -158,11 +159,11 @@ void LtePhyUe::initialize(int stage)
         nodeId_ = getAncestorPar("macNodeId");
         EV << "Local MacNodeId: " << nodeId_ << endl;
 
-        // get deployer at this stage because the next hop of the node is registered in the IP2Lte module at the INITSTAGE_NETWORK_LAYER
-        deployer_ = getDeployer(nodeId_);
+        // get cellInfo at this stage because the next hop of the node is registered in the IP2Lte module at the INITSTAGE_NETWORK_LAYER
+        cellInfo_ = getCellInfo(nodeId_);
         int index = intuniform(0, binder_->phyPisaData.maxChannel() - 1);
-        deployer_->lambdaInit(nodeId_, index);
-        deployer_->channelUpdate(nodeId_, intuniform(1, binder_->phyPisaData.maxChannel2()));
+        cellInfo_->lambdaInit(nodeId_, index);
+        cellInfo_->channelUpdate(nodeId_, intuniform(1, binder_->phyPisaData.maxChannel2()));
     }
 }
 
@@ -273,15 +274,16 @@ void LtePhyUe::triggerHandover()
 
     binder_->addUeHandoverTriggered(nodeId_);
 
+    // inform the UE's IP2lte module to start holding downstream packets
+    IP2lte* ip2lte =  check_and_cast<IP2lte*>(getParentModule()->getSubmodule("ip2lte"));
+    ip2lte->triggerHandoverUe();
+
     // inform the eNB's IP2lte module to forward data to the target eNB
     IP2lte* enbIp2lte =  check_and_cast<IP2lte*>(getSimulation()->getModule(binder_->getOmnetId(masterId_))->getSubmodule("lteNic")->getSubmodule("ip2lte"));
     enbIp2lte->triggerHandoverSource(nodeId_,candidateMasterId_);
 
     handoverTrigger_ = new cMessage("handoverTrigger");
     scheduleAt(simTime() + handoverLatency_, handoverTrigger_);
-
-    if (getEnvir()->isGUI())
-        getParentModule()->getParentModule()->bubble("Starting handover");
 }
 
 void LtePhyUe::doHandover()
@@ -314,12 +316,12 @@ void LtePhyUe::doHandover()
     currentMasterRssi_ = candidateMasterRssi_;
     hysteresisTh_ = updateHysteresisTh(currentMasterRssi_);
 
-    // update deployer
+    // update cellInfo
     LteMacEnb* newMacEnb =  check_and_cast<LteMacEnb*>(getSimulation()->getModule(binder_->getOmnetId(candidateMasterId_))->getSubmodule("lteNic")->getSubmodule("mac"));
-    LteDeployer* newDeployer = newMacEnb->getDeployer();
-    deployer_->detachUser(nodeId_);
-    newDeployer->attachUser(nodeId_);
-    deployer_ = newDeployer;
+    LteCellInfo* newCellInfo = newMacEnb->getCellInfo();
+    cellInfo_->detachUser(nodeId_);
+    newCellInfo->attachUser(nodeId_);
+    cellInfo_ = newCellInfo;
 
     // update DL feedback generator
     LteDlFeedbackGenerator* fbGen = check_and_cast<LteDlFeedbackGenerator*>(getParentModule()->getSubmodule("dlFbGen"));
@@ -328,17 +330,16 @@ void LtePhyUe::doHandover()
     // collect stat
     emit(servingCell_, (long)masterId_);
 
-    if (getEnvir()->isGUI())
-        getParentModule()->getParentModule()->bubble("Handover complete!");
-
     EV << NOW << " LtePhyUe::doHandover - UE " << nodeId_ << " has completed handover to eNB " << masterId_ << "... " << endl;
     binder_->removeUeHandoverTriggered(nodeId_);
+
+    // inform the UE's IP2lte module to forward held packets
+    IP2lte* ip2lte =  check_and_cast<IP2lte*>(getParentModule()->getSubmodule("ip2lte"));
+    ip2lte->signalHandoverCompleteUe();
 
     // inform the eNB's IP2lte module to forward data to the target eNB
     IP2lte* enbIp2lte =  check_and_cast<IP2lte*>(getSimulation()->getModule(binder_->getOmnetId(masterId_))->getSubmodule("lteNic")->getSubmodule("ip2lte"));
     enbIp2lte->signalHandoverCompleteTarget(nodeId_,oldMaster);
-
-    // TODO: transfer buffers
 }
 
 
@@ -353,8 +354,16 @@ void LtePhyUe::handleAirFrame(cMessage* msg)
     }
     connectedNodeId_ = masterId_;
     LteAirFrame* frame = check_and_cast<LteAirFrame*>(msg);
-    EV << "LtePhy: received new LteAirFrame with ID "
-       << frame->getId() << " from channel" << endl;
+    EV << "LtePhy: received new LteAirFrame with ID " << frame->getId() << " from channel" << endl;
+
+    int sourceId = binder_->getOmnetId(lteInfo->getSourceId());
+    if(sourceId == 0 )
+    {
+        // source has left the simulation
+        delete msg;
+        return;
+    }
+
     //Update coordinates of this user
     if (lteInfo->getFrameType() == HANDOVERPKT)
     {
@@ -437,12 +446,12 @@ void LtePhyUe::handleAirFrame(cMessage* msg)
             frame->addRemoteUnitPhyDataVector(data);
         }
         // apply analog models For DAS
-        result=channelModel_->errorDas(frame,lteInfo);
+        result=channelModel_->isCorruptedDas(frame,lteInfo);
     }
     else
     {
         //RELAY and NORMAL
-        result = channelModel_->error(frame,lteInfo);
+        result = channelModel_->isCorrupted(frame,lteInfo);
     }
 
             // update statistics
@@ -486,23 +495,13 @@ void LtePhyUe::handleUpperMessage(cMessage* msg)
         endSimulation();
     }
 
-    // Store the RBs used for transmission. For interference computation
-    RbMap rbMap = lteInfo->getGrantedBlocks();
-    UsedRBs info;
-    info.time_ = NOW;
-    info.rbMap_ = rbMap;
-
-    usedRbs_.push_back(info);
-
-    std::vector<UsedRBs>::iterator it = usedRbs_.begin();
-    while (it != usedRbs_.end())  // purge old allocations
+    if (lteInfo->getFrameType() == DATAPKT && (channelModel_->isUplinkInterferenceEnabled() || channelModel_->isD2DInterferenceEnabled()))
     {
-        if (it->time_ < NOW - 0.002)
-            usedRbs_.erase(it++);
-        else
-            ++it;
+        // Store the RBs used for data transmission to the binder (for UL interference computation)
+        RbMap rbMap = lteInfo->getGrantedBlocks();
+        Remote antenna = MACRO;  // TODO fix for multi-antenna
+        binder_->storeUlTransmissionMap(antenna, rbMap, nodeId_, mac_->getMacCellId(), this, UL);
     }
-    lastActive_ = NOW;
 
     if (lteInfo->getFrameType() == DATAPKT && lteInfo->getUserTxParams() != NULL)
     {
@@ -563,7 +562,7 @@ void LtePhyUe::deleteOldBuffers(MacNodeId masterId)
     /* Delete Rlc UM Buffers */
 
     // delete UmTxQueue[nodeId_] at old master
-    LteRlcUm *masterRlcUm = check_and_cast<LteRlcUm *>(getSimulation()->getModule(masterOmnetId)->
+    LteRlcUm *masterRlcUm = check_and_cast<LteRlcUm*>(getSimulation()->getModule(masterOmnetId)->
     getSubmodule("lteNic")->getSubmodule("rlc")->getSubmodule("um"));
     masterRlcUm->deleteQueues(nodeId_);
 
@@ -609,8 +608,8 @@ void LtePhyUe::sendFeedback(LteFeedbackDoubleVector fbDl, LteFeedbackDoubleVecto
     frame->setControlInfo(uinfo);
     //TODO access speed data Update channel index
 //    if (coherenceTime(move.getSpeed())<(NOW-lastFeedback_)){
-//        deployer_->channelIncrease(nodeId_);
-//        deployer_->lambdaIncrease(nodeId_,1);
+//        cellInfo_->channelIncrease(nodeId_);
+//        cellInfo_->lambdaIncrease(nodeId_,1);
 //    }
     lastFeedback_ = NOW;
     EV << "LtePhy: " << nodeTypeToA(nodeType_) << " with id "
@@ -638,7 +637,7 @@ void LtePhyUe::finish()
         // binder call
         binder_->unregisterNextHop(masterId_, nodeId_);
 
-        // deployer call
-        deployer_->detachUser(nodeId_);
+        // cellInfo call
+        cellInfo_->detachUser(nodeId_);
     }
 }

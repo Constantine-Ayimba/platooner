@@ -16,77 +16,7 @@ Define_Module(LteDlFeedbackGenerator);
  *    PRIVATE FUNCTIONS
  *****************************/
 
-void LteDlFeedbackGenerator::createFeedback(FbPeriodicity per)
-{
-    EV << NOW << " LteDlFeedbackGenerator::createFeedback " << periodicityToA(per) << endl;
 
-    LteFeedbackDoubleVector *fb;
-
-    if (per == PERIODIC)
-    {
-        fb = &periodicFeedback;
-    }
-    else if (per == APERIODIC)
-    {
-        fb = &aperiodicFeedback;
-    }
-    else
-    {
-        error("UNKNOWN PERIODICITY");
-    }
-    if (feedbackComputationPisa_)
-    return;
-    // Clear feedback map before feedback computation.
-    fb->clear();
-    //Feedback computation
-    //get number of RU
-    int nRus = deployer_->getNumRus();
-    std::vector<double> dummy;
-    EV << NOW << " LteDlFeedbackGenerator::createFeedback " << fbGeneratorTypeToA(generatorType_)
-       << " Feedback " << endl;
-
-    if (generatorType_ == IDEAL)
-    {
-        *fb = lteFeedbackComputation_->computeFeedback(fbType_,
-            rbAllocationType_, currentTxMode_, antennaCws_,
-            numPreferredBands_, generatorType_, nRus, dummy);
-    }
-    else if (generatorType_ == REAL)
-    {
-        EV << NOW << " Remote Units: " << nRus << endl;
-        //for each RU is called the computation feedback function
-        RemoteSet::iterator it;
-        fb->resize(dasFilter_->getReportingSet().size());
-        for (it = dasFilter_->getReportingSet().begin();
-            it != dasFilter_->getReportingSet().end(); ++it)
-        {
-            (*fb)[(*it)].resize((int) currentTxMode_);
-            (*fb)[(*it)][(int) currentTxMode_] =
-            lteFeedbackComputation_->computeFeedback(*it,
-                currentTxMode_, fbType_, rbAllocationType_,
-                antennaCws_[*it], numPreferredBands_,
-                generatorType_, nRus, dummy);
-        }
-    }
-    // the reports are computed only for the antenna in the reporting set
-    else if (generatorType_ == DAS_AWARE)
-    {
-        EV << NOW << " Remote Units: " << nRus << endl;
-        RemoteSet::iterator it;
-        fb->resize(dasFilter_->getReportingSet().size());
-        for (it = dasFilter_->getReportingSet().begin();
-            it != dasFilter_->getReportingSet().end(); ++it)
-        {
-            (*fb)[(*it)] = lteFeedbackComputation_->computeFeedback(*it,
-                fbType_, rbAllocationType_, currentTxMode_,
-                antennaCws_[*it], numPreferredBands_, generatorType_, nRus,
-                dummy);
-        }
-    }
-    EV << "LteDlFeedbackGenerator::createFeedback Feedback Generated for nodeId: " << nodeId_
-       << " with generator type " << fbGeneratorTypeToA(generatorType_)
-       << " Fb size: " << fb->size() << endl;
-}
 
     /******************************
      *    PROTECTED FUNCTIONS
@@ -138,14 +68,14 @@ void LteDlFeedbackGenerator::initialize(int stage)
     {
         EV << "DLFeedbackGenerator Stage " << stage << " nodeid: " << nodeId_
            << " init" << endl;
-        deployer_ = getDeployer(masterId_);
+        cellInfo_ = getCellInfo(masterId_);
         EV << "DLFeedbackGenerator Stage " << stage << " nodeid: " << nodeId_
-           << " deployer taken" << endl;
-        antennaCws_ = deployer_->getAntennaCws();
-        numBands_ = deployer_->getNumBands();
-        numPreferredBands_ = deployer_->getNumPreferredBands();
+           << " cellInfo taken" << endl;
+        antennaCws_ = cellInfo_->getAntennaCws();
+        numBands_ = cellInfo_->getNumBands();
+        numPreferredBands_ = cellInfo_->getNumPreferredBands();
         EV << "DLFeedbackGenerator Stage " << stage << " nodeid: " << nodeId_
-           << " used deployer: bands " << numBands_ << " preferred bands "
+           << " used cellInfo: bands " << numBands_ << " preferred bands "
            << numPreferredBands_ << endl;
         LtePhyUe* tmp = dynamic_cast<LtePhyUe*>(getParentModule()->getSubmodule(
                 "phy"));
@@ -154,7 +84,12 @@ void LteDlFeedbackGenerator::initialize(int stage)
         dasFilter_ = tmp->getDasFilter();
         EV << "DLFeedbackGenerator Stage " << stage << " nodeid: " << nodeId_
            << " phyUe used" << endl;
-        initializeFeedbackComputation(par("feedbackComputation").xmlValue());
+//        initializeFeedbackComputation(par("feedbackComputation").xmlValue());
+
+
+        // TODO: remove this parameter
+        feedbackComputationPisa_ = true;
+
         EV << "DLFeedbackGenerator Stage " << stage << " nodeid: " << nodeId_
            << " feedback computation initialize" << endl;
         WATCH(numBands_);
@@ -225,14 +160,11 @@ void LteDlFeedbackGenerator::sensing(FbPeriodicity per)
         tPeriodicTx_->stop();
     }
 
-    // Create feedback
-    createFeedback(per);
-
     // Schedule feedback transmission
     if (per == PERIODIC)
-    tPeriodicTx_->start(fbDelay_);
+        tPeriodicTx_->start(fbDelay_);
     else if (per == APERIODIC)
-    tAperiodicTx_->start(fbDelay_);
+        tAperiodicTx_->start(fbDelay_);
 }
 
         /***************************
@@ -296,71 +228,7 @@ LteFeedbackComputation* LteDlFeedbackGenerator::getFeedbackComputationFromName(
     std::string name, ParameterMap& params)
 {
     ParameterMap::iterator it;
-    if (name == "DUMMY")
-    {
-        feedbackComputationPisa_ = false;
-        //default value
-        double channelVariationProb = 0.1;
-        it = params.find("variation");
-        if (it != params.end())
-        {
-            channelVariationProb = params["variation"].doubleValue();
-        }
-        int channelVariationStep = 2;
-        it = params.find("maxStepVariation");
-        if (it != params.end())
-        {
-            channelVariationStep = (int) params["maxStepVariation"].longValue();
-        }
-        int txDivMin = 2;
-        it = params.find("txDivMin");
-        if (it != params.end())
-        {
-            txDivMin = (int) params["txDivMin"].longValue();
-        }
-        int txDivMax = 7;
-        it = params.find("txDivMax");
-        if (it != params.end())
-        {
-            txDivMax = (int) params["txDivMax"].longValue();
-        }
-        int sMuxMin = -5;
-        it = params.find("sMuxMin");
-        if (it != params.end())
-        {
-            sMuxMin = (int) params["sMuxMin"].longValue();
-        }
-        int sMuxMax = -2;
-        it = params.find("sMuxMax");
-        if (it != params.end())
-        {
-            sMuxMax = (int) params["sMuxMax"].longValue();
-        }
-        int muMimoMin = -2;
-        it = params.find("muMimoMin");
-        if (it != params.end())
-        {
-            muMimoMin = (int) params["muMimoMin"].longValue();
-        }
-        int muMimoMax = 0;
-        it = params.find("muMimoMax");
-        if (it != params.end())
-        {
-            muMimoMax = (int) params["muMimoMax"].longValue();
-        }
-        double rankVariation = 0;
-        it = params.find("rankVariationProb");
-        if (it != params.end())
-        {
-            rankVariation = params["rankVariationProb"].doubleValue();
-        }
-        LteFeedbackComputation* fbcomp = new LteFeedbackComputationDummy(
-            channelVariationProb, channelVariationStep, txDivMin, txDivMax,
-            sMuxMin, sMuxMax, muMimoMin, muMimoMax, rankVariation,
-            numBands_);
-        return fbcomp;
-    }
-    else if (name == "REAL")
+    if (name == "REAL")
     {
         feedbackComputationPisa_ = true;
         return 0;
@@ -369,44 +237,11 @@ LteFeedbackComputation* LteDlFeedbackGenerator::getFeedbackComputationFromName(
         return 0;
 }
 
-void LteDlFeedbackGenerator::initializeFeedbackComputation(
-    cXMLElement* xmlConfig)
-{
-    lteFeedbackComputation_ = 0;
-
-    if (xmlConfig == 0)
-        throw cRuntimeError("No feedback computation configuration file specified.");
-
-    cXMLElementList fbComputationList = xmlConfig->getElementsByTagName("FeedbackComputation");
-
-    if (fbComputationList.empty())
-        throw cRuntimeError("No feedback computation configuration found in configuration file.");
-
-    if (fbComputationList.size() > 1)
-        throw cRuntimeError("More than one feedback computation configuration found in configuration file.");
-
-    cXMLElement* fbComputationData = fbComputationList.front();
-
-    const char* name = fbComputationData->getAttribute("type");
-
-    if (name == 0)
-        throw cRuntimeError("Could not read type of feedback computation from configuration file.");
-
-    ParameterMap params;
-    getParametersFromXML(fbComputationData, params);
-
-    lteFeedbackComputation_ = getFeedbackComputationFromName(name, params);
-
-    if (lteFeedbackComputation_ == 0 && !feedbackComputationPisa_)
-        throw cRuntimeError("Could not find a feedback computation with the name \"%s\".", name);
-
-    EV << "Feedback Computation \"" << name << "\" loaded." << endl;
-}
 
 void LteDlFeedbackGenerator::handleHandover(MacCellId newEnbId)
 {
     masterId_ = newEnbId;
-    deployer_ = getDeployer(masterId_);
+    cellInfo_ = getCellInfo(masterId_);
 
     EV << NOW << " LteDlFeedbackGenerator::handleHandover - Master ID updated to " << masterId_ << endl;
 }

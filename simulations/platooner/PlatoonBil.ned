@@ -21,9 +21,9 @@ import inet.transportlayer.tcp.TCP;
 import inet.transportlayer.udp.UDP;
 
 
-import lte.stack.phy.ILteNic;
-import lte.stack.phy.LteNicUe;
-import lte.stack.phy.LteNicUeD2D;
+import lte.stack.ILteNic;
+import lte.stack.LteNicUe;
+import lte.stack.LteNicUeD2D;
 import lte.platooner.utilities.BasePositionHelper;
 
 //import lte.apps.platooner.BaseApp;
@@ -120,7 +120,7 @@ module PlatoonBil
         // NOTE: instance must be named "lteNic"
         lteNic: <nicType> like ILteNic {
             nodeType = nodeType;
-            d2dCapable = d2dCapable;
+            //d2dCapable = d2dCapable;
             @display("p=250,407");
         }
         //nic: Nic80211p {

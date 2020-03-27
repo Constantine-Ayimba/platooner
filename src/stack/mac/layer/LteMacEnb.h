@@ -10,22 +10,21 @@
 #ifndef _LTE_LTEMACENB_H_
 #define _LTE_LTEMACENB_H_
 
+#include "corenetwork/lteCellInfo/LteCellInfo.h"
 #include "stack/mac/layer/LteMacBase.h"
-#include "corenetwork/deployer/LteDeployer.h"
 #include "stack/mac/amc/LteAmc.h"
 #include "common/LteCommon.h"
-#include "stack/mac/conflict_graph_utilities/meshMaster.h"
 
 class MacBsr;
 class LteSchedulerEnbDl;
 class LteSchedulerEnbUl;
-class MeshMaster;
+class ConflictGraph;
 
 class LteMacEnb : public LteMacBase
 {
   protected:
-    /// Local LteDeployer
-    LteDeployer *deployer_;
+    /// Local LteCellInfo
+    LteCellInfo *cellInfo_;
 
     /// Lte AMC module
     LteAmc *amc_;
@@ -33,11 +32,10 @@ class LteMacEnb : public LteMacBase
     /// Number of antennas (MACRO included)
     int numAntennas_;
 
+    /// List of scheduled users - Downlink
+    LteMacScheduleList* scheduleListDl_;
+
     int eNodeBCount;
-    //Statistics
-    simsignal_t activatedFrames_;
-    simsignal_t sleepFrames_;
-    simsignal_t wastedFrames_;
 
     /**
      * Variable used for Downlink energy consumption computation
@@ -75,9 +73,6 @@ class LteMacEnb : public LteMacBase
     /// Number of RB Ul
     int numRbUl_;
 
-    // conflict graph builder
-    MeshMaster* meshMaster_;
-
     /**
      * Reads MAC parameters for eNb and performs initialization.
      */
@@ -98,10 +93,10 @@ class LteMacEnb : public LteMacBase
     /**
      * macPduMake() creates MAC PDUs (one for each CID)
      * by extracting SDUs from Real Mac Buffers according
-     * to the Schedule List.
+     * to the Schedule List (stored after scheduling).
      * It sends them to H-ARQ
      */
-    virtual void macPduMake(LteMacScheduleList* scheduleList);
+    virtual void macPduMake(MacCid cid);
 
     /**
      * macPduUnmake() extracts SDUs from a received MAC
@@ -114,6 +109,13 @@ class LteMacEnb : public LteMacBase
      * @param pkt container packet
      */
     virtual void macPduUnmake(cPacket* pkt);
+
+    /**
+     * macSduRequest() sends a message to the RLC layer
+     * requesting MAC SDUs (one for each CID),
+     * according to the Schedule List.
+     */
+    virtual void macSduRequest();
 
     /**
      * bufferizeBsr() works much alike bufferizePacket()
@@ -157,6 +159,11 @@ class LteMacEnb : public LteMacBase
      */
     virtual void updateUserTxParam(cPacket* pkt);
 
+    /**
+     * Flush Tx H-ARQ buffers for all users
+     */
+    virtual void flushHarqBuffers();
+
   public:
 
     LteMacEnb();
@@ -185,9 +192,9 @@ class LteMacEnb : public LteMacBase
     }
 
     /**
-     * Getter for Deployer.
+     * Getter for cellInfo.
      */
-    virtual LteDeployer* getDeployer();
+    virtual LteCellInfo* getCellInfo();
 
     /**
      * Returns the number of system antennas (MACRO included)
@@ -308,16 +315,19 @@ class LteMacEnb : public LteMacBase
     void cqiStatistics(MacNodeId id, Direction dir, LteFeedback fb);
 
     // get band occupation for this/previous TTI. Used for interference computation purposes
-    unsigned int getBandStatus(Band b);
-    unsigned int getPrevBandStatus(Band b);
-
-    /**
-     * Return a reference of the Mesh Master
-     */
-    MeshMaster* getMeshMaster()
+    unsigned int getDlBandStatus(Band b);
+    unsigned int getDlPrevBandStatus(Band b);
+    virtual bool isReuseD2DEnabled()
     {
-        return meshMaster_;
+        return false;
     }
+
+    virtual bool isReuseD2DMultiEnabled()
+    {
+        return false;
+    }
+
+    virtual ConflictGraph* getConflictGraph();
 
 };
 

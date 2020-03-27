@@ -196,11 +196,11 @@ void LteAmc::printMuMimoMatrix(const char* s)
  * PUBLIC FUNCTIONS
  ********************/
 
-LteAmc::LteAmc(LteMacEnb *mac, LteBinder *binder, LteDeployer *deployer, int numAntennas)
+LteAmc::LteAmc(LteMacEnb *mac, LteBinder *binder, LteCellInfo *cellInfo, int numAntennas)
 {
     mac_ = mac;
     binder_ = binder;
-    deployer_ = deployer;
+    cellInfo_ = cellInfo;
     numAntennas_ = numAntennas;
     initialize();
 }
@@ -216,11 +216,11 @@ void LteAmc::initialize()
     ulConnectedUe_ = binder_->getDeployedUes(nodeId_, UL);
     d2dConnectedUe_ = binder_->getDeployedUes(nodeId_, UL);
 
-    /** Get parameters from Deployer **/
-    numBands_ = deployer_->getNumBands();
-    mcsScaleDl_ = deployer_->getMcsScaleDl();
-    mcsScaleUl_ = deployer_->getMcsScaleUl();
-    mcsScaleD2D_ = deployer_->getMcsScaleUl();
+    /** Get parameters from cellInfo **/
+    numBands_ = cellInfo_->getNumBands();
+    mcsScaleDl_ = cellInfo_->getMcsScaleDl();
+    mcsScaleUl_ = cellInfo_->getMcsScaleUl();
+    mcsScaleD2D_ = cellInfo_->getMcsScaleUl();
 
     /** Get AMC parameters from MAC module NED **/
     fbhbCapacityDl_ = mac_->par("fbhbCapacityDl");
@@ -484,12 +484,16 @@ LteSummaryFeedback LteAmc::getFeedbackD2D(MacNodeId id, Remote antenna, TxMode t
             if (it->first == 0) // skip fake UE 0
                 continue;
 
-            if (binder_->checkD2DCapability(id, it->first))
+            if (binder_->getD2DCapability(id, it->first))
             {
                 peerId = it->first;
                 break;
             }
         }
+
+        // default feedback: when there is no feedback from peers yet (NOSIGNALCQI)
+        if (peerId == 0)
+            return d2dFeedbackHistory_.at(0).at(MACRO).at(0).at(txMode).get();
     }
     return d2dFeedbackHistory_.at(peerId).at(antenna).at(d2dNodeIndex_.at(id)).at(txMode).get();
 }
@@ -683,7 +687,7 @@ unsigned int LteAmc::computeBitsOnNRbs(MacNodeId id, Band b, unsigned int blocks
     EV << NOW << " LteAmc::blocks2bits Direction: " << dirToA(dir) << "\n";
 
     // Acquiring current user scheduling information
-    UserTxParams info = computeTxParams(id, dir);
+    const UserTxParams & info = computeTxParams(id, dir);
 
     std::vector<unsigned char> layers = info.getLayers();
 
@@ -863,9 +867,9 @@ bool LteAmc::setPilotUsableBands(MacNodeId id , std::vector<unsigned short>  usa
     return true;
 }
 
-std::vector<unsigned short>* LteAmc::getPilotUsableBands(MacNodeId id)
+bool LteAmc::getPilotUsableBands(MacNodeId id, std::vector<unsigned short>*& usableBands)
 {
-    return pilot_->getUsableBands(id);
+    return pilot_->getUsableBands(id, usableBands);
 }
 
 unsigned int LteAmc::getItbsPerCqi(Cqi cqi, const Direction dir)
@@ -944,14 +948,14 @@ double LteAmc::readCoderate(MacNodeId id, Codeword cw, unsigned int bytes, const
     if (dir == DL)
     {
         availRe = 2
-            * (deployer_->getRbyDl() * deployer_->getRbxDl() - deployer_->getSignalDl() * deployer_->getRbyDl()
-                - deployer_->getRbPilotDl());
+            * (cellInfo_->getRbyDl() * cellInfo_->getRbxDl() - cellInfo_->getSignalDl() * cellInfo_->getRbyDl()
+                - cellInfo_->getRbPilotDl());
     }
     else if (dir == UL)
     {
         availRe = 2
-            * (deployer_->getRbyUl() * deployer_->getRbxUl() - deployer_->getSignalUl() * deployer_->getRbyUl()
-                - deployer_->getRbPilotUl());
+            * (cellInfo_->getRbyUl() * cellInfo_->getRbxUl() - cellInfo_->getSignalUl() * cellInfo_->getRbyUl()
+                - cellInfo_->getRbPilotUl());
     }
     else
     {

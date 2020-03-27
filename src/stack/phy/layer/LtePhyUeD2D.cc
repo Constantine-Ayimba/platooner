@@ -58,6 +58,15 @@ void LtePhyUeD2D::handleSelfMessage(cMessage *msg)
         delete msg;
         d2dDecodingTimer_ = NULL;
     }
+    else if (msg->isName("doModeSwitchAtHandover"))
+    {
+        // call mode selection module to check if DM connections are possible
+        cModule* enb = getSimulation()->getModule(binder_->getOmnetId(masterId_));
+        D2DModeSelectionBase *d2dModeSelection = check_and_cast<D2DModeSelectionBase*>(enb->getSubmodule("lteNic")->getSubmodule("d2dModeSelection"));
+        d2dModeSelection->doModeSwitchAtHandover(nodeId_, true);
+
+        delete msg;
+    }
     else
         LtePhyUe::handleSelfMessage(msg);
 }
@@ -74,6 +83,15 @@ void LtePhyUeD2D::handleAirFrame(cMessage* msg)
     connectedNodeId_ = masterId_;
     LteAirFrame* frame = check_and_cast<LteAirFrame*>(msg);
     EV << "LtePhyUeD2D: received new LteAirFrame with ID " << frame->getId() << " from channel" << endl;
+
+    int sourceId = binder_->getOmnetId(lteInfo->getSourceId());
+    if(sourceId == 0 )
+    {
+        // source has left the simulation
+        delete msg;
+        return;
+    }
+
     //Update coordinates of this user
     if (lteInfo->getFrameType() == HANDOVERPKT)
     {
@@ -168,12 +186,12 @@ void LtePhyUeD2D::handleAirFrame(cMessage* msg)
             frame->addRemoteUnitPhyDataVector(data);
         }
         // apply analog models For DAS
-        result=channelModel_->errorDas(frame,lteInfo);
+        result=channelModel_->isCorruptedDas(frame,lteInfo);
     }
     else
     {
         //RELAY and NORMAL
-        result = channelModel_->error(frame,lteInfo);
+        result = channelModel_->isCorrupted(frame,lteInfo);
     }
 
             // update statistics
@@ -225,10 +243,10 @@ void LtePhyUeD2D::doHandover()
 
     LtePhyUe::doHandover();
 
-    // call mode selection module to check if DM connections are possible
-    cModule* enb = getSimulation()->getModule(binder_->getOmnetId(masterId_));
-    D2DModeSelectionBase *d2dModeSelection = check_and_cast<D2DModeSelectionBase*>(enb->getSubmodule("lteNic")->getSubmodule("d2dModeSelection"));
-    d2dModeSelection->doModeSwitchAtHandover(nodeId_, true);
+    // send a self-message to schedule the possible mode switch at the end of the TTI (after all UEs have performed the handover)
+    cMessage* msg = new cMessage("doModeSwitchAtHandover");
+    msg->setSchedulingPriority(10);
+    scheduleAt(NOW, msg);
 }
 
 void LtePhyUeD2D::handleUpperMessage(cMessage* msg)
@@ -239,30 +257,21 @@ void LtePhyUeD2D::handleUpperMessage(cMessage* msg)
 
     UserControlInfo* lteInfo = check_and_cast<UserControlInfo*>(msg->removeControlInfo());
 
-    // Store the RBs used for transmission. For interference computation
-    RbMap rbMap = lteInfo->getGrantedBlocks();
-    UsedRBs info;
-    info.time_ = NOW;
-    info.rbMap_ = rbMap;
-
-    usedRbs_.push_back(info);
-
-    std::vector<UsedRBs>::iterator it = usedRbs_.begin();
-    while (it != usedRbs_.end())  // purge old allocations
+    if (lteInfo->getFrameType() == DATAPKT && (channelModel_->isUplinkInterferenceEnabled() || channelModel_->isD2DInterferenceEnabled()))
     {
-        if (it->time_ < NOW - 0.002)
-            usedRbs_.erase(it++);
-        else
-            ++it;
+        // Store the RBs used for data transmission to the binder (for UL interference computation)
+        RbMap rbMap = lteInfo->getGrantedBlocks();
+        Remote antenna = MACRO;  // TODO fix for multi-antenna
+        Direction dir = (Direction)lteInfo->getDirection();
+        binder_->storeUlTransmissionMap(antenna, rbMap, nodeId_, mac_->getMacCellId(), this, dir);
     }
-    lastActive_ = NOW;
 
     if (lteInfo->getFrameType() == DATAPKT && lteInfo->getUserTxParams() != NULL)
     {
         double cqi = lteInfo->getUserTxParams()->readCqiVector()[lteInfo->getCw()];
         if (lteInfo->getDirection() == UL)
             emit(averageCqiUl_, cqi);
-        else if (lteInfo->getDirection() == D2D)
+        else if (lteInfo->getDirection() == D2D || lteInfo->getDirection() == D2D_MULTI)
             emit(averageCqiD2D_, cqi);
     }
 
@@ -298,7 +307,7 @@ void LtePhyUeD2D::handleUpperMessage(cMessage* msg)
     // if this is a multicast/broadcast connection, send the frame to all neighbors in the hearing range
     // otherwise, send unicast to the destination
     if (lteInfo->getDirection() == D2D_MULTI)
-        sendBroadcast(frame);
+        sendMulticast(frame);
     else
         sendUnicast(frame);
 }
@@ -436,7 +445,7 @@ void LtePhyUeD2D::decodeAirFrame(LteAirFrame* frame, UserControlInfo* lteInfo)
             frame->addRemoteUnitPhyDataVector(data);
         }
         // apply analog models For DAS
-        result=channelModel_->errorDas(frame,lteInfo);
+        result=channelModel_->isCorruptedDas(frame,lteInfo);
     }
     else
     {
@@ -444,7 +453,7 @@ void LtePhyUeD2D::decodeAirFrame(LteAirFrame* frame, UserControlInfo* lteInfo)
         if (lteInfo->getDirection() == D2D_MULTI)
             result = channelModel_->error_D2D(frame,lteInfo,bestRsrpVector_);
         else
-            result = channelModel_->error(frame,lteInfo);
+            result = channelModel_->isCorrupted(frame,lteInfo);
     }
 
     // update statistics
@@ -504,8 +513,8 @@ void LtePhyUeD2D::sendFeedback(LteFeedbackDoubleVector fbDl, LteFeedbackDoubleVe
     frame->setControlInfo(uinfo);
     //TODO access speed data Update channel index
 //    if (coherenceTime(move.getSpeed())<(NOW-lastFeedback_)){
-//        deployer_->channelIncrease(nodeId_);
-//        deployer_->lambdaIncrease(nodeId_,1);
+//        cellInfo_->channelIncrease(nodeId_);
+//        cellInfo_->lambdaIncrease(nodeId_,1);
 //    }
     lastFeedback_ = NOW;
     EV << "LtePhy: " << nodeTypeToA(nodeType_) << " with id "

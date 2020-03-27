@@ -23,7 +23,7 @@ void LteCompManagerBase::initialize()
     mac_ = check_and_cast<LteMacEnb*>(getParentModule()->getSubmodule("mac"));
 
     // get the number of available bands
-    numBands_ = mac_->getDeployer()->getNumBands();
+    numBands_ = mac_->getCellInfo()->getNumBands();
 
     const char* nodeType = par("compNodeType").stringValue();
     if (strcmp(nodeType,"COMP_CLIENT") == 0)
@@ -179,6 +179,7 @@ void LteCompManagerBase::sendClientRequest(X2CompRequestIE* requestIe)
     {
         compMsg->setSourceId(nodeId_);
         handleClientRequest(compMsg);
+        delete compMsg;
     }
     else
     {
@@ -208,6 +209,7 @@ void LteCompManagerBase::sendCoordinatorReply(X2NodeId clientId, X2CompReplyIE* 
 
         compMsg->setSourceId(nodeId_);
         handleCoordinatorReply(compMsg);
+        delete compMsg;
     }
     else
     {

@@ -50,6 +50,9 @@ void VoIPReceiver::initialize(int stage)
         socket.bind(port);
     }
 
+    totalRcvdBytes_ = 0;
+    warmUpPer_ = getSimulation()->getWarmupPeriod();
+
     voIPFrameLossSignal_ = registerSignal("voIPFrameLoss");
     voIPFrameDelaySignal_ = registerSignal("voIPFrameDelay");
     voIPPlayoutDelaySignal_ = registerSignal("voIPPlayoutDelay");
@@ -57,7 +60,7 @@ void VoIPReceiver::initialize(int stage)
     voIPTaildropLossSignal_ = registerSignal("voIPTaildropLoss");
     voIPJitterSignal_ = registerSignal("voIPJitter");
     voIPPlayoutLossSignal_ = registerSignal("voIPPlayoutLoss");
-    voipReceivedThroughtput_ = registerSignal("voipReceivedThroughtput");
+    voIPReceivedThroughput_ = registerSignal("voIPReceivedThroughput");
 }
 
 void VoIPReceiver::handleMessage(cMessage *msg)
@@ -87,7 +90,14 @@ void VoIPReceiver::handleMessage(cMessage *msg)
 
     EV << "VoIPReceiver::handleMessage - Packet received: TALK[" << pPacket->getIDtalk() << "] - FRAME[" << pPacket->getIDframe() << " size: " << (int)pPacket->getByteLength() << " bytes]\n";
 
-    emit(voipReceivedThroughtput_, (int)pPacket->getByteLength() );
+    // emit throughput sample
+    totalRcvdBytes_ += (int)pPacket->getByteLength();
+    double interval = SIMTIME_DBL(simTime() - warmUpPer_);
+    if (interval > 0.0)
+    {
+        double tputSample = (double)totalRcvdBytes_ / interval;
+        emit(voIPReceivedThroughput_, tputSample );
+    }
 
     pPacket->setArrivalTime(simTime());
     mPacketsList_.push_back(pPacket);
@@ -103,7 +113,6 @@ void VoIPReceiver::playout(bool finish)
     VoipPacket* pPacket = mPacketsList_.front();
 
     simtime_t firstPlayoutTime = pPacket->getArrivalTime() + mPlayoutDelay_;
-    unsigned int firstFrameId = pPacket->getIDframe();
     unsigned int n_frames = pPacket->getNframes();
     unsigned int playoutLoss = 0;
     unsigned int tailDropLoss = 0;
@@ -149,19 +158,24 @@ void VoIPReceiver::playout(bool finish)
         last_jitter = pPacket->getArrivalTime() - pPacket->getPlayoutTime();
         max_jitter = std::max(max_jitter, last_jitter);
 
-        EV << "VoIPReceiver::playout - Jitter measured: " << last_jitter << " TALK[" << pPacket->getIDtalk() << "] - FRAME[" << pPacket->getIDframe() << "]\n";
+        // avoid printing during finish (as it will print to the standard output)
+        if(!finish)
+            EV << "VoIPReceiver::playout - Jitter measured: " << last_jitter << " TALK[" << pPacket->getIDtalk() << "] - FRAME[" << pPacket->getIDframe() << "]\n";
 
         //Duplicates management
         if (isArrived[pPacket->getIDframe()])
         {
-            EV << "VoIPReceiver::playout - Duplicated Packet: TALK[" << pPacket->getIDtalk() << "] - FRAME[" << pPacket->getIDframe() << "]\n";
+            // avoid printing during finish (as it will print to the standard output)
+            if(!finish)
+                EV << "VoIPReceiver::playout - Duplicated Packet: TALK[" << pPacket->getIDtalk() << "] - FRAME[" << pPacket->getIDframe() << "]\n";
             delete pPacket;
         }
         else if( last_jitter > 0.0 )
         {
             ++playoutLoss;
-
-            EV << "VoIPReceiver::playout - out of time packet deleted: TALK[" << pPacket->getIDtalk() << "] - FRAME[" << pPacket->getIDframe() << "]\n";
+            // avoid printing during finish (as it will print to the standard output)
+            if(!finish)
+                EV << "VoIPReceiver::playout - out of time packet deleted: TALK[" << pPacket->getIDtalk() << "] - FRAME[" << pPacket->getIDframe() << "]\n";
             emit(voIPJitterSignal_, last_jitter);
             delete pPacket;
         }
@@ -176,8 +190,12 @@ void VoIPReceiver::playout(bool finish)
 
             if(mBufferSpace_ > 0)
             {
-                EV << "VoIPReceiver::playout - Sampleable packet inserted into buffer: TALK["<< pPacket->getIDtalk() << "] - FRAME[" << pPacket->getIDframe()
-                   << "] - arrival time[" << pPacket->getArrivalTime() << "] -  sampling time[" << pPacket->getPlayoutTime() << "]\n";
+                // avoid printing during finish (as it will print to the standard output)
+                if(!finish)
+                {
+                    EV << "VoIPReceiver::playout - Sampleable packet inserted into buffer: TALK["<< pPacket->getIDtalk() << "] - FRAME[" << pPacket->getIDframe()
+                       << "] - arrival time[" << pPacket->getArrivalTime() << "] -  sampling time[" << pPacket->getPlayoutTime() << "]\n";
+                }
                 --mBufferSpace_;
 
                 //duplicates management
@@ -188,8 +206,12 @@ void VoIPReceiver::playout(bool finish)
             else
             {
                 ++tailDropLoss;
-                EV << "VoIPReceiver::playout - Buffer is full, discarding packet: TALK[" << pPacket->getIDtalk() << "] - FRAME["
-                   << pPacket->getIDframe() << "] - arrival time[" << pPacket->getArrivalTime() << "]\n";
+                // avoid printing during finish (as it will print to the standard output)
+                if(!finish)
+                {
+                    EV << "VoIPReceiver::playout - Buffer is full, discarding packet: TALK[" << pPacket->getIDtalk() << "] - FRAME["
+                       << pPacket->getIDframe() << "] - arrival time[" << pPacket->getArrivalTime() << "]\n";
+                }
                 delete pPacket;
             }
         }
@@ -198,8 +220,12 @@ void VoIPReceiver::playout(bool finish)
     }
 
     double proportionalLoss = ((double) tailDropLoss + (double) playoutLoss + (double) channelLoss) / (double) n_frames;
-    EV << "VoIPReceiver::playout - proportionalLoss " << proportionalLoss << "(tailDropLoss=" << tailDropLoss << " - playoutLoss="
-       <<  playoutLoss << " - channelLoss=" << channelLoss << ")\n\n";
+    // avoid printing during finish (as it will print to the standard output)
+    if(!finish)
+    {
+        EV << "VoIPReceiver::playout - proportionalLoss " << proportionalLoss << "(tailDropLoss=" << tailDropLoss << " - playoutLoss="
+           <<  playoutLoss << " - channelLoss=" << channelLoss << ")\n\n";
+    }
 
     double mos = eModel(mPlayoutDelay_, proportionalLoss);
 
@@ -215,16 +241,22 @@ void VoIPReceiver::playout(bool finish)
     sample = ((double) tailDropLoss / (double) n_frames);
     emit(voIPTaildropLossSignal_, sample);
 
-    EV << "VoIPReceiver::playout - Computed MOS: eModel( " << mPlayoutDelay_ << " , " << tailDropLoss << "+" << playoutLoss << "+"
-       << channelLoss << " ) = " << mos << "\n";
+    // avoid printing during finish (as it will print to the standard output)
+    if(!finish)
+    {
+        EV << "VoIPReceiver::playout - Computed MOS: eModel( " << mPlayoutDelay_ << " , " << tailDropLoss << "+" << playoutLoss << "+"
+           << channelLoss << " ) = " << mos << "\n";
 
-    EV << "VoIPReceiver::playout - Playout Delay Adaptation \n" << "\t Old Playout Delay: " << mPlayoutDelay_ << "\n\t Max Jitter Measured: "
-       << max_jitter << "\n\n";
+        EV << "VoIPReceiver::playout - Playout Delay Adaptation \n" << "\t Old Playout Delay: " << mPlayoutDelay_ << "\n\t Max Jitter Measured: "
+           << max_jitter << "\n\n";
+    }
 
     mPlayoutDelay_ += max_jitter;
     if (mPlayoutDelay_ < 0.0)
         mPlayoutDelay_ = 0.0;
-    EV << "\t New Playout Delay: " << mPlayoutDelay_ << "\n\n";
+    // avoid printing during finish (as it will print to the standard output)
+    if(!finish)
+        EV << "\t New Playout Delay: " << mPlayoutDelay_ << "\n\n";
 
     delete[] isArrived;
 }

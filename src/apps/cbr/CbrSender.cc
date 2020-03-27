@@ -7,6 +7,10 @@
 
 Define_Module(CbrSender);
 
+simsignal_t CbrSender::cbrGeneratedThroughtputSignal_ = registerSignal("cbrGeneratedThroughtputSignal");
+simsignal_t CbrSender::cbrGeneratedBytesSignal_ = registerSignal("cbrGeneratedBytesSignal");
+simsignal_t CbrSender::cbrSentPktSignal_ = registerSignal("cbrSentPktSignal");
+
 CbrSender::CbrSender()
 {
     initialized_ = false;
@@ -36,19 +40,17 @@ void CbrSender::initialize(int stage)
         sampling_time = par("sampling_time");
         localPort_ = par("localPort");
         destPort_ = par("destPort");
+
+        txBytes_ = 0;
+
     }
     else if (stage == INITSTAGE_APPLICATION_LAYER)
     {
-        destAddress_ = L3AddressResolver().resolve(par("destAddress").stringValue());
-        socket.setOutputGate(gate("udpOut"));
-        socket.bind(localPort_);
-
-        EV << "CbrSender::initialize - binding to port: local:" << localPort_ << " , dest:" << destPort_ << endl;
-
         // calculating traffic starting time
         startTime_ = par("startTime");
         finishTime_ = par("finishTime");
 
+        EV << " finish time " << finishTime_ << endl;
         nframes_ = (finishTime_ - startTime_) / sampling_time;
 
         initTraffic_ = new cMessage("initTraffic");
@@ -63,7 +65,7 @@ void CbrSender::handleMessage(cMessage *msg)
         if (!strcmp(msg->getName(), "selfSource"))
         {
             EV << "CbrSender::handleMessage - now[" << simTime() << "] <= finish[" << finishTime_ <<"]" <<endl;
-            if( simTime() <= finishTime_ )
+            if( simTime() <= finishTime_ || finishTime_ == 0 )
                 sendCbrPacket();
         }
         else
@@ -108,15 +110,29 @@ void CbrSender::initTraffic()
 
 void CbrSender::sendCbrPacket()
 {
+    EV << "CbrSender::sendCbrPacket - Sending frame[" << iDframe_ << "/" << nframes_ << "], next packet at "<< simTime() + sampling_time << endl;
+
+    emit(cbrSentPktSignal_, (long)iDframe_);
+
     CbrPacket* packet = new CbrPacket("Cbr");
     packet->setNframes(nframes_);
-    packet->setIDframe(iDframe_);
+    packet->setIDframe(iDframe_++);
     packet->setTimestamp(simTime());
     packet->setByteLength(size_);
 
-    EV << "CbrSender::sendCbrPacket - Sending frame[" << iDframe_ << "/" << nframes_ << "], next packet at "<< simTime() + sampling_time << endl;
+    emit(cbrGeneratedBytesSignal_,size_);
 
+    if( simTime() > getSimulation()->getWarmupPeriod() )
+    {
+        txBytes_ += size_;
+    }
     socket.sendTo(packet, destAddress_, destPort_);
 
     scheduleAt(simTime() + sampling_time, selfSource_);
+}
+
+void CbrSender::finish()
+{
+    simtime_t elapsedTime = simTime() - getSimulation()->getWarmupPeriod();
+    emit( cbrGeneratedThroughtputSignal_, txBytes_ / elapsedTime );
 }

@@ -17,6 +17,7 @@
 #include "inet/networklayer/common/L3AddressResolver.h"
 #include "apps/alert/AlertPacket_m.h"
 
+
 class AlertSender : public cSimpleModule
 {
     inet::UDPSocket socket;
@@ -25,6 +26,8 @@ class AlertSender : public cSimpleModule
     int nextSno_;
     int size_;
     simtime_t period_;
+
+    simtime_t stopTime_;
 
     simsignal_t alertSentMsg_;
     // ----------------------------

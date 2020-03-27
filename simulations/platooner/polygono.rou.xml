@@ -14,7 +14,7 @@
 	<vehicle id="4" type="vtypeauto" route="2" depart="8"/>
 	<vehicle id="5" type="vtypeauto" route="2" depart="10"/>
 	<vehicle id="6" type="vtypeauto" route="2" depart="12"/>
- 	<!--<vehicle id="7" type="vtypeauto" route="2" depart="14"/>
+ 	<vehicle id="7" type="vtypeauto" route="2" depart="14"/>
 	<vehicle id="8" type="vtypeauto" route="2" depart="16"/>
 	<vehicle id="9" type="vtypeauto" route="2" depart="18"/> -->    
  </routes>

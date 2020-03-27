@@ -34,7 +34,11 @@ class CbrSender : public cSimpleModule
 
     bool silences_;
 
-    simsignal_t cbrGeneratedThroughtput_;
+    static simsignal_t cbrGeneratedThroughtputSignal_;
+    static simsignal_t cbrGeneratedBytesSignal_;
+    static simsignal_t cbrSentPktSignal_;
+
+    int txBytes_;
     // ----------------------------
 
     cMessage *selfSender_;
@@ -55,8 +59,9 @@ class CbrSender : public cSimpleModule
   protected:
 
     virtual int numInitStages() const override { return NUM_INIT_STAGES; }
-    void initialize(int stage);
-    void handleMessage(cMessage *msg);
+    void initialize(int stage) override;
+    void finish() override;
+    void handleMessage(cMessage *msg) override;
 };
 
 #endif

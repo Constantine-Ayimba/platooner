@@ -50,19 +50,19 @@ void LtePhyEnb::initialize(int stage)
         std::cout << "Local MacNodeId: " << nodeId_ << endl;
 
         nodeType_ = ENODEB;
-        deployer_ = getDeployer(nodeId_);
-        deployer_->channelUpdate(nodeId_, intuniform(1, binder_->phyPisaData.maxChannel2()));
-        das_ = new DasFilter(this, binder_, deployer_->getRemoteAntennaSet(), 0);
+        cellInfo_ = getCellInfo(nodeId_);
+        cellInfo_->channelUpdate(nodeId_, intuniform(1, binder_->phyPisaData.maxChannel2()));
+        das_ = new DasFilter(this, binder_, cellInfo_->getRemoteAntennaSet(), 0);
 
         WATCH(nodeType_);
         WATCH(das_);
     }
     else if (stage == 1)
     {
-        initializeFeedbackComputation(par("feedbackComputation").xmlValue());
+        initializeFeedbackComputation();
 
         //check eNb type and set TX power
-        if (deployer_->getEnbType() == MICRO_ENB)
+        if (cellInfo_->getEnbType() == MICRO_ENB)
             txPower_ = microTxPower_;
         else
             txPower_ = eNodeBtxPower_;
@@ -81,7 +81,7 @@ void LtePhyEnb::initialize(int stage)
             txAngle_ = par("txAngle");
         }
 
-        bdcUpdateInterval_ = deployer_->par("broadcastMessageInterval");
+        bdcUpdateInterval_ = cellInfo_->par("broadcastMessageInterval");
         if (bdcUpdateInterval_ != 0 && par("enableHandover").boolValue()) {
             // self message provoking the generation of a broadcast message
             bdcStarter_ = new cMessage("bdcStarter");
@@ -109,13 +109,9 @@ bool LtePhyEnb::handleControlPkt(UserControlInfo* lteinfo, LteAirFrame* frame)
 {
     EV << "Received control pkt " << endl;
     MacNodeId senderMacNodeId = lteinfo->getSourceId();
-    try
+    if (binder_->getOmnetId(senderMacNodeId) == 0)
     {
-        binder_->getOmnetId(senderMacNodeId);
-    }
-    catch (std::out_of_range& e)
-    {
-        std::cerr << "Sender (" << senderMacNodeId << ") does not exist anymore!" << std::endl;
+        EV << "Sender (" << senderMacNodeId << ") does not exist anymore!" << std::endl;
         delete frame;
         return true;    // FIXME ? make sure that nodes that left the simulation do not send
     }
@@ -185,7 +181,8 @@ void LtePhyEnb::handleAirFrame(cMessage* msg)
 
     int sourceId = getBinder()->getOmnetId(connectedNodeId_);
     int senderId = getBinder()->getOmnetId(lteInfo->getDestId());
-    if(sourceId == 0 || senderId == 0){
+    if(sourceId == 0 || senderId == 0)
+    {
         // either source or destination have left the simulation
         delete msg;
         return;
@@ -217,11 +214,11 @@ void LtePhyEnb::handleAirFrame(cMessage* msg)
             data.m = getRadioPosition();
             frame->addRemoteUnitPhyDataVector(data);
         }
-        result = channelModel_->errorDas(frame, lteInfo);
+        result = channelModel_->isCorruptedDas(frame, lteInfo);
     }
     else
     {
-        result = channelModel_->error(frame, lteInfo);
+        result = channelModel_->isCorrupted(frame, lteInfo);
     }
     if (result)
         numAirFrameReceived_++;
@@ -252,7 +249,7 @@ void LtePhyEnb::requestFeedback(UserControlInfo* lteinfo, LteAirFrame* frame,
     EV << NOW << " LtePhyEnb::requestFeedback " << endl;
     //get UE Position
     Coord sendersPos = lteinfo->getCoord();
-    deployer_->setUePosition(lteinfo->getSourceId(), sendersPos);
+    cellInfo_->setUePosition(lteinfo->getSourceId(), sendersPos);
 
     //Apply analog model (pathloss)
     //Get snr for UL direction
@@ -261,12 +258,13 @@ void LtePhyEnb::requestFeedback(UserControlInfo* lteinfo, LteAirFrame* frame,
     //Feedback computation
     fb_.clear();
     //get number of RU
-    int nRus = deployer_->getNumRus();
+    int nRus = cellInfo_->getNumRus();
     TxMode txmode = req.txMode;
     FeedbackType type = req.type;
     RbAllocationType rbtype = req.rbAllocationType;
-    std::map<Remote, int> antennaCws = deployer_->getAntennaCws();
-    unsigned int numPreferredBand = deployer_->getNumPreferredBands();
+    std::map<Remote, int> antennaCws = cellInfo_->getAntennaCws();
+    unsigned int numPreferredBand = cellInfo_->getNumPreferredBands();
+
     for (Direction dir = UL; dir != UNKNOWN_DIRECTION;
         dir = ((dir == UL )? DL : UNKNOWN_DIRECTION))
     {
@@ -304,6 +302,8 @@ void LtePhyEnb::requestFeedback(UserControlInfo* lteinfo, LteAirFrame* frame,
                     DAS_AWARE, nRus, snr, lteinfo->getSourceId());
             }
         }
+
+
         if (dir == UL)
         {
             pkt->setLteFeedbackDoubleVectorUl(fb_);
@@ -315,7 +315,7 @@ void LtePhyEnb::requestFeedback(UserControlInfo* lteinfo, LteAirFrame* frame,
             snr = channelModel_->getSINR(frame, lteinfo);
         }
         else
-        pkt->setLteFeedbackDoubleVectorDl(fb_);
+            pkt->setLteFeedbackDoubleVectorDl(fb_);
     }
     EV << "LtePhyEnb::requestFeedback : Pisa Feedback Generated for nodeId: "
        << nodeId_ << " with generator type "
@@ -329,45 +329,50 @@ void LtePhyEnb::handleFeedbackPkt(UserControlInfo* lteinfo,
     LteFeedbackPkt* pkt = check_and_cast<LteFeedbackPkt*>(frame->decapsulate());
     // here frame has to be destroyed since it is no more useful
     pkt->setControlInfo(lteinfo);
-    // if feedback was generated by dummy phy we can send up to mac else nodeb should generate the "real" feddback
+    // if feedback was generated by dummy phy we can send up to mac else nodeb should generate the "real" feedback
     if (lteinfo->feedbackReq.request)
     {
         requestFeedback(lteinfo, frame, pkt);
-        //DEBUG
-        LteFeedbackDoubleVector::iterator it;
-        LteFeedbackVector::iterator jt;
-        LteFeedbackDoubleVector vec = pkt->getLteFeedbackDoubleVectorDl();
-        for (it = vec.begin(); it != vec.end(); ++it)
+
+        // DEBUG
+        bool debug = false;
+        if( debug )
         {
-            for (jt = it->begin(); jt != it->end(); ++jt)
+            LteFeedbackDoubleVector::iterator it;
+            LteFeedbackVector::iterator jt;
+            LteFeedbackDoubleVector vec = pkt->getLteFeedbackDoubleVectorDl();
+            for (it = vec.begin(); it != vec.end(); ++it)
             {
-                MacNodeId id = lteinfo->getSourceId();
-                EV << endl << "Node:" << id << endl;
-                TxMode t = jt->getTxMode();
-                EV << "TXMODE: " << txModeToA(t) << endl;
-                if (jt->hasBandCqi())
+                for (jt = it->begin(); jt != it->end(); ++jt)
                 {
-                    std::vector<CqiVector> vec = jt->getBandCqi();
-                    std::vector<CqiVector>::iterator kt;
-                    CqiVector::iterator ht;
-                    int i;
-                    for (kt = vec.begin(); kt != vec.end(); ++kt)
+                    MacNodeId id = lteinfo->getSourceId();
+                    EV << endl << "Node:" << id << endl;
+                    TxMode t = jt->getTxMode();
+                    EV << "TXMODE: " << txModeToA(t) << endl;
+                    if (jt->hasBandCqi())
                     {
-                        for (i = 0, ht = kt->begin(); ht != kt->end();
-                            ++ht, i++)
-                        EV << "Banda " << i << " Cqi " << *ht << endl;
+                        std::vector<CqiVector> vec = jt->getBandCqi();
+                        std::vector<CqiVector>::iterator kt;
+                        CqiVector::iterator ht;
+                        int i;
+                        for (kt = vec.begin(); kt != vec.end(); ++kt)
+                        {
+                            for (i = 0, ht = kt->begin(); ht != kt->end();
+                                ++ht, i++)
+                            EV << "Banda " << i << " Cqi " << *ht << endl;
+                        }
                     }
-                }
-                else if (jt->hasWbCqi())
-                {
-                    CqiVector v = jt->getWbCqi();
-                    CqiVector::iterator ht = v.begin();
-                    for (; ht != v.end(); ++ht)
-                    EV << "wb cqi " << *ht << endl;
-                }
-                if (jt->hasRankIndicator())
-                {
-                    EV << "Rank " << jt->getRankIndicator() << endl;
+                    else if (jt->hasWbCqi())
+                    {
+                        CqiVector v = jt->getWbCqi();
+                        CqiVector::iterator ht = v.begin();
+                        for (; ht != v.end(); ++ht)
+                        EV << "wb cqi " << *ht << endl;
+                    }
+                    if (jt->hasRankIndicator())
+                    {
+                        EV << "Rank " << jt->getRankIndicator() << endl;
+                    }
                 }
             }
         }
@@ -409,63 +414,66 @@ LteFeedbackComputation* LtePhyEnb::getFeedbackComputationFromName(
             lambdaRatioTh = params["lambdaRatioTh"].doubleValue();
         }
         LteFeedbackComputation* fbcomp = new LteFeedbackComputationRealistic(
-            targetBler, deployer_->getLambda(), lambdaMinTh, lambdaMaxTh,
-            lambdaRatioTh, deployer_->getNumBands());
+            targetBler, cellInfo_->getLambda(), lambdaMinTh, lambdaMaxTh,
+            lambdaRatioTh, cellInfo_->getNumBands());
         return fbcomp;
     }
     else
         return 0;
 }
 
-void LtePhyEnb::initializeFeedbackComputation(cXMLElement* xmlConfig)
+void LtePhyEnb::initializeFeedbackComputation()
 {
     lteFeedbackComputation_ = 0;
 
-    if (xmlConfig == 0)
-    {
-        error("No feedback computation configuration file specified.");
-        return;
-    }
+//    if (xmlConfig == 0)
+//    {
+//        error("No feedback computation configuration file specified.");
+//        return;
+//    }
+//
+//    cXMLElementList fbComputationList = xmlConfig->getElementsByTagName(
+//        "FeedbackComputation");
+//
+//    if (fbComputationList.empty())
+//    {
+//        error(
+//            "No feedback computation configuration found in configuration file.");
+//        return;
+//    }
+//
+//    if (fbComputationList.size() > 1)
+//    {
+//        error(
+//            "More than one feedback computation configuration found in configuration file.");
+//        return;
+//    }
+//
+//    cXMLElement* fbComputationData = fbComputationList.front();
 
-    cXMLElementList fbComputationList = xmlConfig->getElementsByTagName(
-        "FeedbackComputation");
+    const char* name = "REAL";
 
-    if (fbComputationList.empty())
-    {
-        error(
-            "No feedback computation configuration found in configuration file.");
-        return;
-    }
+//    if (name == 0)
+//    {
+//        error(
+//            "Could not read type of feedback computation from configuration file.");
+//        return;
+//    }
 
-    if (fbComputationList.size() > 1)
-    {
-        error(
-            "More than one feedback computation configuration found in configuration file.");
-        return;
-    }
+//    ParameterMap params;
+//    getParametersFromXML(fbComputationData, params);
 
-    cXMLElement* fbComputationData = fbComputationList.front();
+//    lteFeedbackComputation_ = getFeedbackComputationFromName(name, params);
 
-    const char* name = fbComputationData->getAttribute("type");
+    double targetBler = par("targetBler");
+    double lambdaMinTh = par("lambdaMinTh");
+    double lambdaMaxTh = par("lambdaMaxTh");
+    double lambdaRatioTh = par("lambdaRatioTh");
 
-    if (name == 0)
-    {
-        error(
-            "Could not read type of feedback computation from configuration file.");
-        return;
-    }
-
-    ParameterMap params;
-    getParametersFromXML(fbComputationData, params);
-
-    lteFeedbackComputation_ = getFeedbackComputationFromName(name, params);
+    lteFeedbackComputation_ = new LteFeedbackComputationRealistic(
+        targetBler, cellInfo_->getLambda(), lambdaMinTh, lambdaMaxTh,
+        lambdaRatioTh, cellInfo_->getNumBands());
 
     EV << "Feedback Computation \"" << name << "\" loaded." << endl;
 }
-
-//void LtePhyEnb::setMicroTxPower()
-//{
-//    EV << "set Tx power for Micro eNb to " << microTxPower_ << endl;
-//    txPower_ = microTxPower_;
-//}
 

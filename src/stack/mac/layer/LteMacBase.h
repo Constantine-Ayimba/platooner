@@ -94,9 +94,6 @@ class LteMacBase : public cSimpleModule
     /// MacCellId
     MacCellId cellId_;
 
-    /// Maximum bytes per TTI scheduler can serve
-    int maxBytesPerTti_;
-
     /// Mac Buffers maximum queue size
     int queueSize_;
 
@@ -305,7 +302,7 @@ class LteMacBase : public cSimpleModule
      * Functions to be redefined by derivated classes
      */
 
-    virtual void macPduMake(LteMacScheduleList* scheduleList) = 0;
+    virtual void macPduMake(MacCid cid = 0) = 0;
     virtual void macPduUnmake(cPacket* pkt) = 0;
 
     /**
@@ -349,13 +346,11 @@ class LteMacBase : public cSimpleModule
      */
     virtual void updateUserTxParam(cPacket* pkt)=0;
 
-  private:
-
     /// Upper Layer Handler
-    void fromRlc(cPacket *pkt);
+    virtual void fromRlc(cPacket *pkt);
 
     /// Lower Layer Handler
-    void fromPhy(cPacket *pkt);
+    virtual void fromPhy(cPacket *pkt);
 };
 
 #endif

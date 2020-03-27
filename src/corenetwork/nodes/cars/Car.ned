@@ -19,10 +19,9 @@ import inet.networklayer.contract.INetworkLayer;
 import inet.networklayer.configurator.ipv4.HostAutoConfigurator;
 import inet.transportlayer.tcp.TCP;
 import inet.transportlayer.udp.UDP;
-import lte.stack.phy.ILteNic;
-import lte.stack.phy.LteNicUe;
-import lte.stack.phy.LteNicUeD2D;
+import lte.stack.ILteNic;
 
+import org.car2x.veins.base.modules.*;
 // 
 // Car Module
 //
@@ -30,10 +29,13 @@ module Car
 {
     parameters:
         @networkNode();
-        @display("i=car.png;bgb=400,518");
+        @display("i=device/car_vs;is=vs;bgb=400,518");
 
         //# Mobility
         string mobilityType = default("VeinsInetMobility");
+        
+        //# Veins Mobility
+        //string veinsMobilityType = default("org.car2x.veins.modules.mobility.traci.TraCIMobility");
 
         //# Apps
         int numTcpApps = default(0);  // no of TCP apps
@@ -46,8 +48,7 @@ module Car
         int macCellId = default(0); // TODO: this is not a real parameter
 
         //# D2D capability
-        bool d2dCapable = default(false);
-        string nicType = d2dCapable ? "LteNicUeD2D" : "LteNicUe";
+        string nicType = default("LteNicUe");
 
         //# Network Layer specs
         string networkLayerType = default("IPv4NetworkLayer");
@@ -62,6 +63,12 @@ module Car
         mobility: <mobilityType> like IMobility {
             @display("p=50,175;is=s");
         }
+        
+        //veinsmobility: <veinsMobilityType> like org.car2x.veins.base.modules.IMobility {
+        //    parameters:
+        //        @display("p=50,225;i=block/cogwheel;is=s");
+        //}
+        
         interfaceTable: InterfaceTable {
             @display("p=50,75;is=s");
         }
@@ -85,7 +92,6 @@ module Car
         // NOTE: instance must be named "lteNic"
         lteNic: <nicType> like ILteNic {
             nodeType = nodeType;
-            d2dCapable = d2dCapable;
             @display("p=250,407");
         }
         // network layer

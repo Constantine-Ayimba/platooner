@@ -20,6 +20,7 @@
 #include "inet/networklayer/ipv4/IPv4InterfaceData.h"
 #include "corenetwork/binder/LteBinder.h"
 #include "stack/phy/layer/LtePhyBase.h"
+#include "stack/mac/packet/LteMacSduRequest.h"
 
 Define_Module(LteMacUe);
 
@@ -34,6 +35,9 @@ LteMacUe::LteMacUe() :
     expirationCounter_ = 0;
     racRequested_ = false;
     bsrTriggered_ = false;
+    requestedSdus_ = 0;
+    scheduleList_ = NULL;
+    debugHarq_ = false;
 
     // TODO setup from NED
     racBackoffTimer_ = 0;
@@ -128,7 +132,170 @@ void LteMacUe::initialize(int stage)
     }
 }
 
-void LteMacUe::macPduMake(LteMacScheduleList* scheduleList)
+void LteMacUe::handleMessage(cMessage* msg)
+{
+    if (msg->isSelfMessage())
+    {
+        if (strcmp(msg->getName(), "flushHarqMsg") == 0)
+        {
+            flushHarqBuffers();
+            delete msg;
+            return;
+        }
+    }
+    LteMacBase::handleMessage(msg);
+}
+
+int LteMacUe::macSduRequest()
+{
+    EV << "----- START LteMacUe::macSduRequest -----\n";
+    int numRequestedSdus = 0;
+
+    // get the number of granted bytes for each codeword
+    std::vector<unsigned int> allocatedBytes;
+    for (int cw=0; cw<schedulingGrant_->getGrantedCwBytesArraySize(); cw++)
+        allocatedBytes.push_back(schedulingGrant_->getGrantedCwBytes(cw));
+
+    LteMacScheduleList* scheduledBytesList = lcgScheduler_->getScheduledBytesList();
+    bool firstSdu = true;
+
+    // Ask for a MAC sdu for each scheduled user on each codeword
+    LteMacScheduleList::const_iterator it;
+    for (it = scheduleList_->begin(); it != scheduleList_->end(); it++)
+    {
+        MacCid destCid = it->first.first;
+        Codeword cw = it->first.second;
+        MacNodeId destId = MacCidToNodeId(destCid);
+
+        std::pair<MacCid,Codeword> key(destCid, cw);
+        LteMacScheduleList::const_iterator bit = scheduledBytesList->find(key);
+
+        unsigned int sduSize = bit->second;
+        if (firstSdu)
+        {
+            sduSize -= MAC_HEADER;    // do not consider MAC header size
+            firstSdu = false;
+        }
+
+        // consume bytes on this codeword
+        allocatedBytes[cw] -= sduSize;
+
+        EV << NOW <<" LteMacUe::macSduRequest - cid[" << destCid << "] - sdu size[" << sduSize<< "B] - " << allocatedBytes[cw] << " bytes left on codeword " << cw << endl;
+
+        // send the request message to the upper layer
+        LteMacSduRequest* macSduRequest = new LteMacSduRequest("LteMacSduRequest");
+        macSduRequest->setUeId(destId);
+        macSduRequest->setLcid(MacCidToLcid(destCid));
+        macSduRequest->setSduSize(sduSize);
+        macSduRequest->setControlInfo((&connDesc_[destCid])->dup());
+        sendUpperPackets(macSduRequest);
+
+        numRequestedSdus++;
+    }
+
+    EV << "------ END LteMacUe::macSduRequest ------\n";
+    return numRequestedSdus;
+}
+
+bool LteMacUe::bufferizePacket(cPacket* pkt)
+{
+    if (pkt->getByteLength() == 0)
+        return false;
+
+    pkt->setTimestamp();        // Add timestamp with current time to packet
+
+    FlowControlInfo* lteInfo = check_and_cast<FlowControlInfo*>(pkt->getControlInfo());
+
+    // obtain the cid from the packet informations
+    MacCid cid = ctrlInfoToMacCid(lteInfo);
+
+    // this packet is used to signal the arrival of new data in the RLC buffers
+    if (strcmp(pkt->getName(), "newDataPkt") == 0)
+    {
+        // update the virtual buffer for this connection
+
+        // build the virtual packet corresponding to this incoming packet
+        PacketInfo vpkt(pkt->getByteLength(), pkt->getTimestamp());
+
+        LteMacBufferMap::iterator it = macBuffers_.find(cid);
+        if (it == macBuffers_.end())
+        {
+            LteMacBuffer* vqueue = new LteMacBuffer();
+            vqueue->pushBack(vpkt);
+            macBuffers_[cid] = vqueue;
+
+            // make a copy of lte control info and store it to traffic descriptors map
+            FlowControlInfo toStore(*lteInfo);
+            connDesc_[cid] = toStore;
+            // register connection to lcg map.
+            LteTrafficClass tClass = (LteTrafficClass) lteInfo->getTraffic();
+
+            lcgMap_.insert(LcgPair(tClass, CidBufferPair(cid, macBuffers_[cid])));
+
+            EV << "LteMacBuffers : Using new buffer on node: " <<
+            MacCidToNodeId(cid) << " for Lcid: " << MacCidToLcid(cid) << ", Bytes in the Queue: " <<
+            vqueue->getQueueOccupancy() << "\n";
+        }
+        else
+        {
+            LteMacBuffer* vqueue = macBuffers_.find(cid)->second;
+            vqueue->pushBack(vpkt);
+
+            EV << "LteMacBuffers : Using old buffer on node: " <<
+            MacCidToNodeId(cid) << " for Lcid: " << MacCidToLcid(cid) << ", Space left in the Queue: " <<
+            vqueue->getQueueOccupancy() << "\n";
+        }
+
+        return true;    // notify the activation of the connection
+    }
+
+    // this is a MAC SDU, bufferize it in the MAC buffer
+
+    LteMacBuffers::iterator it = mbuf_.find(cid);
+    if (it == mbuf_.end())
+    {
+        // Queue not found for this cid: create
+        LteMacQueue* queue = new LteMacQueue(queueSize_);
+
+        queue->pushBack(pkt);
+
+        mbuf_[cid] = queue;
+
+        EV << "LteMacBuffers : Using new buffer on node: " <<
+        MacCidToNodeId(cid) << " for Lcid: " << MacCidToLcid(cid) << ", Space left in the Queue: " <<
+        queue->getQueueSize() - queue->getByteLength() << "\n";
+    }
+    else
+    {
+        // Found
+        LteMacQueue* queue = it->second;
+        if (!queue->pushBack(pkt))
+        {
+            totalOverflowedBytes_ += pkt->getByteLength();
+            double sample = (double)totalOverflowedBytes_ / (NOW - getSimulation()->getWarmupPeriod());
+            if (lteInfo->getDirection()==DL)
+            {
+                emit(macBufferOverflowDl_,sample);
+            }
+            else
+            {
+                emit(macBufferOverflowUl_,sample);
+            }
+
+            EV << "LteMacBuffers : Dropped packet: queue" << cid << " is full\n";
+            delete pkt;
+            return false;
+        }
+
+        EV << "LteMacBuffers : Using old buffer on node: " <<
+        MacCidToNodeId(cid) << " for Lcid: " << MacCidToLcid(cid) << "(cid: " << cid << "), Space left in the Queue: " <<
+        queue->getQueueSize() - queue->getByteLength() << "\n";
+    }
+
+    return false; // do not need to notify the activation of the connection (already done when received newDataPkt)
+}
+
+void LteMacUe::macPduMake(MacCid cid)
 {
     int64 size = 0;
 
@@ -136,7 +303,7 @@ void LteMacUe::macPduMake(LteMacScheduleList* scheduleList)
 
     //  Build a MAC pdu for each scheduled user on each codeword
     LteMacScheduleList::const_iterator it;
-    for (it = scheduleList->begin(); it != scheduleList->end(); it++)
+    for (it = scheduleList_->begin(); it != scheduleList_->end(); it++)
     {
         LteMacPdu* macPkt;
         cPacket* pkt;
@@ -165,7 +332,6 @@ void LteMacUe::macPduMake(LteMacScheduleList* scheduleList)
             uinfo->setDestId(destId);
             uinfo->setDirection(UL);
             uinfo->setUserTxParams(schedulingGrant_->getUserTxParams()->dup());
-            uinfo->setLcid(SHORT_BSR);
             macPkt = new LteMacPdu("LteMacPdu");
             macPkt->setHeaderLength(MAC_HEADER);
             macPkt->setControlInfo(uinfo);
@@ -193,7 +359,8 @@ void LteMacUe::macPduMake(LteMacScheduleList* scheduleList)
             macPkt->pushSdu(pkt);
             sduPerCid--;
         }
-        size += mbuf_[destCid]->getQueueOccupancy();
+        // consider virtual buffers to compute BSR size
+        size += macBuffers_[destCid]->getQueueOccupancy();
     }
 
     //  Put MAC pdus in H-ARQ buffers
@@ -308,7 +475,7 @@ void LteMacUe::macPduMake(LteMacScheduleList* scheduleList)
             EV << "LteMacUe::macPduMake - BSR with size " << size << "created" << endl;
         }
 
-        EV << "LteMacBase: pduMaker created PDU: " << macPkt->info() << endl;
+        EV << "LteMacUe: pduMaker created PDU: " << macPkt->info() << endl;
 
         // TODO: harq test
         // pdu transmission here (if any)
@@ -352,6 +519,33 @@ void LteMacUe::macPduUnmake(cPacket* pkt)
 
     ASSERT(macPkt->getOwner() == this);
     delete macPkt;
+}
+
+void LteMacUe::handleUpperMessage(cPacket* pkt)
+{
+    // bufferize packet
+    bufferizePacket(pkt);
+
+    if (strcmp(pkt->getName(), "lteRlcFragment") == 0)
+    {
+        // new MAC SDU has been received
+        if (pkt->getByteLength() == 0)
+            delete pkt;
+
+        // build a MAC PDU only after all MAC SDUs have been received from RLC
+        requestedSdus_--;
+        if (requestedSdus_ == 0)
+        {
+            macPduMake();
+            // update current harq process id
+            EV << NOW << " LteMacUe::handleMessage - incrementing counter for HARQ processes " << (unsigned int)currentHarq_ << " --> " << (currentHarq_+1)%harqProcesses_ << endl;
+            currentHarq_ = (currentHarq_+1) % harqProcesses_;
+        }
+    }
+    else
+    {
+        delete pkt;
+    }
 }
 
 void LteMacUe::handleSelfMessage()
@@ -418,6 +612,7 @@ void LteMacUe::handleSelfMessage()
         }
     }
 
+    requestedSdus_ = 0;
     if (schedulingGrant_!=NULL) // if a grant is configured
     {
         if(!firstTx)
@@ -428,7 +623,6 @@ void LteMacUe::handleSelfMessage()
 //            currentHarq_ = harqRxBuffers_.begin()->second->getProcesses() - 2;
             currentHarq_ = UE_TX_HARQ_PROCESSES - 2;
         }
-        LteMacScheduleList* scheduleList =NULL;
         EV << "\t " << schedulingGrant_ << endl;
 
 //        //! \TEST  Grant Synchronization check
@@ -481,40 +675,54 @@ void LteMacUe::handleSelfMessage()
         // if no retx is needed, proceed with normal scheduling
         if(!retx)
         {
-            scheduleList = lcgScheduler_->schedule();
-            macPduMake(scheduleList);
+            scheduleList_ = lcgScheduler_->schedule();
+            requestedSdus_ = macSduRequest();
+            if (requestedSdus_ == 0)
+            {
+                // no data to send, but if bsrTriggered is set, send a BSR
+                macPduMake();
+            }
+
         }
 
-        // send the selected units to lower layers
-        for(it2 = harqTxBuffers_.begin(); it2 != harqTxBuffers_.end(); it2++)
-        it2->second->sendSelectedDown();
+        // Message that triggers flushing of Tx H-ARQ buffers for all users
+        // This way, flushing is performed after the (possible) reception of new MAC PDUs
+        cMessage* flushHarqMsg = new cMessage("flushHarqMsg");
+        flushHarqMsg->setSchedulingPriority(1);        // after other messages
+        scheduleAt(NOW, flushHarqMsg);
 
-        // deleting non-periodic grant
-        if (!schedulingGrant_->getPeriodic())
-        {
-            delete schedulingGrant_;
-            schedulingGrant_=NULL;
-        }
+//        // deleting non-periodic grant
+//        if (!schedulingGrant_->getPeriodic())
+//        {
+//            delete schedulingGrant_;
+//            schedulingGrant_=NULL;
+//        }
+
+
     }
 
     //============================ DEBUG ==========================
-    HarqTxBuffers::iterator it;
-
-    EV << "\n htxbuf.size " << harqTxBuffers_.size() << endl;
-
-    int cntOuter = 0;
-    int cntInner = 0;
-    for(it = harqTxBuffers_.begin(); it != harqTxBuffers_.end(); it++)
+    if (debugHarq_)
     {
-        LteHarqBufferTx* currHarq = it->second;
-        BufferStatus harqStatus = currHarq->getBufferStatus();
-        BufferStatus::iterator jt = harqStatus.begin(), jet= harqStatus.end();
+        // TODO make this part optional to save computations
+        HarqTxBuffers::iterator it;
 
-        EV << "\t cicloOuter " << cntOuter << " - bufferStatus.size=" << harqStatus.size() << endl;
-        for(; jt != jet; ++jt)
+        EV << "\n htxbuf.size " << harqTxBuffers_.size() << endl;
+
+        int cntOuter = 0;
+        int cntInner = 0;
+        for(it = harqTxBuffers_.begin(); it != harqTxBuffers_.end(); it++)
         {
-            EV << "\t\t cicloInner " << cntInner << " - jt->size=" << jt->size()
-               << " - statusCw(0/1)=" << jt->at(0).second << "/" << jt->at(1).second << endl;
+            LteHarqBufferTx* currHarq = it->second;
+            BufferStatus harqStatus = currHarq->getBufferStatus();
+            BufferStatus::iterator jt = harqStatus.begin(), jet= harqStatus.end();
+
+            EV << "\t cicloOuter " << cntOuter << " - bufferStatus.size=" << harqStatus.size() << endl;
+            for(; jt != jet; ++jt)
+            {
+                EV << "\t\t cicloInner " << cntInner << " - jt->size=" << jt->size()
+                   << " - statusCw(0/1)=" << jt->at(0).second << "/" << jt->at(1).second << endl;
+            }
         }
     }
     //======================== END DEBUG ==========================
@@ -527,8 +735,11 @@ void LteMacUe::handleSelfMessage()
     }
     EV << NOW << " LteMacUe::handleSelfMessage Purged " << purged << " PDUS" << endl;
 
-    // update current harq process id
-    currentHarq_ = (currentHarq_+1) % harqProcesses_;
+    if (requestedSdus_ == 0)
+    {
+        // update current harq process id
+        currentHarq_ = (currentHarq_+1) % harqProcesses_;
+    }
 
     EV << "--- END UE MAIN LOOP ---" << endl;
 }
@@ -688,6 +899,21 @@ LteMacUe::updateUserTxParam(cPacket* pkt)
     lteInfo->setTotalGrantedBlocks(grantedBlocks);
 }
 
+void LteMacUe::flushHarqBuffers()
+{
+    // send the selected units to lower layers
+    HarqTxBuffers::iterator it2;
+    for(it2 = harqTxBuffers_.begin(); it2 != harqTxBuffers_.end(); it2++)
+        it2->second->sendSelectedDown();
+
+    // deleting non-periodic grant
+    if (schedulingGrant_ != NULL && !schedulingGrant_->getPeriodic())
+    {
+        delete schedulingGrant_;
+        schedulingGrant_=NULL;
+    }
+}
+
 bool
 LteMacUe::getHighestBackloggedFlow(MacCid& cid, unsigned int& priority)
 {
@@ -738,7 +964,7 @@ void LteMacUe::deleteQueues(MacNodeId nodeId)
     LteMacBufferMap::iterator vit;
     for (mit = mbuf_.begin(); mit != mbuf_.end(); )
     {
-        while (!mit->second->empty())
+        while (!mit->second->isEmpty())
         {
             cPacket* pkt = mit->second->popFront();
             delete pkt;
@@ -771,107 +997,4 @@ void LteMacUe::deleteQueues(MacNodeId nodeId)
     // remove traffic descriptor and lcg entry
     lcgMap_.clear();
     connDesc_.clear();
-}
-
-void LteMacUe::collectCqiStatistics(MacNodeId id, Direction dir, LteFeedback fb)
-{
-    if (dir == DL)
-    {
-        if (fb.getTxMode() == SINGLE_ANTENNA_PORT0)
-        {
-            for (unsigned int i = 0; i < fb.getBandCqi(0).size(); i++)
-            {
-                switch (i)
-                {
-                    case 0:
-                        emit(cqiDlSiso0_, (long)fb.getBandCqi(0)[i]);
-                        break;
-                    case 1:
-                        emit(cqiDlSiso1_, (long)fb.getBandCqi(0)[i]);
-                        break;
-                    case 2:
-                        emit(cqiDlSiso2_, (long)fb.getBandCqi(0)[i]);
-                        break;
-                    case 3:
-                        emit(cqiDlSiso3_, (long)fb.getBandCqi(0)[i]);
-                        break;
-                    case 4:
-                        emit(cqiDlSiso4_, (long)fb.getBandCqi(0)[i]);
-                        break;
-                }
-            }
-        }
-        else if (fb.getTxMode() == TRANSMIT_DIVERSITY)
-        {
-            for (unsigned int i = 0; i < fb.getBandCqi(0).size(); i++)
-            {
-                switch (i)
-                {
-                    case 0:
-                        emit(cqiDlTxDiv0_, (long)fb.getBandCqi(0)[i]);
-                        break;
-                    case 1:
-                        emit(cqiDlTxDiv1_, (long)fb.getBandCqi(0)[i]);
-                        break;
-                    case 2:
-                        emit(cqiDlTxDiv2_, (long)fb.getBandCqi(0)[i]);
-                        break;
-                    case 3:
-                        emit(cqiDlTxDiv3_, (long)fb.getBandCqi(0)[i]);
-                        break;
-                    case 4:
-                        emit(cqiDlTxDiv4_, (long)fb.getBandCqi(0)[i]);
-                        break;
-                }
-            }
-        }
-        else if (fb.getTxMode() == OL_SPATIAL_MULTIPLEXING)
-        {
-            for (unsigned int i = 0; i < fb.getBandCqi(0).size(); i++)
-            {
-                switch (i)
-                {
-                    case 0:
-                        emit(cqiDlSpmux0_, (long)fb.getBandCqi(0)[i]);
-                        break;
-                    case 1:
-                        emit(cqiDlSpmux1_, (long)fb.getBandCqi(0)[i]);
-                        break;
-                    case 2:
-                        emit(cqiDlSpmux2_, (long)fb.getBandCqi(0)[i]);
-                        break;
-                    case 3:
-                        emit(cqiDlSpmux3_, (long)fb.getBandCqi(0)[i]);
-                        break;
-                    case 4:
-                        emit(cqiDlSpmux4_, (long)fb.getBandCqi(0)[i]);
-                        break;
-                }
-            }
-        }
-        else if (fb.getTxMode() == MULTI_USER)
-        {
-            for (unsigned int i = 0; i < fb.getBandCqi(0).size(); i++)
-            {
-                switch (i)
-                {
-                    case 0:
-                        emit(cqiDlMuMimo0_, (long)fb.getBandCqi(0)[i]);
-                        break;
-                    case 1:
-                        emit(cqiDlMuMimo1_, (long)fb.getBandCqi(0)[i]);
-                        break;
-                    case 2:
-                        emit(cqiDlMuMimo2_, (long)fb.getBandCqi(0)[i]);
-                        break;
-                    case 3:
-                        emit(cqiDlMuMimo3_, (long)fb.getBandCqi(0)[i]);
-                        break;
-                    case 4:
-                        emit(cqiDlMuMimo4_, (long)fb.getBandCqi(0)[i]);
-                        break;
-                }
-            }
-        }
-    }
 }

@@ -35,7 +35,7 @@
 using namespace omnetpp;
 
 class LteBinder;
-class LteDeployer;
+class LteCellInfo;
 class LteMacEnb;
 class LteMacBase;
 class LtePhyBase;
@@ -175,6 +175,12 @@ enum LteRlcType
 
 // Attenuation vector for analogue models
 typedef std::vector<double> AttenuationVector;
+
+/// Index for UL transmission map
+enum UlTransmissionMapTTI
+{
+    PREV_TTI, CURR_TTI
+};
 
 /// D2D Modes
 // IM = Infastructure Mode
@@ -788,6 +794,14 @@ struct UeInfo
     LtePhyBase* phy;
 };
 
+// uplink interference support
+struct UeAllocationInfo{
+    MacNodeId nodeId;
+    MacCellId cellId;
+    LtePhyBase* phy;
+    Direction dir;
+};
+
 typedef std::vector<ExtCell*> ExtCellList;
 
 /*****************
@@ -856,7 +870,7 @@ LogicalCid MacCidToLcid(MacCid cid);
 GrantType aToGrantType(std::string a);
 const std::string grantTypeToA(GrantType gType);
 LteBinder* getBinder();
-LteDeployer* getDeployer(MacNodeId nodeId);
+LteCellInfo* getCellInfo(MacNodeId nodeId);
 cModule* getMacByMacNodeId(MacNodeId nodeId);
 cModule* getRlcByMacNodeId(MacNodeId nodeId, LteRlcType rlcType);
 LteMacBase* getMacUe(MacNodeId nodeId);

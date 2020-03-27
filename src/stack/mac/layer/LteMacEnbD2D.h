@@ -11,46 +11,45 @@
 #define _LTE_LTEMACENBD2D_H_
 
 #include "stack/mac/layer/LteMacEnb.h"
-#include "stack/mac/buffer/harq_d2d/LteHarqBufferRxD2DMirror.h"
+#include "stack/mac/buffer/LteMacBuffer.h"
+#include "stack/mac/buffer/harq_d2d/LteHarqBufferMirrorD2D.h"
+#include "stack/d2dModeSelection/D2DModeSwitchNotification_m.h"
+#include "stack/mac/conflict_graph/ConflictGraph.h"
 
-typedef std::map<MacNodeId, LteHarqBufferRxD2DMirror*> HarqRxBuffersMirror;
+typedef std::pair<MacNodeId, MacNodeId> D2DPair;
+typedef std::map<D2DPair, LteHarqBufferMirrorD2D*> HarqBuffersMirrorD2D;
+class ConflictGraph;
 
 class LteMacEnbD2D : public LteMacEnb
 {
   protected:
 
     /*
-     * Map associating a nodeId with the corresponding RX H-ARQ buffer.
-     * Used in eNB for D2D communications. The key value of the map is
-     * the *receiver* of the D2D flow
+     * Stores the mirrored status of H-ARQ buffers for D2D transmissions.
+     * The key value of the map is the pair <sender,receiver> of the D2D flow
      */
-    HarqRxBuffersMirror harqRxBuffersD2DMirror_;
+    HarqBuffersMirrorD2D harqBuffersMirrorD2D_;
 
     // if true, use the preconfigured TX params for transmission, else use that signaled by the eNB
     bool usePreconfiguredTxParams_;
     UserTxParams* preconfiguredTxParams_;
 
-    /**
-     * Reads MAC parameters for eNb and performs initialization.
-     */
-    virtual void initialize(int stage);
+    // Conflict Graph builder
+    ConflictGraph* conflictGraph_;
 
-    /**
-     * creates scheduling grants (one for each nodeId) according to the Schedule List.
-     * It sends them to the  lower layer
-     */
-    virtual void sendGrants(LteMacScheduleList* scheduleList);
+    // parameters for conflict graph (needed when frequency reuse is enabled)
+    bool reuseD2D_;
+    bool reuseD2DMulti_;
 
-    /**
-     * bufferizeBsr() works much alike bufferizePacket()
-     * but only saves the BSR in the corresponding virtual
-     * buffer, eventually creating it if a queue for that
-     * cid does not exists yet.
-     *
-     * @param bsr bsr to store
-     * @param cid connection id for this bsr
-     */
-    void bufferizeBsr(MacBsr* bsr, MacCid cid);
+    simtime_t conflictGraphUpdatePeriod_;
+    double conflictGraphThreshold_;
+
+    // handling of D2D mode switch
+    bool msHarqInterrupt_;   // if true, H-ARQ processes of D2D flows are interrupted at mode switch
+                             // otherwise, they are terminated using the old communication mode
+    bool msClearRlcBuffer_;  // if true, SDUs stored in the RLC buffer of D2D flows are dropped
+
+    void clearBsrBuffers(MacNodeId ueId);
 
     /**
      * macPduUnmake() extracts SDUs from a received MAC
@@ -64,29 +63,88 @@ class LteMacEnbD2D : public LteMacEnb
      */
     virtual void macPduUnmake(cPacket* pkt);
 
+    virtual void macHandleFeedbackPkt(cPacket *pkt);
     /**
-     * macHandleFeedbackPkt is called every time a feedback pkt arrives on MAC
+     * creates scheduling grants (one for each nodeId) according to the Schedule List.
+     * It sends them to the  lower layer
      */
-    virtual void macHandleFeedbackPkt(cPacket* pkt);
+    virtual void sendGrants(LteMacScheduleList* scheduleList);
+
+    void macHandleD2DModeSwitch(cPacket* pkt);
+
+    /**
+     * Flush Tx H-ARQ buffers for all users
+     */
+    virtual void flushHarqBuffers();
+
+    /// Lower Layer Handler
+    virtual void fromPhy(cPacket *pkt);
 
   public:
 
     LteMacEnbD2D();
     virtual ~LteMacEnbD2D();
 
+    /**
+     * Reads MAC parameters for ue and performs initialization.
+     */
+    virtual void initialize(int stage);
+
+    /**
+     * Main loop
+     */
+    virtual void handleSelfMessage();
+
+    virtual void handleMessage(cMessage* msg);
+
     virtual bool isD2DCapable()
     {
         return true;
     }
 
-    // update the status of the "mirror" RX-Harq Buffer for this node
-    void storeRxHarqBufferMirror(MacNodeId id, LteHarqBufferRxD2DMirror* mirbuff);
+    virtual bool isReuseD2DEnabled()
+    {
+        return reuseD2D_;
+    }
+
+    virtual bool isReuseD2DMultiEnabled()
+    {
+        return reuseD2DMulti_;
+    }
+
+    virtual ConflictGraph* getConflictGraph()
+    {
+        return conflictGraph_;
+    }
+
+    /**
+     * deleteQueues() on ENB performs actions
+     * from base classes and also deletes mirror buffers
+     *
+     * @param nodeId id of node performig handover
+     */
+    virtual void deleteQueues(MacNodeId nodeId);
+
     // get the reference to the "mirror" buffers
-    HarqRxBuffersMirror* getRxHarqBufferMirror();
-    // delete the "mirror" RX-Harq Buffer for this node (useful at mode switch)
-    void deleteRxHarqBufferMirror(MacNodeId id);
+    HarqBuffersMirrorD2D* getHarqBuffersMirrorD2D();
+
+    // delete the "mirror" Harq Buffer for this pair (useful at mode switch)
+    void deleteHarqBuffersMirrorD2D(MacNodeId txPeer, MacNodeId rxPeer);
+    // delete the "mirror" Harq Buffer for this node (useful at handover)
+    void deleteHarqBuffersMirrorD2D(MacNodeId nodeId);
+
     // send the D2D Mode Switch signal to the transmitter of the given flow
     void sendModeSwitchNotification(MacNodeId srcId, MacNodeId dst, LteD2DMode oldMode, LteD2DMode newMode);
+
+    bool isMsHarqInterrupt() { return msHarqInterrupt_; }
+
+    /*
+     * getter
+     */
+    UserTxParams* getPreconfiguredTxParams(){
+
+        return preconfiguredTxParams_;
+    }
 };
 
 #endif

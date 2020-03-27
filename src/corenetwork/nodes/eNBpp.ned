@@ -17,10 +17,10 @@ import inet.networklayer.ipv4.IPv4RoutingTable;
 import inet.networklayer.contract.IRoutingTable;
 import inet.networklayer.contract.INetworkLayer;
 import inet.transportlayer.udp.UDP;
-import lte.corenetwork.deployer.LteDeployer;
+import lte.corenetwork.lteCellInfo.LteCellInfo;
 import lte.epc.TrafficFlowFilter;
 import lte.epc.gtp.GtpUser;
-import lte.stack.phy.LteNicEnb;
+import lte.stack.LteNicEnb;
 
 
 //
@@ -37,13 +37,14 @@ module eNBpp
         int macNodeId = default(0); // TODO: this is not a real parameter
         int macCellId = default(0);  // TODO: this is not a real parameter
         double txPower @unit(mw) = default(100mw);
+        string nicType = default("LteNicEnb");
 
         //# Network Layer specs
         string networkLayerType = default("IPv4NetworkLayer");
         string routingTableType = default("IPv4RoutingTable");
         *.interfaceTableModule = default(absPath(".interfaceTable"));
         *.routingTableModule = default(routingTableType != "" ? absPath(".routingTable") : "");
-
+        
     gates:
         inout ppp;     // connection to LteIP peer
         input radioIn @directIn;  // connection to slave
@@ -61,8 +62,8 @@ module eNBpp
         mobility: StationaryMobility {
             @display("p=50,175;is=s");
         }
-        // NOTE: LteDeployer must be created first
-        deployer: LteDeployer {
+        // 
+        cellInfo: LteCellInfo {
             @display("p=50,225;is=s");
         }
         // NOTE: instance must be named "lteNic"

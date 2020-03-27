@@ -27,10 +27,6 @@ using namespace inet;
  * It stores global mapping tables with OMNeT++ module IDs,
  * IP addresses, etc.
  *
- * At startup it is called by the LteDeployer, and
- * creates all the MacNodeIds and IP Addresses
- * for all nodes in the network.
- *
  * After this it fills the two tables:
  * - nextHop, binding each master node id with its slave
  * - nodeId, binding each node id with the module id used by Omnet.
@@ -47,13 +43,11 @@ class LteBinder : public cSimpleModule
 {
   private:
     typedef std::map<MacNodeId, std::map<MacNodeId, bool> > DeployedUesMap;
-    typedef std::map<MacCellId, LteDeployer*> DeployerList;
 
     unsigned int numBands_;  // number of logical bands
     std::map<IPv4Address, MacNodeId> macNodeIdToIPAddress_;
     std::map<MacNodeId, char*> macNodeIdToModuleName_;
     std::map<MacNodeId, LteMacBase*> macNodeIdToModule_;
-    DeployerList deployersMap_;
     std::vector<MacNodeId> nextHop_; // MacNodeIdMaster --> MacNodeIdSlave
     std::map<int, OmnetId> nodeIds_;
 
@@ -68,11 +62,15 @@ class LteBinder : public cSimpleModule
 
     MacNodeId macNodeIdCounter_[3]; // MacNodeId Counter
     DeployedUesMap dMap_; // DeployedUes --> Master Mapping
-    QCIParameters QCIParam_[LTE_QCI_CLASSES];
 
-    bool nodesConfigured_; // signals whether nodes have been configured from scenario.
-
-    std::string increment_address(const char* address_string); //TODO unused function
+    /*
+     * Uplink interference support
+     */
+    typedef std::vector< std::vector< std::vector<UeAllocationInfo> > > UplinkTransmissionMap;
+    // for both previous and current TTIs, for each RB, stores the UE (nodeId and ref to the PHY module) that transmitted/are transmitting within that RB
+    UplinkTransmissionMap ulTransmissionMap_;
+    // TTI of the last update of the UL band status
+    simtime_t lastUpdateUplinkTransmissionInfo_;
 
     /*
      * X2 Support
@@ -85,10 +83,8 @@ class LteBinder : public cSimpleModule
     /*
      * D2D Support
      */
-    // determines if two UEs can communicate using D2D
-    std::map<MacNodeId, std::map<MacNodeId, bool> > d2dPeeringCapability_;
     // determines if two D2D-capable UEs are communicating in D2D mode or Infrastructure Mode
-    std::map<MacNodeId, std::map<MacNodeId, LteD2DMode> > d2dPeeringMode_;
+    std::map<MacNodeId, std::map<MacNodeId, LteD2DMode> > d2dPeeringMap_;
 
     /*
      * Multicast support
@@ -96,6 +92,7 @@ class LteBinder : public cSimpleModule
     // register here the IDs of the multicast group where UEs participate
     typedef std::set<uint32> MulticastGroupIdSet;
     std::map<MacNodeId, MulticastGroupIdSet> multicastGroupMap_;
+    std::set<MacNodeId> multicastTransmitterSet_;
 
     /*
      * Handover support
@@ -110,40 +107,6 @@ class LteBinder : public cSimpleModule
     virtual void handleMessage(cMessage *msg)
     {
     }
-    /**
-     * Attaches the application module to a UE module.
-     * At the moment only works with UDP
-     *
-     * @param parentModule module to which attach application
-     * @param mobType application module type
-     * @param counter app index in UL direction. Always -1 in DL
-     */
-    void attachAppModule(cModule *parentModule, std::string IPAddr,
-        cXMLAttributeMap attr, int counter);
-
-    /*
-     * connects the application module gates to the transport layer of
-     * given <parentModule>
-     * @param parentModule module to which transport layer connect application gates
-     * @param appModule  the application module to be connected
-     * @param transport the transport type : <udp|tcp>
-     */
-    void transportAppAttach(cModule* parentModule, cModule* appModule, std::string transport);
-
-    /*
-     * Set the appropriate port for the UL application.
-     * In uplink the receiver is always the eNb, thus there is only one ip dest address.
-     * We use the port number to differentiate between the various application
-     *
-     * This function will be called only for application that operates in the uplink direction
-     *
-     * @param module module to wich set the port
-     * @param counter offset to add to the basePort
-     *
-     */
-    void setTransportAppPort(cModule* module, unsigned int counter, cXMLAttributeMap attr);
-
-    void parseParam(cModule* module, cXMLAttributeMap attr);
 
   public:
     LteBinder()
@@ -151,15 +114,14 @@ class LteBinder : public cSimpleModule
         macNodeIdCounter_[0] = ENB_MIN_ID;
         macNodeIdCounter_[1] = RELAY_MIN_ID;
         macNodeIdCounter_[2] = UE_MIN_ID;
+
+        ulTransmissionMap_.resize(2); // store transmission map of previous and current TTI
     }
 
     unsigned int getNumBands()
     {
         return numBands_;
     }
-
-    void registerDeployer(LteDeployer* pDeployer, MacCellId macCellId);
-    //    void nodesConfiguration();
 
     virtual ~LteBinder()
     {
@@ -168,17 +130,6 @@ class LteBinder : public cSimpleModule
             enbList_.pop_back();
         }
     }
-    int getQCIPriority(int);
-    double getPacketDelayBudget(int);
-    double getPacketErrorLossRate(int);
-
-    /**
-     * eNodeB creation.
-     *
-     * Dynamically creates an eNodeB node, set its parameters, registers it to the binder
-     * and initializes its channels.
-     */
-    cModule* createNodeB(EnbType type);
 
     /**
      * Registers a node to the global LteBinder module.
@@ -201,7 +152,7 @@ class LteBinder : public cSimpleModule
     void unregisterNode(MacNodeId id);
 
     /**
-     * registerNextHop() is called by LteDeployer at network startup
+     * registerNextHop() is called by the IP2LTE module at network startup
      * to bind each slave (UE or Relay) with its masters. It is also
      * called on handovers to synchronize the nextHop table:
      *
@@ -231,6 +182,12 @@ class LteBinder : public cSimpleModule
      * @return OmnetId of the module
      */
     OmnetId getOmnetId(MacNodeId nodeId);
+
+    /*
+     * get iterators for the list of nodes
+     */
+    std::map<int, OmnetId>::const_iterator getNodeIdListBegin();
+    std::map<int, OmnetId>::const_iterator getNodeIdListEnd();
 
     /**
      * getMacNodeIdFromOmnetId() returns the MacNodeId of the module
@@ -364,6 +321,13 @@ class LteBinder : public cSimpleModule
     Cqi meanCqi(std::vector<Cqi> bandCqi,MacNodeId id,Direction dir);
 
     /*
+     * Uplink interference support
+     */
+    simtime_t getLastUpdateUlTransmissionInfo();
+    void initAndResetUlTransmissionInfo();
+    void storeUlTransmissionMap(Remote antenna, RbMap& rbMap, MacNodeId nodeId, MacCellId cellId, LtePhyBase* phy, Direction dir);
+    const std::vector<UeAllocationInfo>* getUlTransmissionMap(UlTransmissionMapTTI t, Band b);
+    /*
      * X2 Support
      */
     void registerX2Port(X2NodeId nodeId, int port);
@@ -372,9 +336,10 @@ class LteBinder : public cSimpleModule
     /*
      * D2D Support
      */
-    void addD2DCapability(MacNodeId src, MacNodeId dst);
     bool checkD2DCapability(MacNodeId src, MacNodeId dst);
-    std::map<MacNodeId, std::map<MacNodeId, LteD2DMode> >* getD2DPeeringModeMap();
+    bool getD2DCapability(MacNodeId src, MacNodeId dst);
+
+    std::map<MacNodeId, std::map<MacNodeId, LteD2DMode> >* getD2DPeeringMap();
     void setD2DMode(MacNodeId src, MacNodeId dst, LteD2DMode mode);
     LteD2DMode getD2DMode(MacNodeId src, MacNodeId dst);
     bool isFrequencyReuseEnabled(MacNodeId nodeId);
@@ -385,7 +350,10 @@ class LteBinder : public cSimpleModule
     void registerMulticastGroup(MacNodeId nodeId, int32 groupId);
     // check if the node is enrolled in the group
     bool isInMulticastGroup(MacNodeId nodeId, int32 groupId);
-
+    // add one multicast transmitter
+    void addD2DMulticastTransmitter(MacNodeId nodeId);
+    // get multicast transmitters
+    std::set<MacNodeId>& getD2DMulticastTransmitters();
     /*
      *  Handover support
      */

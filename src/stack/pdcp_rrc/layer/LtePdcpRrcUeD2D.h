@@ -24,11 +24,10 @@ class LtePdcpRrcUeD2D : public LtePdcpRrcUe
 {
     // initialization flag for each D2D peer
     // it is set to true when the first IP datagram for that peer reaches the PDCP layer
-    std::map<const char*, bool> d2dPeeringInit_;
+    std::map<L3Address, bool> d2dPeeringInit_;
 
   protected:
 
-    virtual void initialize(int stage);
     virtual void handleMessage(cMessage *msg);
 
     void handleControlInfo(cPacket* upPkt, FlowControlInfo* lteInfo)
@@ -36,15 +35,11 @@ class LtePdcpRrcUeD2D : public LtePdcpRrcUe
         delete lteInfo;
     }
 
-    MacNodeId getDestId(FlowControlInfo* lteInfo)
-    {
-        // UE is subject to handovers: master may change
-        return binder_->getNextHop(nodeId_);
-    }
+    virtual MacNodeId getDestId(FlowControlInfo* lteInfo);
 
     Direction getDirection(MacNodeId destId)
     {
-        if (binder_->checkD2DCapability(nodeId_, destId) && binder_->getD2DMode(nodeId_, destId) == DM)
+        if (binder_->getD2DCapability(nodeId_, destId) && binder_->getD2DMode(nodeId_, destId) == DM)
             return D2D;
         return UL;
     }

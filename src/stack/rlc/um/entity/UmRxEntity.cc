@@ -7,10 +7,10 @@
 // and cannot be removed from it.
 //
 
+#include "stack/rlc/um/LteRlcUm.h"
 #include "stack/rlc/um/entity/UmRxEntity.h"
 #include "stack/mac/layer/LteMacBase.h"
 #include "stack/mac/layer/LteMacEnb.h"
-#include "stack/rlc/um/LteRlcUm.h"
 
 Define_Module(UmRxEntity);
 
@@ -236,7 +236,7 @@ void UmRxEntity::moveRxWindow(const int pos)
 
 void UmRxEntity::toPdcp(LteRlcSdu* rlcSdu)
 {
-    LteRlcUm* lteRlc = check_and_cast<LteRlcUm *>(getParentModule()->getSubmodule("um"));
+    LteRlcUm* lteRlc = check_and_cast<LteRlcUm*>(getParentModule()->getSubmodule("um"));
 
     FlowControlInfo* lteInfo = check_and_cast<FlowControlInfo*>(rlcSdu->getControlInfo());
     unsigned int sno = rlcSdu->getSnoMainPacket();
@@ -348,15 +348,17 @@ void UmRxEntity::reassemble(unsigned int index)
 
         if (i==0) // first SDU
         {
+            bool ignoreFragment = false;
             if (resetFlag_)
             {
                 // by doing this, the first extracted SDU will be considered in order. For example, when D2D is enabled,
                 // this helps to retrieve the synchronization between SNs at the tx and rx after a mode switch
                 lastSnoDelivered_ = sduSno-1;
                 resetFlag_ = false;
+                ignoreFragment = true;
             }
 
-            if (i == numSdu-1) // there is only one SDU iOT_n this PDU
+            if (i == numSdu-1) // there is only one SDU in this PDU
             {
                 // read the FI field
                 switch(fi)
@@ -387,7 +389,6 @@ void UmRxEntity::reassemble(unsigned int index)
 
                         // buffer the SDU and wait for the missing portion
                         buffered_ = rlcSdu->dup();
-
                         EV << NOW << " UmRxEntity::reassemble Wait for the missing part..." << endl;
 
                         break;
@@ -397,7 +398,7 @@ void UmRxEntity::reassemble(unsigned int index)
                         EV << NOW << " UmRxEntity::reassemble The PDU includes the last part [" << sduLength <<" B] of a SDU [sno=" << sduSno << "]" << endl;
 
                         // check SDU SN
-                        if (buffered_ == NULL || (rlcSdu->getSnoMainPacket() != buffered_->getSnoMainPacket()))
+                        if (buffered_ == NULL || (rlcSdu->getSnoMainPacket() != buffered_->getSnoMainPacket()) || ignoreFragment)
                         {
                             if (buffered_ != NULL)
                             {
@@ -506,7 +507,7 @@ void UmRxEntity::reassemble(unsigned int index)
                         EV << NOW << " UmRxEntity::reassemble This is the last part [" << sduLength <<" B] of a SDU [sno=" << sduSno << "]" << endl;
 
                         // check SDU SN
-                        if (buffered_ == NULL || (rlcSdu->getSnoMainPacket() != buffered_->getSnoMainPacket()))
+                        if (buffered_ == NULL || (rlcSdu->getSnoMainPacket() != buffered_->getSnoMainPacket()) || ignoreFragment)
                         {
                             if (buffered_ != NULL)
                             {
@@ -712,12 +713,15 @@ void UmRxEntity::initialize()
         rlcCellPacketLoss_ = nodeB_->registerSignal("rlcCellPacketLossDl");
     }
 
-    rlcPacketLossD2D_ = parent->registerSignal("rlcPacketLossD2D");
-    rlcPduPacketLossD2D_ = parent->registerSignal("rlcPduPacketLossD2D");
-    rlcDelayD2D_ = parent->registerSignal("rlcDelayD2D");
-    rlcThroughputD2D_ = parent->registerSignal("rlcThroughputD2D");
-    rlcPduDelayD2D_ = parent->registerSignal("rlcPduDelayD2D");
-    rlcPduThroughputD2D_ = parent->registerSignal("rlcPduThroughputD2D");
+    if (mac->isD2DCapable())
+    {
+        rlcPacketLossD2D_ = parent->registerSignal("rlcPacketLossD2D");
+        rlcPduPacketLossD2D_ = parent->registerSignal("rlcPduPacketLossD2D");
+        rlcDelayD2D_ = parent->registerSignal("rlcDelayD2D");
+        rlcThroughputD2D_ = parent->registerSignal("rlcThroughputD2D");
+        rlcPduDelayD2D_ = parent->registerSignal("rlcPduDelayD2D");
+        rlcPduThroughputD2D_ = parent->registerSignal("rlcPduThroughputD2D");
+    }
 
     rlcPacketLossTotal_ = parent->registerSignal("rlcPacketLossTotal");
 
@@ -764,7 +768,7 @@ void UmRxEntity::handleMessage(cMessage* msg)
     }
 }
 
-void UmRxEntity::rlcHandleD2DModeSwitch(bool oldConnection, bool oldMode)
+void UmRxEntity::rlcHandleD2DModeSwitch(bool oldConnection, bool oldMode, bool clearBuffer)
 {
     if (oldConnection)
     {
@@ -774,30 +778,34 @@ void UmRxEntity::rlcHandleD2DModeSwitch(bool oldConnection, bool oldMode)
             return;
         }
 
-        EV << NOW << " UmRxEntity::rlcHandleD2DModeSwitch - clear RX buffer of the RLC entity associated to the old mode" << endl;
-        for (unsigned int i = 0; i < rxWindowDesc_.windowSize_; i++)
+        if (clearBuffer)
         {
-            // try to reassemble
-            reassemble(i);
+
+            EV << NOW << " UmRxEntity::rlcHandleD2DModeSwitch - clear RX buffer of the RLC entity associated to the old mode" << endl;
+            for (unsigned int i = 0; i < rxWindowDesc_.windowSize_; i++)
+            {
+                // try to reassemble
+                reassemble(i);
+            }
+
+            // clear the buffer
+            pduBuffer_.clear();
+
+            for (unsigned int i=0; i<received_.size(); i++)
+            {
+                received_[i] = false;
+            }
+
+            if (buffered_ != NULL)
+            {
+                delete buffered_;
+                buffered_ = NULL;
+            }
+
+            // stop the timer
+            if (t_reordering_.busy())
+                t_reordering_.stop();
         }
-
-        // clear the buffer
-        pduBuffer_.clear();
-
-        for (unsigned int i=0; i<received_.size(); i++)
-        {
-            received_[i] = false;
-        }
-
-        if (buffered_ != NULL)
-        {
-            delete buffered_;
-            buffered_ = NULL;
-        }
-
-        // stop the timer
-        if (t_reordering_.busy())
-            t_reordering_.stop();
     }
     else
     {
@@ -806,8 +814,10 @@ void UmRxEntity::rlcHandleD2DModeSwitch(bool oldConnection, bool oldMode)
         // reset sequence numbering
         rxWindowDesc_.clear();
 
-        // reset counters
-        lastPduReassembled_ = 0;
-        lastSnoDelivered_ = 0;
+        resetFlag_ = true;
+
+//        // reset counters
+//        lastPduReassembled_ = 0;
+//        lastSnoDelivered_ = 0;
     }
 }

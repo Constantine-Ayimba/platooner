@@ -9,34 +9,34 @@
 
 #include "stack/d2dModeSelection/D2DModeSelectionBase.h"
 #include "stack/mac/layer/LteMacEnbD2D.h"
-#include "stack/mac/layer/LteMacEnbRealisticD2D.h"
 
 Define_Module(D2DModeSelectionBase);
 
 void D2DModeSelectionBase::initialize(int stage)
 {
-    if (stage != 0)
-        return;
+    if (stage == inet::INITSTAGE_LOCAL)
+    {
+        switchList_.clear();
 
-    switchList_.clear();
+        // get reference to mac layer
+        mac_ = check_and_cast<LteMacEnb*>(getParentModule()->getSubmodule("mac"));
 
-    // get reference to mac layer
-    mac_ = check_and_cast<LteMacEnb*>(getParentModule()->getSubmodule("mac"));
+        // get reference to the binder
+        binder_ = getBinder();
 
-    // get reference to the binder
-    binder_ = getBinder();
+        // get mode selection period
+        modeSelectionPeriod_ = par("modeSelectionPeriod").doubleValue();
+        if (modeSelectionPeriod_ < TTI)
+            modeSelectionPeriod_ = TTI;
 
-    // get mode selection period
-    modeSelectionPeriod_ = par("modeSelectionPeriod").doubleValue();
-    if (modeSelectionPeriod_ < TTI)
-        modeSelectionPeriod_ = TTI;
+        // get the reference to the peering map in the binder
+        peeringModeMap_ = binder_->getD2DPeeringMap();
 
-    // get the reference to the peering map in the binder
-    peeringModeMap_ = binder_->getD2DPeeringModeMap();
-
-    // Start mode selection tick
-    modeSelectionTick_ = new cMessage("modeSelectionTick");
-    scheduleAt(NOW + 0.05, modeSelectionTick_);
+        // Start mode selection tick
+        modeSelectionTick_ = new cMessage("modeSelectionTick");
+        modeSelectionTick_->setSchedulingPriority(1);  // do mode selection after the (possible) reception of data from the upper layers
+        scheduleAt(NOW + 0.05, modeSelectionTick_);
+    }
 }
 
 void D2DModeSelectionBase::handleMessage(cMessage *msg)
@@ -104,7 +104,7 @@ void D2DModeSelectionBase::doModeSwitchAtHandover(MacNodeId nodeId, bool handove
             // update peering map
             jt->second = newMode;
 
-            std::cout << NOW << " D2DModeSelectionBase::doModeSwitchAtHandover - Flow: " << srcId << " --> " << dstId << " [" << d2dModeToA(newMode) << "]" << endl;
+            EV << NOW << " D2DModeSelectionBase::doModeSwitchAtHandover - Flow: " << srcId << " --> " << dstId << " [" << d2dModeToA(newMode) << "]" << endl;
         }
     }
 
@@ -125,11 +125,7 @@ void D2DModeSelectionBase::sendModeSwitchNotifications()
         LteD2DMode oldMode = it->oldMode;
         LteD2DMode newMode = it->newMode;
 
-        if (strcmp(mac_->getClassName(), "LteMacEnbD2D") == 0)
-            check_and_cast<LteMacEnbD2D*>(mac_)->sendModeSwitchNotification(srcId, dstId, oldMode, newMode);
-        else if (strcmp(mac_->getClassName(), "LteMacEnbRealisticD2D") == 0)
-            check_and_cast<LteMacEnbRealisticD2D*>(mac_)->sendModeSwitchNotification(srcId, dstId, oldMode, newMode);
-        else
-            throw cRuntimeError("D2DModeSelectionBase::sendModeSwitchNotifications - unrecognized MAC type %s", mac_->getClassName());
+        // TODO make check_and_cast in initialize
+        check_and_cast<LteMacEnbD2D*>(mac_)->sendModeSwitchNotification(srcId, dstId, oldMode, newMode);
     }
 }

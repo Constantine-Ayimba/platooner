@@ -7,7 +7,7 @@ simsignal_t CbrReceiver::cbrFrameLossSignal_ = registerSignal("cbrFrameLossSigna
 simsignal_t CbrReceiver::cbrFrameDelaySignal_ = registerSignal("cbrFrameDelaySignal");
 simsignal_t CbrReceiver::cbrJitterSignal_ = registerSignal("cbrJitterSignal");
 simsignal_t CbrReceiver::cbrReceivedThroughtput_ = registerSignal("cbrReceivedThroughtputSignal");
-//simsignal_t CbrReceiver::cbrReceivedThroughtput_rate_ = registerSignal("cbrReceivedThroughtput_rateSignal");
+simsignal_t CbrReceiver::cbrReceivedBytesSignal_ = registerSignal("cbrReceivedBytesSignal");
 
 CbrReceiver::~CbrReceiver()
 {
@@ -25,6 +25,8 @@ void CbrReceiver::initialize(int stage)
         numReceived_ = 0;
 
         recvBytes_ = 0;
+
+        cbrRcvdPkt_ = registerSignal("cbrRcvdPkt");
     }
     else if (stage == INITSTAGE_APPLICATION_LAYER)
     {
@@ -58,14 +60,15 @@ void CbrReceiver::handleMessage(cMessage *msg)
     if( simTime() > getSimulation()->getWarmupPeriod() )
     {
         recvBytes_ += pktSize;
-        simtime_t elapsedTime = simTime() - getSimulation()->getWarmupPeriod();
-        emit( cbrReceivedThroughtput_, recvBytes_ / elapsedTime );
+        emit( cbrReceivedBytesSignal_ , pktSize );
     }
 
     simtime_t delay = simTime()-pPacket->getTimestamp();
     emit(cbrFrameDelaySignal_,delay );
 
     EV << "CbrReceiver::handleMessage - Packet received: FRAME[" << pPacket->getIDframe() << "/" << pPacket->getNframes() << "] with delay["<< delay << "]" << endl;
+
+    emit(cbrRcvdPkt_, (long)pPacket->getIDframe());
 
     delete msg;
 }
@@ -74,9 +77,12 @@ void CbrReceiver::finish()
 {
     double lossRate = 0;
     if(totFrames_ > 0)
-        lossRate = numReceived_/(totFrames_*1.0);
+        lossRate = 1.0-(numReceived_/(totFrames_*1.0));
 
     emit(cbrFrameLossSignal_,lossRate);
+
+    simtime_t elapsedTime = simTime() - getSimulation()->getWarmupPeriod();
+    emit( cbrReceivedThroughtput_, recvBytes_ / elapsedTime );
 }
 
 

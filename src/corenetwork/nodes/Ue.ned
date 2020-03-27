@@ -18,9 +18,7 @@ import inet.networklayer.contract.IRoutingTable;
 import inet.networklayer.contract.INetworkLayer;
 import inet.transportlayer.tcp.TCP;
 import inet.transportlayer.udp.UDP;
-import lte.stack.phy.ILteNic;
-import lte.stack.phy.LteNicUe;
-import lte.stack.phy.LteNicUeD2D;
+import lte.stack.ILteNic;
 
 // 
 // User Equipment Module
@@ -45,8 +43,7 @@ module Ue
         int macCellId = default(0); // TODO: this is not a real parameter
         
         //# D2D capability
-        bool d2dCapable = default(false);
-        string nicType = d2dCapable ? "LteNicUeD2D" : "LteNicUe";
+        string nicType = default("LteNicUe");
 
         //# Network Layer specs
         string networkLayerType = default("IPv4NetworkLayer");
@@ -83,7 +80,7 @@ module Ue
         }
         lteNic: <nicType> like ILteNic {
             nodeType = nodeType;
-            d2dCapable = d2dCapable;
+            //d2dCapable = d2dCapable;
             @display("p=250,407");
         }
         // network layer

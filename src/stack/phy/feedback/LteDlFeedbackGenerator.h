@@ -11,14 +11,14 @@
 #define _LTE_LTEDLFBGENERATOR_H_
 
 #include <omnetpp.h>
+
+#include "../../../corenetwork/lteCellInfo/LteCellInfo.h"
 #include "common/LteCommon.h"
-#include "corenetwork/deployer/LteDeployer.h"
 #include "stack/phy/das/DasFilter.h"
 #include "stack/phy/feedback/LteFeedback.h"
 #include "common/timer/TTimer.h"
 #include "common/timer/TTimerMsg_m.h"
 #include "stack/phy/feedback/LteFeedbackComputation.h"
-#include "stack/phy/feedback/LteFeedbackComputationDummy.h"
 
 class DasFilter;
 /**
@@ -52,9 +52,9 @@ class LteDlFeedbackGenerator : public cSimpleModule
     TxMode currentTxMode_;  /// transmission mode to use in feedback generation
 
     DasFilter *dasFilter_;  /// reference to das filter
-    LteDeployer *deployer_; /// reference to deployer
+    LteCellInfo *cellInfo_; /// reference to cellInfo
 
-    // Deployer parameters
+    // cellInfo parameters
     std::map<Remote, int> antennaCws_; /// number of antenna per remote
     int numPreferredBands_;           /// number of preferred bands to use (meaningful only in PREFERRED mode)
     int numBands_;                      /// number of cell bands
@@ -81,16 +81,9 @@ class LteDlFeedbackGenerator : public cSimpleModule
      */
     void sendFeedback(LteFeedbackDoubleVector fb, FbPeriodicity per);
 
-    /**
-     * Utility function used to create the feedback
-     * for current txMode and current remote set.
-     * Results are written in periodic or aperiodic FeedbackMaps.
-     */
-    void createFeedback(FbPeriodicity per);
 
     LteFeedbackComputation* getFeedbackComputationFromName(std::string name, ParameterMap& params);
 
-    void initializeFeedbackComputation(cXMLElement* xmlConfig);
 
   protected:
 
@@ -139,7 +132,7 @@ class LteDlFeedbackGenerator : public cSimpleModule
 
     /*
      * Perform handover-related operations
-     * Update cell id and the reference to the deployer
+     * Update cell id and the reference to the cellInfo
      */
     void handleHandover(MacCellId newEnbId);
 };

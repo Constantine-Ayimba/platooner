@@ -16,8 +16,6 @@ package lte.stack.phy;
 moduleinterface LtePhy {
     parameters:
         @display("i=block/wrxtx");
-        bool usePropagationDelay;
-        xml channelModel;
         
     gates:
         input upperGateIn;
@@ -31,8 +29,6 @@ moduleinterface LtePhy {
 simple LtePhyBase like LtePhy {
     parameters:
         @display("i=block/wrxtx");
-        bool usePropagationDelay = default(true);                     // Should transmission delay be simulated?
-        xml channelModel;
         double ueTxPower =default(26);
         double eNodeBTxPower =default(46);
         double relayTxPower =default(20);
@@ -45,6 +41,10 @@ simple LtePhyBase like LtePhy {
         // switch for handover messages handling on UEs
         bool enableHandover = default(false);
         double handoverLatency @unit(s) = default(0.05s);
+        
+        // TODO move to LtePhyUeD2D module
+        bool enableMulticastD2DRangeCheck = default(false);
+        double multicastD2DRange @unit(m) = default(1000m);
                
     gates:
         input upperGateIn;       // from upper layer
@@ -89,7 +89,11 @@ simple LtePhyUeD2D extends LtePhyUe {
 //
 simple LtePhyEnb extends LtePhyBase {
     @class("LtePhyEnb");
-    xml feedbackComputation;
+    
+    double targetBler = default(0.001);
+    double lambdaMinTh = default(0.02);
+    double lambdaMaxTh = default(0.2);
+    double lambdaRatioTh = default(20);
 }
 
 // 
@@ -98,7 +102,7 @@ simple LtePhyEnb extends LtePhyBase {
 simple LtePhyEnbD2D extends LtePhyEnb {
     parameters:
         @class("LtePhyEnbD2D");
-        bool enableD2DCqiReporting = default(false);
+        bool enableD2DCqiReporting = default(true);
 }
 
 // 

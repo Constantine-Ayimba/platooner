@@ -1,0 +1,35 @@
+// 
+//                           SimuLTE
+// 
+// This file is part of a software released under the license included in file
+// "license.pdf". This license can be also found at http://www.ltesimulator.com/
+// The above file and the present reference are part of the software itself, 
+// and cannot be removed from it.
+// 
+
+package lte.apps.mec.Controller;
+
+import lte.corenetwork.nodes.mec.MEPlatform.IMEApp;
+
+simple MEController like IMEApp
+{
+    parameters:
+        @display("i=block/app;is=s");
+        
+        double ram @unit("B") = default(10MB);
+        double disk @unit("B") = default(0.1GB);
+        double cpu = default(0.001);
+               
+        string ueSimbolicAddress; 		// i.e. UE[x] or car[x]
+        string meHostSimbolicAddress;	// i.e meHost.virtualisationInfrastructure
+        
+        int packetSize = default(10);
+        
+        string interfaceTableModule = default("");
+    gates:
+        input virtualisationInfrastructureIn;
+        output virtualisationInfrastructureOut;
+        
+        input mePlatformIn;
+        output mePlatformOut;
+}

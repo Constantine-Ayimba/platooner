@@ -69,8 +69,8 @@ void Controller::initialize(int stage)
 
     if (stage != inet::INITSTAGE_APPLICATION_LAYER)
         return;
-    wanted_Speed[0]=20;
-    wanted_Speed[1]=20;
+    wanted_Speed[0]=30;
+    wanted_Speed[1]=30;
     wanted_Speed[2]=30;
     wanted_Speed[3]=30;
     wanted_Speed[4]=30;
@@ -173,6 +173,8 @@ void Controller::handleMessage(cMessage *msg){
                         blnCoalese = false;
                     }
 
+                    if(now_U>2.5) now_U = 2.5;//Ensure acceleration is not higher than max acceleration for vehicle type
+                    if(now_U<-2.5) now_U = -2.5;//Ensure decceleration is not higher than max decceleration for vehicle type
                 }
 
                 accHistVal[currentCarID] = carPack->getCarAcc();//(carSpeed-velHistVal[carID])/(carPack->getReadTime()-(velHistTime[carID]));//carPack->getCarAcc();
@@ -205,6 +207,9 @@ void Controller::handleMessage(cMessage *msg){
                     carSpace = TmpSpaceParams[k] + ((speed_ahead-carSpeed)*timeDiff);
 
                     accAT=(alpha1*acc_ahead)+(alpha2*PL_Acc)+(alpha3*(carSpeed-speed_ahead))+(alpha4*(carSpeed-PL_Vel))+(alpha5*(platoon_gap-carSpace));
+
+                    if(accAT>2.5) accAT = 2.5;//Ensure acceleration is not higher than max acceleration for vehicle type
+                    if(accAT<-2.5) accAT = -2.5;//Ensure decceleration is not higher than max decceleration for vehicle type
 
                     TmpAccHistVal[k] = accAT;
                     TmpVelHistVal[k] = carSpeed;
@@ -239,12 +244,14 @@ void Controller::handleMessage(cMessage *msg){
         }
     }else if (!strcmp(msg->getName(), "CarPack")){
         carPacket* carPktTmp = check_and_cast<carPacket*>(msg);
-        Controller::CarPacKey cpkt = {static_cast<int>(carPktTmp->getCarID()),carPktTmp->getReadTime()};
-        cPackQ[cpkt] = carPktTmp;
-        ControlData  = new cMessage("ControlData");
-        EV << simTime() << " Controller::handler om carPktTmp.CarID = [" << carPktTmp->getCarID() << "] packetTime = [" << carPktTmp->getReadTime() << "] \n";
-        EV << simTime() << " Controller::handler om cPackQ Size b4 Filter = [" << cPackQ.size() << "] \n";
-        scheduleAt(simTime() + SimTime(50, SIMTIME_MS), ControlData);
+        if((simTime().dbl()-carPktTmp->getReadTime())<3){
+            Controller::CarPacKey cpkt = {static_cast<int>(carPktTmp->getCarID()),carPktTmp->getReadTime()};
+            cPackQ[cpkt] = carPktTmp;
+            ControlData  = new cMessage("ControlData");
+            EV << simTime() << " Controller::handler om carPktTmp.CarID = [" << carPktTmp->getCarID() << "] packetTime = [" << carPktTmp->getReadTime() << "] \n";
+            EV << simTime() << " Controller::handler om cPackQ Size b4 Filter = [" << cPackQ.size() << "] \n";
+            scheduleAt(simTime() + SimTime(50, SIMTIME_MS), ControlData);
+        }
     }
 }
 

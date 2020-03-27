@@ -24,12 +24,6 @@ class LteSchedulerEnbDl : public LteSchedulerEnb
 {
     // XXX debug: to call grant from mac
     friend class LteMacEnb;
-    friend class LteMacEnbRealistic;
-
-    /**
-     * TODO
-     * Implementare funzioni ancora non implementate : {}
-     */
 
   protected:
 
@@ -53,28 +47,6 @@ class LteSchedulerEnbDl : public LteSchedulerEnb
     {
     }
 
-
-    /**
-     * Schedules capacity for a given connection without effectively perform the operation on the
-     * real downlink/uplink buffer: instead, it performs the operation on a virtual buffer,
-     * which is used during the finalize() operation in order to commit the decision performed
-     * by the grant function.
-     * Each band has also assigned a band limit amount of bytes: no more than the
-     * specified amount will be served on the given band for the cid
-     *
-     * @param cid Identifier of the connection that is granted capacity
-     * @param antenna the DAS remote antenna
-     * @param bands The set of logical bands with their related limits
-     * @param bytes Grant size, in bytes
-     * @param terminate Set to true if scheduling has to stop now
-     * @param active Set to false if the current queue becomes inactive
-     * @param eligible Set to false if the current queue becomes ineligible
-     * @param limitBl if true bandLim vector express the limit of allocation for each band in block
-     * @return The number of bytes that have been actually granted.
-     */
-    virtual unsigned int scheduleGrant(MacCid cid, unsigned int bytes, bool& terminate, bool& active, bool& eligible,
-        std::vector<BandLimit>* bandLim = NULL, Remote antenna = MACRO, bool limitBl = false);
-
   protected:
     /**
      * Updates current schedule list with HARQ retransmissions.
@@ -95,6 +67,9 @@ class LteSchedulerEnbDl : public LteSchedulerEnb
      */
     virtual unsigned int schedulePerAcidRtx(MacNodeId nodeId, Codeword cw, unsigned char acid,
         std::vector<BandLimit>* bandLim = NULL, Remote antenna = MACRO, bool limitBl = false);
+
+    bool getBandLimit(std::vector<BandLimit>* bandLimit, MacNodeId ueId);
+
 };
 
 #endif // _LTE_LTE_SCHEDULER_ENB_DL_H_

@@ -23,10 +23,8 @@ import inet.transportlayer.udp.UDP;
 import inet.transportlayer.tcp.TCP;
 import inet.transportlayer.sctp.SCTP;
 import lte.x2.LteX2App;
-import lte.stack.phy.ILteNic;
-import lte.stack.phy.LteNicEnb;
-import lte.stack.phy.LteNicEnbD2D;
-import lte.corenetwork.deployer.LteDeployer;
+import lte.stack.ILteNic;
+import lte.corenetwork.lteCellInfo.LteCellInfo;
 import lte.epc.gtp.GtpUserSimplified;
 import lte.epc.TrafficFlowFilterSimplified;
 import lte.epc.gtp.GtpUserX2;
@@ -45,8 +43,7 @@ module eNodeB
         int macNodeId = default(0); // TODO: this is not a real parameter
         int macCellId = default(0);  // TODO: this is not a real parameter
         double txPower @unit(mw) = default(100mw);
-        bool d2dCapable = default(false);
-        string nicType = d2dCapable ? "LteNicEnbD2D" : "LteNicEnb";
+        string nicType = default("LteNicEnb");
 
         //# Network Layer specs
         string networkLayerType = default("IPv4NetworkLayer");
@@ -59,17 +56,20 @@ module eNodeB
         int numUdpApps = default(0);  // no of UDP apps. Specify the app types in INI file with udpApp[0..1].typename="UDPVideoStreamCli" syntax
         int numX2Apps = default(0);   // no of X2 apps. Specify the app types in INI file with x2App[0..1].typename="X2AppClient" syntax
 
+        //#mec	
+        //@author Angelo Buono
+        string meHost = default("");		// symbolic name of the connected MEHost in the Network
+
     gates:
         inout ppp;                // connection to the Core Network
         input radioIn @directIn;  // connection to the radio interface
         inout x2[];               // connection to the X2 interface
 
+        //#mec
+        //@author Angelo Buono
+        inout pppMEHost @loose;		// connection to the GtpEndpoint module inside MEHost
+
     submodules:
-        
-        // NOTE: LteDeployer must be created first
-        deployer: LteDeployer {
-            @display("p=50,225;is=s");
-        }
 
         interfaceTable: InterfaceTable {
             @display("p=50,75;is=s");
@@ -83,22 +83,33 @@ module eNodeB
         mobility: StationaryMobility {
             @display("p=50,175;is=s");
         }
-        
+        cellInfo: LteCellInfo {
+            @display("p=50,225;is=s");
+        }
+
         //#
         //# lteNic modules
         //#
         lteNic: <nicType> like ILteNic {
             nodeType = nodeType;
-            d2dCapable = d2dCapable;
+            //d2dCapable = d2dCapable;
             @display("p=250,407");
         }
-
+        
         pppIf: PPPInterface {
             @display("p=501,363");
         }
-        
+
         x2ppp[sizeof(x2)]: PPPInterface {
             @display("p=683,363");
+        }
+
+        //#
+        //#mec	
+        //#
+        //@author Angelo Buono
+        pppMEHostIf: PPPInterface {
+            @display("p=721.885,268.9175");
         }
 
         //#
@@ -216,4 +227,12 @@ module eNodeB
         tcp.ipIn <-- networkLayer.transportOut++ if numTcpApps>0;
         sctp.to_ip --> networkLayer.transportIn++ if numX2Apps>0;
         sctp.from_ip <-- networkLayer.transportOut++ if numX2Apps>0;
+
+        //#
+        //#mec	
+        //#
+        //@author Angelo Buono
+		pppMEHostIf.upperLayerIn <-- networkLayer.ifOut++;
+		pppMEHostIf.upperLayerOut --> networkLayer.ifIn++; 
+		pppMEHost <--> pppMEHostIf.phys; 
 }
