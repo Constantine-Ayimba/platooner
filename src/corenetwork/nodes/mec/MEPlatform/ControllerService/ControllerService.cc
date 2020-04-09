@@ -7,18 +7,19 @@
 // and cannot be removed from it.
 //
 
+
 #include <cmath>
 #include <string.h>
+#include <iostream>
 #include <list>
 #include "ControllerService.h"
+#include "apps/mec/MEController/startUp_m.h"
 
-
-#define round(x) floor((x) + 0.5)
 
 Define_Module(ControllerService);
-
 SimTime ControllerService::packetQueueTime;
-std::map<ControllerService::CarPacKey,carPacket*> ControllerService::cPackQ;
+std::map<ControllerService::CarPacKey,UEcarPacket*> ControllerService::cPackQ;
+std::map<int,int> ControllerService::UEPackGates;
 
 double ControllerService::TmpAccCalcTime[10][10];
 double ControllerService::TmpAccParams[10][10];
@@ -32,10 +33,13 @@ double ControllerService::maxAcc=0;
 
 
 std::vector<inet::L3Address> ControllerService::SendTo;
+std::vector<inet::L3Address> ControllerService::SendFrom;
 
 
 double ControllerService::velHistTime[10];
 double ControllerService::velHistVal[10];
+double ControllerService::pktReceived[10];
+long ControllerService::lastPacketID[10];
 
 double ControllerService::accHistVal[10];
 double ControllerService::accCalcTime[10];
@@ -51,16 +55,6 @@ double ControllerService::head_Time = 1.5;
 double ControllerService::lambda = 0.1;
 double ControllerService::wanted_Speed[5];
 
-ControllerService::ControllerService(){
-    ControlData = nullptr;
-    stopSimulation = nullptr;
-}
-
-ControllerService::~ControllerService(){
-    cancelAndDelete(ControlData);
-    cancelAndDelete(stopSimulation);
-}
-
 void ControllerService::initialize(int stage)
 {
     EV << "ControllerService::initialize: stage " << stage << endl;
@@ -69,74 +63,65 @@ void ControllerService::initialize(int stage)
 
     if (stage != inet::INITSTAGE_APPLICATION_LAYER)
         return;
-    wanted_Speed[0]=30;
-    wanted_Speed[1]=30;
+    // setting ControllerService gate sizes
+    int maxMEApps = 0;
+    cModule* mePlatform = getParentModule();
+
+    wanted_Speed[0]=25;
+    wanted_Speed[1]=25;
     wanted_Speed[2]=30;
     wanted_Speed[3]=30;
     wanted_Speed[4]=30;
 
 
-    localPort_ = par("localPort");
-    destPort_ = par("destPort");
-
-    initTraffic_ = new cMessage("initTraffic");
-    initTraffic();
     packetQueueTime=NULL;
-}
 
-void ControllerService::initTraffic(){
-    std::string destAddress = par("destAddress").stringValue();
-    cModule* destModule = getModuleByPath(par("destAddress").stringValue());
-    if (destModule == NULL){
-        // this might happen when users are created dynamically
-        EV << simTime() << " ControllerService::initTraffic - destination " << destAddress << " not found" << endl;
+    if(mePlatform != NULL){
+        cModule* meHost = mePlatform->getParentModule();
+        if(meHost->hasPar("maxMEApps"))
+                maxMEApps = meHost->par("maxMEApps").longValue();
+        else
+            throw cRuntimeError("ControllerService::initialize - \tFATAL! Error when getting meHost.maxMEApps parameter!");
 
-        simtime_t offset = 0.01; // TODO check value
-        scheduleAt(simTime() + SimTime(100, SIMTIME_MS), initTraffic_);
-        EV << simTime() << " ControllerService::initTraffic - the node will retry to initialize traffic in " << offset << " seconds " << endl;
+        this->setGateSize("meAppOut", maxMEApps);
+        this->setGateSize("meAppIn", maxMEApps);
     }else{
-        delete initTraffic_;
-
-        destAddress_ = inet::L3AddressResolver().resolve(par("destAddress").stringValue());
-        SendTo.push_back(inet::L3AddressResolver().resolve(par("destAddress").stringValue()));
-        socket.setOutputGate(gate("udpOut"));
-        socket.bind(localPort_);
-
-        EV << simTime() << " ControllerService::initTraffic - binding to port: local:" << localPort_ << " , dest: " << destAddress_.str() << ":" << destPort_ << endl;
-        selfSource_ = new cMessage("AllByMyself");
-        scheduleAt(simTime() + SimTime(100, SIMTIME_MS), selfSource_);
+        EV << "ControllerService::initialize - ERROR getting mePlatform cModule!" << endl;
+        throw cRuntimeError("ControllerService::initialize - \tFATAL! Error when getting getParentModule()");
     }
 }
 
 void ControllerService::handleMessage(cMessage *msg){
-    double now_U;
-    double alpha1 = 1.00 - c1;
-    double alpha2 = c1;
-    double alpha5 = -(omega*omega);
-    double alpha4 = -(c1*omega*(eta + sqrt(eta*eta-1)));
-    double alpha3 = -((2*eta-(c1*(eta + sqrt(eta*eta-1))))*omega);
-
+    EV << "ControllerService::handleMessage - \n";
     if (msg->isSelfMessage()){
         if (!strcmp(msg->getName(), "ControlData") && cPackQ.size()>0){
+            double now_U;
+            double alpha1 = 1.00 - c1;
+            double alpha2 = c1;
+            double alpha5 = -(omega*omega);
+            double alpha4 = -(c1*omega*(eta + sqrt(eta*eta-1)));
+            double alpha3 = -((2*eta-(c1*(eta + sqrt(eta*eta-1))))*omega);
+
             int breakAT;bool blnCoalese=true;int currentCarID;int waitCounter=0;
             double carSpace;double carSpeed;SimTime runAT = simTime();std::string strRead="";double TransAvg=0;int avgCount=1;
-            std::list< std::map<CarPacKey,carPacket*>::iterator> iteratorList;
+            std::list< std::map<CarPacKey,UEcarPacket*>::iterator> iteratorList;
 
             filterSendingMap(cPackQ);
 
-            EV << simTime() << " ControllerService::handler om cPackQ Size after Filter = [" << cPackQ.size() << "] \n";
+            EV << simTime() << " MEControllerApp::handler om cPackQ Size after Filter = [" << cPackQ.size() << "] \n";
 
-            for(std::map<ControllerService::CarPacKey,carPacket*>::iterator it=cPackQ.begin(); it!=cPackQ.end();++it){
+            for(std::map<ControllerService::CarPacKey,UEcarPacket*>::iterator it=cPackQ.begin(); it!=cPackQ.end();++it){
                 double TmpAccHistVal[10];
                 double TmpVelHistVal[10];
                 double TmpSpaceParams[10];
+
                 double acc_ahead = 0.00;double speed_ahead = 0.00;double timeDiff = 0.00;double accAT;
-                carPacket* carPack = it->second;
+                UEcarPacket* carPack = it->second;
 
                 currentCarID = carPack->getCarID();
                 strRead=strRead+std::to_string(currentCarID)+";";
 
-                EV << simTime() << " ControllerService::handler om: Car with IP: " << destAddress_.str() << " , packet-@ - " << carPack->getReadTime() << " , currentCarID - " << currentCarID << endl;
+                EV << simTime() << " MEControllerApp::handler om: Car with IP: " << destAddress_.str() << " , packet-@ - " << carPack->getReadTime() << " , currentCarID - " << currentCarID << endl;
 
                 carSpace = carPack->getHowFar();
                 carSpeed = carPack->getCarSpeed();
@@ -179,14 +164,15 @@ void ControllerService::handleMessage(cMessage *msg){
 
                 accHistVal[currentCarID] = carPack->getCarAcc();//(carSpeed-velHistVal[carID])/(carPack->getReadTime()-(velHistTime[carID]));//carPack->getCarAcc();
                 velHistTime[currentCarID] = carPack->getReadTime();
+
                 velHistVal[currentCarID] = carSpeed;
                 spaceParams[currentCarID] = carSpace;
                 accCalcTime[currentCarID] = simTime().dbl();
                 accParams[currentCarID]= now_U;
 
-                EV << simTime() << " ControllerService::handler om Car[" << currentCarID << "] @ simTime = " << carPack->getReadTime() << "\n";
-                EV << simTime() << " ControllerService::handler om Car[" << currentCarID << "] acc_ahead = " << acc_ahead << ", speed_ahead = " << speed_ahead << ", carSpeed = " << carSpeed << ", PL_Vel = " << PL_Vel << ", carSpace = " << carSpace <<"\n";
-                EV << simTime() << " ControllerService::handler om Car[" << currentCarID << "] Now_U = " << now_U << "\n";
+                EV << simTime() << " MEControllerApp::handler om Car[" << currentCarID << "] @ simTime = " << carPack->getReadTime() << "\n";
+                EV << simTime() << " MEControllerApp::handler om Car[" << currentCarID << "] acc_ahead = " << acc_ahead << ", speed_ahead = " << speed_ahead << ", carSpeed = " << carSpeed << ", PL_Vel = " << PL_Vel << ", carSpace = " << carSpace <<"\n";
+                EV << simTime() << " MEControllerApp::handler om Car[" << currentCarID << "] Now_U = " << now_U << "\n";
 
                 for(int i=0;i<SendTo.size();i++){
                     TmpAccHistVal[i] = accHistVal[i];
@@ -225,46 +211,68 @@ void ControllerService::handleMessage(cMessage *msg){
                 }
                 if(!blnCoalese){
                     runAT = runAT + SimTime(0, SIMTIME_MS);
-                    EV << simTime() << " ControllerService::handler om Car[" << currentCarID << "] URLLC delivery \n";
+                    EV << simTime() << " MEControllerApp::handler om Car[" << currentCarID << "] URLLC delivery \n";
                 }else{
                     runAT = runAT + SimTime(30, SIMTIME_MS);
                 }
                 Serv_ctrlData* ctrlD=new Serv_ctrlData("ctrlData");
                 ctrlD->setCarID(currentCarID);ctrlD->setReadTime(carPack->getReadTime());
+                //****START HERE **
+                ctrlD->setArrivalGate(carPack->getArrivalGate()->getIndex());
                 scheduleAt(runAT, ctrlD);
                 blnCoalese=true;
 
                 cleanSendingMap(it);if(cPackQ.empty()) break;
             }
-        }else if (!strcmp(msg->getName(), "initTraffic")){
-            initTraffic();
         }else if(!strcmp(msg->getName(), "ctrlData")){
             Serv_ctrlData*  ctrlDatapack = check_and_cast<Serv_ctrlData*>(msg);
-            sendControlPacket(ctrlDatapack->getCarID());
+            EV << simTime() << " MEControllerApp::handler Planning to send to Car[" << ctrlDatapack->getCarID() << "] \n";
+            sendControlPacket(ctrlDatapack->getCarID(),ctrlDatapack->getArrivalGate());
         }
+    }else if(!strcmp(msg->getName(), "startUp")){
+        startUp* pkt = check_and_cast<startUp*>(msg);
+        SendTo.push_back(inet::L3AddressResolver().resolve(pkt->getUeSimbolicAddress()));
+        SendFrom.push_back(inet::L3AddressResolver().resolve(pkt->getMeHostSimbolicAddress()));
+
+        EV << "ControllerService::handleMessage - init Static Vectors SendTo [" << SendTo.size() << "]" << endl;
+
+        delete msg;
     }else if (!strcmp(msg->getName(), "CarPack")){
-        carPacket* carPktTmp = check_and_cast<carPacket*>(msg);
+        UEcarPacket* carPktTmp = check_and_cast<UEcarPacket*>(msg);
+        EV << "MEControllerApp::handleMessage - for Car[" << carPktTmp->getCarID() << "] Frame-ID = " << carPktTmp->getIDframe() << " @ " << simTime().dbl() << endl;
         if((simTime().dbl()-carPktTmp->getReadTime())<3){
             ControllerService::CarPacKey cpkt = {static_cast<int>(carPktTmp->getCarID()),carPktTmp->getReadTime()};
+            lastPacketID[carPktTmp->getCarID()] = carPktTmp->getIDframe();
+            pktReceived[carPktTmp->getCarID()] = simTime().dbl();
             cPackQ[cpkt] = carPktTmp;
+
             ControlData  = new cMessage("ControlData");
-            EV << simTime() << " ControllerService::handler om carPktTmp.CarID = [" << carPktTmp->getCarID() << "] packetTime = [" << carPktTmp->getReadTime() << "] \n";
-            EV << simTime() << " ControllerService::handler om cPackQ Size b4 Filter = [" << cPackQ.size() << "] \n";
+            EV << simTime() << " ControllerService::handleMessage carPktTmp.CarID = [" << carPktTmp->getCarID() << "] packetTime = [" << carPktTmp->getReadTime() << "] \n";
+            EV << simTime() << " ControllerService::handleMessage cPackQ Size b4 Filter = [" << cPackQ.size() << "] \n";
             scheduleAt(simTime() + SimTime(50, SIMTIME_MS), ControlData);
+        }
+    }else{
+        MEcontrolPacket* packet = check_and_cast<MEcontrolPacket*>(msg);
+        if (packet == 0){
+            throw cRuntimeError("ControllerService::handleMessage - \tFATAL! Error when casting to MEcontrolPacket");
+        }else{
+            EV << "ControllerService::handleMessage - Received " << packet->getType() << " type ControllerService from " << packet->getSourceAddress() << "\n";
+            packet->setType(INFO_MEAPP);
+            send(packet, "meAppOut", packet->getArrivalGate()->getIndex());
+            packet=nullptr;
         }
     }
 }
 
-void ControllerService::cleanSendingMap(std::map<ControllerService::CarPacKey,carPacket*>::iterator &IT){
+void ControllerService::cleanSendingMap(std::map<ControllerService::CarPacKey,UEcarPacket*>::iterator &IT){
     cPackQ.erase(IT);
 }
-
-void ControllerService::filterSendingMap(std::map<ControllerService::CarPacKey,carPacket*> &mMapper){
+void ControllerService::filterSendingMap(std::map<ControllerService::CarPacKey,UEcarPacket*> &mMapper){
     //filter for latest entries only
     bool firstRun=false;
     std::list<CarPacKey> checkList;
     CarPacKey firstCar;
-    for(std::map<ControllerService::CarPacKey,carPacket*>::iterator it=mMapper.begin(); it!=mMapper.end();++it){
+    for(std::map<ControllerService::CarPacKey,UEcarPacket*>::iterator it=mMapper.begin(); it!=mMapper.end();++it){
         if(!firstRun){
             firstCar = it->first;
             firstRun=true;
@@ -281,25 +289,39 @@ void ControllerService::filterSendingMap(std::map<ControllerService::CarPacKey,c
     }
 }
 
-void ControllerService::sendControlPacket(int CarPos){
-    controlPacket* packet;
-    packet = new controlPacket("ctrlPack");
+void ControllerService::sendControlPacket(int CarPos,int sendIndex){
+    MEcontrolPacket* packet;
+    packet = new MEcontrolPacket("ctrlPack");
+
+    packet->setSourceAddress(SendFrom[CarPos].str().c_str());
+    packet->setDestinationAddress(SendTo[CarPos].str().c_str());
+    packet->setType(INFO_MEAPP);
     packet->setCarID(CarPos);
     packet->setCtrlAcc(accParams[CarPos]);
-    packet->setReadTime(accCalcTime[CarPos]);
+    packet->setReadTime(pktReceived[CarPos]);
+    packet->setFrameID(lastPacketID[CarPos]);
     EV << simTime() << " ControllerService::sendControlPacket sending acceleration for Car[" << CarPos << "] @ "<< SendTo[CarPos] << "  value = " << accParams[CarPos] <<"\n";
-    socket.sendTo(packet, SendTo[CarPos], destPort_);
+    send(packet, "meAppOut", sendIndex);
     packet = nullptr;
 
     //cascade to followers
+
     for(int j=CarPos+1;j<SendTo.size();j++){
-        packet = new controlPacket("ctrlPack");
+        packet = new MEcontrolPacket("ctrlPack");
+
         packet->setCarID(j);
+        packet->setSourceAddress(SendFrom[j].str().c_str());
+        packet->setDestinationAddress(SendTo[j].str().c_str());
         packet->setCtrlAcc(TmpAccParams[CarPos][j]);
-        packet->setReadTime(TmpAccCalcTime[CarPos][j]);
+        packet->setReadTime(0);
+        packet->setFrameID(-1);
+        //packet->setMEModuleName("MEControllerApp");
+        //packet->setRequiredService("ControllerService");
+        packet->setType(INFO_MEAPP);
         EV << simTime() << " ControllerService::sendControlPacket Cascading to Car[" << j << "] @ "<< SendTo[j] << "  value = " << TmpAccParams[CarPos][j] <<"\n";
-        socket.sendTo(packet, SendTo[j], destPort_);
+        send(packet, "meAppOut", sendIndex);
         packet = nullptr;
     }
     //**/
 }
+

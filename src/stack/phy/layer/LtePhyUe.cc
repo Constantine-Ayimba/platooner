@@ -64,6 +64,10 @@ void LtePhyUe::initialize(int stage)
         WATCH(hysteresisFactor_);
         WATCH(handoverDelta_);
         WATCH(das_);
+
+        //3 strikes Handover rule
+
+        HOCounter=0;Stop_Return_Packet=NULL;
     }
     else if (stage == inet::INITSTAGE_PHYSICAL_ENVIRONMENT)
     {
@@ -170,7 +174,12 @@ void LtePhyUe::initialize(int stage)
 void LtePhyUe::handleSelfMessage(cMessage *msg)
 {
     if (msg->isName("handoverStarter"))
-        triggerHandover();
+        //3 strikes Handover rule
+        EV << simTime() << " LtePhyUe::handleSelfMessage UE[" << nodeId_ <<"] Hand-Over Counter @ " << HOCounter << endl;
+        if(HOCounter==3){
+            HOCounter=0;
+            triggerHandover();
+        }
     else if (msg->isName("handoverTrigger"))
     {
         doHandover();
@@ -222,6 +231,8 @@ void LtePhyUe::handoverHandler(LteAirFrame* frame, UserControlInfo* lteInfo)
     {
         if (lteInfo->getSourceId() == masterId_)
         {
+            //3 strikes handover rule
+            HOCounter=0;
             // receiving even stronger broadcast from current master
             currentMasterRssi_ = rssi;
             candidateMasterId_ = masterId_;
@@ -231,6 +242,9 @@ void LtePhyUe::handoverHandler(LteAirFrame* frame, UserControlInfo* lteInfo)
         }
         else
         {
+            //3 strikes handover rule
+            HOCounter++;
+
             // broadcast from another master with higher rssi
             candidateMasterId_ = lteInfo->getSourceId();
             candidateMasterRssi_ = rssi;
@@ -342,6 +356,17 @@ void LtePhyUe::doHandover()
     enbIp2lte->signalHandoverCompleteTarget(nodeId_,oldMaster);
 }
 
+//Stop response from a dissociated ENodeB.
+bool LtePhyUe::deepInspect(cMessage* cMsg){
+    bool retVal=false;
+    if(cMsg->isPacket()){
+        if(check_and_cast<cPacket*>(cMsg)->hasEncapsulatedPacket()) deepInspect(check_and_cast<cPacket*>(cMsg)->getEncapsulatedPacket());
+        if (!strcmp(cMsg->getName(), "stop_Return")){
+            retVal=true;
+        }
+    }
+    return retVal;
+}
 
 // TODO: ***reorganize*** method
 void LtePhyUe::handleAirFrame(cMessage* msg)
@@ -512,7 +537,17 @@ void LtePhyUe::handleUpperMessage(cMessage* msg)
             emit(averageCqiD2D_, cqi);
     }
 
-    LtePhyBase::handleUpperMessage(msg);
+    bool blnSendout=true;
+    if(Stop_Return_Packet==NULL){
+        if(deepInspect(msg)){
+            Stop_Return_Packet = msg;
+            blnSendout=false;
+            EV << " Encapsulated stop packet from " << Stop_Return_Packet->getSenderModuleId() << " is in quiver \n";
+        }
+    }
+
+    if(blnSendout) LtePhyBase::handleUpperMessage(msg);
+
 }
 
 //void LtePhyUe::handleHostState(const HostState& state)  {

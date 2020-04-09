@@ -1,4 +1,5 @@
 packet Serv_ctrlData{      
     unsigned int CarID;
-    double ReadTime; 
+    double ReadTime;
+    unsigned int arrivalGate;
 }

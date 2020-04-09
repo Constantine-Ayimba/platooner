@@ -26,9 +26,6 @@ import lte.stack.LteNicUe;
 import lte.stack.LteNicUeD2D;
 import lte.platooner.utilities.BasePositionHelper;
 
-//import lte.apps.platooner.BaseApp;
-//import lte.platooner.UnicastProtocol;
-//import lte.platooner.protocols.BaseProtocol;
 
 import org.car2x.veins.subprojects.veins_inet.VeinsInetMobility;
 import org.car2x.veins.modules.mobility.traci.TraCIMobility;
@@ -78,16 +75,7 @@ module PlatoonBil
         //    parameters:
         //        @display("p=49.068,280.836");
         //}
-
-        //prot: <protocol_type> like BaseProtocol {
-        //    parameters:
-        //        @display("p=60,200");
-        //}
-
-        //unicast: UnicastProtocol {
-        //    parameters:
-        //        @display("p=60,300");
-        //}
+       
         mobility: VeinsInetMobility {
             @display("p=50,175;is=s");
         }
@@ -123,12 +111,7 @@ module PlatoonBil
             //d2dCapable = d2dCapable;
             @display("p=250,407");
         }
-        //nic: Nic80211p {
-        //    parameters:
-        //        @display("p=60,400");
-        //}
-
-
+        
         // network layer
         networkLayer: <networkLayerType> like INetworkLayer {
             parameters:
@@ -158,15 +141,7 @@ module PlatoonBil
 
         udp.ipOut --> networkLayer.transportIn++ if numUdpApps>0;
         udp.ipIn <-- networkLayer.transportOut++ if numUdpApps>0;
-
-        //unicast.upperControlIn <-- prot.lowerControlOut;
-        //unicast.upperControlOut --> prot.lowerControlIn;
-        //unicast.upperLayerIn <-- prot.lowerLayerOut;
-        //unicast.upperLayerOut --> prot.lowerLayerIn;
-        //nic.upperLayerIn <-- unicast.lowerLayerOut;
-        //nic.upperLayerOut --> unicast.lowerLayerIn;
-		//nic.radioIn <-- radioNic;
-
+        
         lteNic.radioIn <-- radioIn;
 
         networkLayer.ifOut++ --> lteNic.upperLayerIn;

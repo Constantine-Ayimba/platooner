@@ -248,6 +248,9 @@ void Controller::handleMessage(cMessage *msg){
             Controller::CarPacKey cpkt = {static_cast<int>(carPktTmp->getCarID()),carPktTmp->getReadTime()};
             cPackQ[cpkt] = carPktTmp;
             ControlData  = new cMessage("ControlData");
+
+            EV << simTime() << " Controller::handler om CarPack received with delay = " << simTime()-carPktTmp->getTimestamp() << " \n";
+
             EV << simTime() << " Controller::handler om carPktTmp.CarID = [" << carPktTmp->getCarID() << "] packetTime = [" << carPktTmp->getReadTime() << "] \n";
             EV << simTime() << " Controller::handler om cPackQ Size b4 Filter = [" << cPackQ.size() << "] \n";
             scheduleAt(simTime() + SimTime(50, SIMTIME_MS), ControlData);
@@ -285,6 +288,7 @@ void Controller::sendControlPacket(int CarPos){
     controlPacket* packet;
     packet = new controlPacket("ctrlPack");
     packet->setCarID(CarPos);
+    packet->setTimestamp(simTime());
     packet->setCtrlAcc(accParams[CarPos]);
     packet->setReadTime(accCalcTime[CarPos]);
     EV << simTime() << " Controller::sendControlPacket sending acceleration for Car[" << CarPos << "] @ "<< SendTo[CarPos] << "  value = " << accParams[CarPos] <<"\n";
@@ -297,6 +301,7 @@ void Controller::sendControlPacket(int CarPos){
         packet->setCarID(j);
         packet->setCtrlAcc(TmpAccParams[CarPos][j]);
         packet->setReadTime(TmpAccCalcTime[CarPos][j]);
+        packet->setTimestamp(simTime());
         EV << simTime() << " Controller::sendControlPacket Cascading to Car[" << j << "] @ "<< SendTo[j] << "  value = " << TmpAccParams[CarPos][j] <<"\n";
         socket.sendTo(packet, SendTo[j], destPort_);
         packet = nullptr;

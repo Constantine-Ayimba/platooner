@@ -10,14 +10,10 @@
 package lte.corenetwork.nodes.mec.MEPlatform.ControllerService;
 
 import lte.corenetwork.nodes.mec.MEPlatform.IMEService;
-//import lte.car2x.plexe.apps.BaseApp;
 
 simple ControllerService like IMEService
 {
     parameters:
-        int localPort = default(-1);
-        int destPort = default(3000);
-        string destAddress;
         int PacketSize = default(40);        
         double startTime @unit("s") = default(0s);
         

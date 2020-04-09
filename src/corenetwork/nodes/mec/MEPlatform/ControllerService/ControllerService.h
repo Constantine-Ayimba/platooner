@@ -7,23 +7,25 @@
 // and cannot be removed from it.
 //
 
-#ifndef _LTE_CONTROLLERSERVICE_H_
-#define _LTE_CONTROLLERSERVICE_H_
-
 #include <string.h>
 #include <omnetpp.h>
 #include <queue>
 
-#include "apps/platooner/controlPacket_m.h"
+#ifndef __SIMULTE_CONTROLLERSERVICE_H_
+#define __SIMULTE_CONTROLLERSERVICE_H_
+
+#include "apps/mec/MEController/MEcontrolPacket_m.h"
+#include "corenetwork/nodes/mec/MEPlatform/MEAppPacket_Types.h"
+#include "inet/common/InitStages.h"
+
+#include "apps/mec/UEPlatooner/UEcarPacket_m.h"
 #include "corenetwork/nodes/mec/MEPlatform/ControllerService/Serv_ctrlData_m.h"
 #include "inet/transportlayer/contract/udp/UDPSocket.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
 #include "inet/networklayer/ipv4/IPv4Datagram.h"
-#include "apps/platooner/carPacket_m.h"
 
-
-class ControllerService : public cSimpleModule
-{
+using namespace omnetpp;
+class ControllerService : public cSimpleModule{
     int serverPort;
     int carID;
     inet::UDPSocket socket;
@@ -40,8 +42,8 @@ class ControllerService : public cSimpleModule
     cMessage *selfSender_;
 
     simtime_t timestamp_;
-    int localPort_;
-    int destPort_;
+    char* ueSimbolicAddress;
+    char* meHostSimbolicAddress;
     inet::L3Address destAddress_;
 
     double TmpAccHistVal[10];
@@ -66,7 +68,9 @@ class ControllerService : public cSimpleModule
 
 
     static std::vector<inet::L3Address> SendTo;
-    static std::map<CarPacKey,carPacket*> cPackQ;
+    static std::vector<inet::L3Address> SendFrom;
+    static std::map<CarPacKey,UEcarPacket*> cPackQ;
+    static std::map<int,int> UEPackGates;
     bool blnCoalese;
 
     static SimTime packetQueueTime;
@@ -77,6 +81,8 @@ class ControllerService : public cSimpleModule
 
     static double velHistTime[10];
     static double velHistVal[10];
+    static double pktReceived[10];
+    static long lastPacketID[10];
 
     static double accHistVal[10];
     static double accCalcTime[10];
@@ -96,37 +102,34 @@ class ControllerService : public cSimpleModule
 
     void initTraffic();
 
-    void sendControlPacket(int CarPos);
-    void filterSendingMap(std::map<CarPacKey,carPacket*> &mMapper);
-    void cleanSendingMap(std::map<CarPacKey,carPacket*>::iterator &IT);
+    void sendControlPacket(int CarPos,int sendIndex);
+    void filterSendingMap(std::map<CarPacKey,UEcarPacket*> &mMapper);
+    void cleanSendingMap(std::map<CarPacKey,UEcarPacket*>::iterator &IT);
 
-  public:
-    ~ControllerService();
-    ControllerService();
-  protected:
+    protected:
+        virtual int numInitStages() const { return inet::NUM_INIT_STAGES; }
+        virtual void initialize(int stage);
+        virtual void handleMessage(cMessage *msg);
 
-    // output vectors for mobility stats
-    // id of the vehicle
-    cOutVector nodeIdOut;
-    // distance and relative speed
-    cOutVector distanceOut, relSpeedOut;
-    // speed and position
-    cOutVector speedOut, posxOut, posyOut;
-    // real acceleration and controller acceleration
-    cOutVector accelerationOut, controllerAccelerationOut;
+        // output vectors for mobility stats
+        // id of the vehicle
+        cOutVector nodeIdOut;
+        // distance and relative speed
+        cOutVector distanceOut, relSpeedOut;
+        // speed and position
+        cOutVector speedOut, posxOut, posyOut;
+        // real acceleration and controller acceleration
+        cOutVector accelerationOut, controllerAccelerationOut;
 
-    double readTime;
+        double readTime;
 
-    // messages for scheduleAt
-    cMessage* ControlData;
-    cMessage* SafetyCarCode;
-    // message to stop the simulation in case of collision
-    cMessage* stopSimulation;
+        // messages for scheduleAt
+        cMessage* ControlData;
+        cMessage* SafetyCarCode;
+        // message to stop the simulation in case of collision
+        cMessage* stopSimulation;
 
-    virtual int numInitStages() const { return inet::NUM_INIT_STAGES; }
-    void initialize(int stage);
-    void handleMessage(cMessage *msg);
+        void handleMEAppINFO(MEcontrolPacket* pkt);
 };
 
 #endif
-

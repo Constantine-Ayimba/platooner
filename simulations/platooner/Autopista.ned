@@ -28,6 +28,10 @@ import lte.corenetwork.nodes.eNodeB;
 import lte.corenetwork.nodes.Ue;
 import lte.simulations.platooner.*;
 
+//mec
+import lte.corenetwork.nodes.mec.MEHost;
+import lte.corenetwork.nodes.mec.VirtualisationInfrastructure.VirtualisationInfrastructure;
+import lte.corenetwork.nodes.mec.MEPlatform.MEPlatform;
 
 network Autopista
 {
@@ -44,7 +48,7 @@ network Autopista
         }
         configurator: IPv4NetworkConfigurator {
             @display("p=669.46124,593.295");
-            config = xmldoc("net_routing.xml");
+            config = xmldoc("demo.xml");
         }
         //# Veins manager module
         veinsManager: VeinsInetManager {
@@ -106,29 +110,29 @@ network Autopista
         plexe: PlexeManager {
             @display("p=881.925,593.295");
         }
-
+		 //# MEC module
+        meHost1: MEHost {
+            @display("p=783.0425,136.2975;is=s");
+        }
+        meHost2: MEHost {
+            @display("p=196.42876,136.2975;is=s");
+        }
 
     connections allowunconnected:
 
         server.pppg++ <--> Eth10G <--> router.pppg++;
         router.pppg++ <--> Eth10G <--> pgw.filterGate;
 
-
-        //edgeCompute.ethg++ <--> Eth10G <--> router2.ethg++;
-
-        //router2.pppg++ <--> Eth10G <--> pgw.pppg++;
-        //router2.pppg++ <--> Eth10G <--> eNodeB1.ppp;
-
         pgw.pppg++ <--> Eth10G <--> eNodeB1.ppp;
         pgw.pppg++ <--> Eth10G <--> eNodeB2.ppp;
         //pgw.pppg++ <--> Eth10G <--> eNodeB3.ppp;
         //pgw.pppg++ <--> Eth10G <--> eNodeB4.ppp;
 
-        //pgw1.pppg++ <--> Eth10G <--> eNodeB3.ppp;
-        //pgw1.pppg++ <--> Eth10G <--> eNodeB4.ppp;
-
         //# X2 connections
         eNodeB1.x2++ <--> Eth10G <--> eNodeB2.x2++;
+
+        meHost1.pppENB++ <--> Eth10G <--> eNodeB1.pppMEHost;
+        meHost2.pppENB++ <--> Eth10G <--> eNodeB2.pppMEHost;
         //eNodeB2.x2++ <--> Eth10G <--> eNodeB3.x2++;
         //eNodeB3.x2++ <--> Eth10G <--> eNodeB1.x2++;
 

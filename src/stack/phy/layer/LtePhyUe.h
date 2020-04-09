@@ -121,6 +121,13 @@ class LtePhyUe : public LtePhyBase
     virtual void triggerHandover();
     virtual void doHandover();
 
+    //3 strikes handover setting
+
+    int HOCounter;
+    cMessage* Stop_Return_Packet;
+
+    virtual bool deepInspect(cMessage* cMsg);
+
   public:
     LtePhyUe();
     virtual ~LtePhyUe();

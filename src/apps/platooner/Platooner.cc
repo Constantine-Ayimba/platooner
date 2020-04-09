@@ -62,6 +62,9 @@ void Platooner::handleMessage(cMessage *msg)
         }
     }else if (!strcmp(msg->getName(), "ctrlPack")){
         controlPacket* ctrlPack = check_and_cast<controlPacket*>(msg);
+
+        EV << simTime() <<  " Platooner::handleCtrlMsg ctrlPack received with delay = " << simTime()-ctrlPack->getTimestamp() << " \n";
+
         EV << simTime() << " Platooner::handleCtrlMsg accelerate Directive " << ctrlPack->getCtrlAcc() << " m/s^2" << endl;
         if(ctrlPack->getCarID()==CarID){
             setAccelerationDirective(ctrlPack->getCtrlAcc(),ctrlPack->getReadTime(),ctrlPack->getCoalese());

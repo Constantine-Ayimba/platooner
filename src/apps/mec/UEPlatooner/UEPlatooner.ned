@@ -1,0 +1,39 @@
+// 
+//                           SimuLTE
+// 
+// This file is part of a software released under the license included in file
+// "license.pdf". This license can be also found at http://www.ltesimulator.com/
+// The above file and the present reference are part of the software itself, 
+// and cannot be removed from it.
+// 
+
+package lte.apps.mec.UEPlatooner;
+
+import inet.applications.contract.IUDPApp;
+//import lte.car2x.plexe.apps.BaseApp;
+
+simple UEPlatooner like IUDPApp
+{
+    parameters:
+        //connection infos
+        int localPort = default(4000);
+        int destPort = default(4000);
+        string destAddress;
+        int packetSize = default(10);
+        
+        //resource required infos
+        int requiredRam @unit("B") = default(10MB);
+        int requiredDisk @unit("B") = default(100MB);
+        double requiredCpu = default(0.01);
+        
+        //autoscheduling infos
+        double period @unit("s") = default(0.1s);
+        double startTime @unit("s") = default(0s); 
+        double stopTime @unit("s") = default(120s);
+        
+        string interfaceTableModule;
+        @display("i=block/source");
+    gates:
+        output udpOut;
+        input udpIn;
+}
