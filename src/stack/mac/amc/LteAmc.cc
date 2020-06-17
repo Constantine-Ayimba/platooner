@@ -40,6 +40,7 @@ MacNodeId LteAmc::getNextHop(MacNodeId dst)
 
     if (nh == nodeId_)
     {
+        EV << "LteAmc::getNextHop MacNodeId for next hop " << nh << endl;
         // I'm the master for this slave (it is directly connected)
         return dst;
     }
@@ -530,7 +531,13 @@ bool LteAmc::existTxParams(MacNodeId id, const Direction dir)
     id = nh;
 
     if (dir == DL)
-        return dlTxParams_.at(dlNodeIndex_.at(id)).isSet();
+        //Added to catch error when downlink occurs after H/O to new eNodeB
+        try{
+            return dlTxParams_.at(dlNodeIndex_.at(id)).isSet();
+        }catch(const std::exception& e){
+            EV << NOW << " LteAmc::existTxparams Exception downlink transmission after H/O \n";
+            return true;
+        }
     else if (dir == UL)
         return ulTxParams_.at(ulNodeIndex_.at(id)).isSet();
     else if (dir == D2D)
@@ -929,7 +936,13 @@ const UserTxParams& LteAmc::getTxParams(MacNodeId id, const Direction dir)
     id = nh;
 
     if (dir == DL)
-        return dlTxParams_.at(dlNodeIndex_.at(id));
+        //Added to catch error when downlink occurs after H/O to new eNodeB
+        try{
+            return dlTxParams_.at(dlNodeIndex_.at(id));
+        }catch(const std::exception& e){
+            UserTxParams * usrTxTemp= new UserTxParams();
+            return *usrTxTemp;
+        }
     else if (dir == UL)
         return ulTxParams_.at(ulNodeIndex_.at(id));
     else if (dir == D2D)

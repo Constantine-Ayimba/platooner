@@ -54,7 +54,7 @@ simple LteRealisticChannelModel like LteChannelModelInterface
     double carrierFrequency = default(2);
 
     // Target bler used to compute feedback -->
-    double targetBler = default(0.001);
+    double targetBler = 0.1;//default(0.001);
     // HARQ reduction -->
     double harqReduction = default(0.2);
 

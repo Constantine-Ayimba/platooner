@@ -50,6 +50,7 @@ class Controller : public cSimpleModule
     static double TmpAccCalcTime[10][10];
     static double TmpAccParams[10][10];
 
+    simsignal_t up_delays_;
 
     struct CarPacKey {
         //CarPacKey(int Car_ID,double packTime){}

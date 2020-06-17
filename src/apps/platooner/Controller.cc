@@ -79,6 +79,8 @@ void Controller::initialize(int stage)
     localPort_ = par("localPort");
     destPort_ = par("destPort");
 
+    up_delays_ = registerSignal("up_delays");
+
     initTraffic_ = new cMessage("initTraffic");
     initTraffic();
     packetQueueTime=NULL;
@@ -248,7 +250,7 @@ void Controller::handleMessage(cMessage *msg){
             Controller::CarPacKey cpkt = {static_cast<int>(carPktTmp->getCarID()),carPktTmp->getReadTime()};
             cPackQ[cpkt] = carPktTmp;
             ControlData  = new cMessage("ControlData");
-
+            emit(up_delays_, simTime()-carPktTmp->getTimestamp());
             EV << simTime() << " Controller::handler om CarPack received with delay = " << simTime()-carPktTmp->getTimestamp() << " \n";
 
             EV << simTime() << " Controller::handler om carPktTmp.CarID = [" << carPktTmp->getCarID() << "] packetTime = [" << carPktTmp->getReadTime() << "] \n";

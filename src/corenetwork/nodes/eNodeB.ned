@@ -93,9 +93,9 @@ module eNodeB
         lteNic: <nicType> like ILteNic {
             nodeType = nodeType;
             //d2dCapable = d2dCapable;
-            @display("p=250,407");
+            @display("p=234.1525,362.98752");
         }
-        
+
         pppIf: PPPInterface {
             @display("p=501,363");
         }
@@ -232,7 +232,7 @@ module eNodeB
         //#mec	
         //#
         //@author Angelo Buono
-		pppMEHostIf.upperLayerIn <-- networkLayer.ifOut++;
-		pppMEHostIf.upperLayerOut --> networkLayer.ifIn++; 
-		pppMEHost <--> pppMEHostIf.phys; 
+        pppMEHostIf.upperLayerIn <-- networkLayer.ifOut++;
+        pppMEHostIf.upperLayerOut --> networkLayer.ifIn++;
+        pppMEHost <--> pppMEHostIf.phys;
 }

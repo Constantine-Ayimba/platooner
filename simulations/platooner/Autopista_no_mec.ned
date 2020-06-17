@@ -75,39 +75,56 @@ network Autopista_no_mec
             @display("p=740.2825,593.295;is=s");
         }
         server: StandardHost {
-            @display("p=637.39124,84.18375;is=s;i=device/server");
+            @display("p=583.9412,228.49875;is=s;i=device/server");
         }
         router: Router {
-            @display("p=637.39124,161.68625;i=device/smallrouter;is=s");
+            @display("p=522.47375,228.49875;i=device/smallrouter;is=s");
         }
         //router2: Router {
         //    @display("p=535.83624,163.0225;i=device/smallrouter;is=s");
         //}
         pgw: PgwStandardSimplified {
             nodeType = "PGW";
-            @display("p=518.465,161.68625");
+            @display("p=427.73126,228.49875");
         }
         //edgeCompute: StandardHost {
         //    @display("p=618.6838,163.0225;i=device/server;is=vs");
         //}
         eNodeB1: eNodeB {
-            @display("p=783.0425,216.4725;is=l");
+            @display("p=427.73126,37.415;is=l");
         }
         eNodeB2: eNodeB {
-            @display("p=196.42876,216.4725;is=l");
+            @display("p=121.73,94.87375;is=l");
         }
 
-        //eNodeB3: eNodeB {
-        //    @display("p=845.84625,216.4725;is=l");
-        //}
-        //eNodeB4: eNodeB {
-        //    @display("p=887.186,225.898;is=l");
-        //}
+        eNodeB3: eNodeB {
+            @display("p=121.73,322.03625;is=l");
+        }
+        eNodeB4: eNodeB {
+            @display("p=427.73126,400.875;is=l");
+        }
         plexe: PlexeManager {
             @display("p=881.925,593.295");
         }
 
 
+        //edgeCompute: StandardHost {
+        //    @display("p=618.6838,163.0225;i=device/server;is=vs");
+        //}
+
+
+        //edgeCompute: StandardHost {
+        //    @display("p=618.6838,163.0225;i=device/server;is=vs");
+        //}
+        eNodeB5: eNodeB {
+            @display("p=736.40497,322.03625;is=l");
+        }
+        //edgeCompute: StandardHost {
+        //    @display("p=618.6838,163.0225;i=device/server;is=vs");
+        //}
+        eNodeB6: eNodeB {
+            @display("p=736.40497,94.87375;is=l");
+        }
     connections allowunconnected:
 
         server.pppg++ <--> Eth10G <--> router.pppg++;
@@ -121,20 +138,19 @@ network Autopista_no_mec
 
         pgw.pppg++ <--> Eth10G <--> eNodeB1.ppp;
         pgw.pppg++ <--> Eth10G <--> eNodeB2.ppp;
-        //pgw.pppg++ <--> Eth10G <--> eNodeB3.ppp;
-        //pgw.pppg++ <--> Eth10G <--> eNodeB4.ppp;
-
-        //pgw1.pppg++ <--> Eth10G <--> eNodeB3.ppp;
-        //pgw1.pppg++ <--> Eth10G <--> eNodeB4.ppp;
-
+        pgw.pppg++ <--> Eth10G <--> eNodeB3.ppp;
+        pgw.pppg++ <--> Eth10G <--> eNodeB4.ppp;
+        pgw.pppg++ <--> Eth10G <--> eNodeB5.ppp;
+        pgw.pppg++ <--> Eth10G <--> eNodeB6.ppp;
         //# X2 connections
         eNodeB1.x2++ <--> Eth10G <--> eNodeB2.x2++;
-        //eNodeB2.x2++ <--> Eth10G <--> eNodeB3.x2++;
-        //eNodeB3.x2++ <--> Eth10G <--> eNodeB1.x2++;
-
-        //eNodeB3.x2++ <--> Eth10G <--> eNodeB4.x2++;
-        //eNodeB2.x2++ <--> Eth10G <--> eNodeB4.x2++;
-        //eNodeB4.x2++ <--> Eth10G <--> eNodeB1.x2++;
+        eNodeB2.x2++ <--> Eth10G <--> eNodeB3.x2++;
+        eNodeB3.x2++ <--> Eth10G <--> eNodeB4.x2++;
+        eNodeB4.x2++ <--> Eth10G <--> eNodeB5.x2++;
+        eNodeB5.x2++ <--> Eth10G <--> eNodeB6.x2++;
+        eNodeB6.x2++ <--> Eth10G <--> eNodeB1.x2++;
+        //pgw1.pppg++ <--> Eth10G <--> eNodeB3.ppp;
+        //pgw1.pppg++ <--> Eth10G <--> eNodeB4.ppp;
 
 }
 

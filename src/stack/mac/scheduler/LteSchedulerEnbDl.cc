@@ -42,9 +42,16 @@ unsigned int
 LteSchedulerEnbDl::schedulePerAcidRtx(MacNodeId nodeId, Codeword cw, unsigned char acid,
     std::vector<BandLimit>* bandLim, Remote antenna, bool limitBl)
 {
-    // Get user transmission parameters
+    // Get user transmission parametersreadCqiVector
     const UserTxParams& txParams = mac_->getAmc()->computeTxParams(nodeId, direction_);    // get the user info
     // TODO SK Get the number of codewords - FIX with correct mapping
+
+    if(txParams.readCqiVector().size()==0){
+        //Transmission Exception: Downlink EnodeB different from uplink EnodeB
+        EV << "LteSchedulerEnbDl::schedulePerAcidRtx Exception Downlink EnodeB different from uplink EnodeB " << endl;
+        return 0;
+    }
+
     unsigned int codewords = txParams.getLayers().size();                // get the number of available codewords
 
     std::string bands_msg = "BAND_LIMIT_SPECIFIED";
@@ -295,7 +302,13 @@ LteSchedulerEnbDl::rtxschedule()
         // Get user transmission parameters
         const UserTxParams& txParams = mac_->getAmc()->computeTxParams(nodeId, direction_);// get the user info
         // TODO SK Get the number of codewords - FIX with correct mapping
-        unsigned int codewords = txParams.getLayers().size();// get the number of available codewords
+
+        unsigned int codewords=0;
+        if(txParams.readCqiVector().size()>0){
+            //Transmission Exception: Downlink EnodeB different from uplink EnodeB
+            EV << "LteSchedulerEnbDl::rtxschedule Exception Downlink EnodeB different from uplink EnodeB " << endl;
+            codewords = txParams.getLayers().size();// get the number of available codewords
+        }
 
         EV << NOW << " LteSchedulerEnbDl::rtxschedule  UE: " << nodeId << endl;
         EV << NOW << " LteSchedulerEnbDl::rtxschedule Number of codewords: " << codewords << endl;

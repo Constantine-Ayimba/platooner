@@ -14,11 +14,13 @@ const UserTxParams& AmcPilotAuto::computeTxParams(MacNodeId id, const Direction 
     EV << NOW << " AmcPilot" << getName() << "::computeTxParams for UE " << id << ", direction " << dirToA(dir) << endl;
 
     // Check if user transmission parameters have been already allocated
+    EV << NOW << " AmcPilot::computeTxParams before amc_->existTxParams \n";
     if(amc_->existTxParams(id, dir))
     {
         EV << NOW << " AmcPilot" << getName() << "::computeTxParams The Information for this user have been already assigned \n";
         return amc_->getTxParams(id, dir);
     }
+    EV << NOW << " AmcPilot::computeTxParams After amc_->existTxParams \n";
 
     // TODO make it configurable from NED
     // default transmission mode
@@ -29,11 +31,11 @@ const UserTxParams& AmcPilotAuto::computeTxParams(MacNodeId id, const Direction 
      *  Note: this pilot is not DAS aware, so only MACRO antenna
      *  is used.
      */
+
     LteSummaryFeedback sfb = amc_->getFeedback(id, MACRO, txMode, dir);
 
     if (TxMode(txMode)==MULTI_USER) // Initialize MuMiMoMatrix
     amc_->muMimoMatrixInit(dir,id);
-
 
     sfb.print(0,id,dir,txMode,"AmcPilotAuto::computeTxParams");
 

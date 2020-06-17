@@ -13,7 +13,7 @@
             <!-- Carrier Frequency (GHz) -->
             <parameter name="carrierFrequency" type="double" value="2"/> 
             <!-- Target bler used to compute feedback -->
-            <parameter name="targetBler" type="double" value="0.001"/>
+            <parameter name="targetBler" type="double" value="0.1"/>
             <!-- HARQ reduction -->
             <parameter name="harqReduction" type="double" value="0.2"/>
             <!-- Rank indicator tracefile -->
@@ -53,7 +53,7 @@
         <!-- Feedback Type (REAL, DUMMY) -->
         <FeedbackComputation type="REAL">
         	 <!-- Target bler used to compute feedback -->
-        	 <parameter name="targetBler" type="double" value="0.001"/>
+        	 <parameter name="targetBler" type="double" value="0.1"/>
         	 <!-- Rank indicator tracefile -->
              <parameter name="lambdaMinTh" type="double" value="0.02"/>
              <parameter name="lambdaMaxTh" type="double" value="0.2"/>

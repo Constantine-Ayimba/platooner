@@ -1,6 +1,30 @@
 <config>
     <!-- Assign to the wlan interface of all eNodeBs and UEs one address of type 10.x.x.x, since dynamic-created UEs will be assigned one such address -->
-    <interface hosts="eNodeB*" names="wlan" address="10.x.x.x" netmask="255.0.0.0"/>
+     <interface hosts="eNodeB*" names="wlan" address="10.x.x.x" netmask="255.0.0.0"/>
+    <!--
+    <interface hosts="eNodeB1" names="wlan" address="10.0.0.1" netmask="255.0.0.0"/>
+    <interface hosts="eNodeB2" names="wlan" address="10.0.0.2" netmask="255.0.0.0"/>
+    <interface hosts="eNodeB3" names="wlan" address="10.0.0.3" netmask="255.0.0.0"/>
+    <interface hosts="eNodeB4" names="wlan" address="10.0.0.4" netmask="255.0.0.0"/>
+    
+    
+    <interface hosts="eNodeB1" names="x2ppp0" address="192.168.0.25" netmask="255.255.255.0"/>
+    <interface hosts="eNodeB1" names="x2ppp1" address="192.168.0.29" netmask="255.255.255.0"/>
+    
+    
+    <interface hosts="eNodeB2" names="x2ppp0" address="192.168.0.26" netmask="255.255.255.0"/>
+    <interface hosts="eNodeB2" names="x2ppp1" address="192.168.0.37" netmask="255.255.255.0"/>
+    
+    
+    <interface hosts="eNodeB3" names="x2ppp0" address="192.168.0.38" netmask="255.255.255.0"/>
+    <interface hosts="eNodeB3" names="x2ppp1" address="192.168.0.45" netmask="255.255.255.0"/>
+    
+    
+    <interface hosts="eNodeB4" names="x2ppp0" address="192.168.0.46" netmask="255.255.255.0"/>
+    <interface hosts="eNodeB4" names="x2ppp1" address="192.168.0.30" netmask="255.255.255.0"/>
+    -->
+    
+    
     <interface hosts="car*" names="wlan" address="10.x.x.x" netmask="255.0.0.0"/>
     <interface hosts="meHost*" names="wlan" address="10.x.x.x" netmask="255.0.0.0"/>
     
@@ -8,4 +32,22 @@
     <!-- <interface hosts="router2" names="eth0" address="192.168.1.2" netmask="255.255.255.255"/> -->    
     <interface hosts="*" address="192.168.x.x" netmask="255.255.x.x"/>
     <!-- <route hosts="router2" destination="*" gateway="router2" interface="eth0" metric="0"/> -->
+    
+    <!--
+    <route hosts="eNodeB1" destination="10.0.0.2" gateway="192.168.0.25" interface="x2ppp0" metric="0"/>
+    <route hosts="eNodeB1" destination="10.0.0.4" gateway="192.168.0.26" interface="x2ppp1" metric="0"/>
+    <route hosts="eNodeB1" destination="10.0.0.3" gateway="192.168.0.26" interface="x2ppp1" metric="0"/>
+    
+    <route hosts="eNodeB2" destination="10.0.0.1" gateway="192.168.0.27" interface="x2ppp0" metric="0"/>
+    <route hosts="eNodeB2" destination="10.0.0.3" gateway="192.168.0.28" interface="x2ppp1" metric="0"/>
+    <route hosts="eNodeB2" destination="10.0.0.4" gateway="192.168.0.28" interface="x2ppp1" metric="0"/>
+    
+    <route hosts="eNodeB3" destination="10.0.0.2" gateway="192.168.0.29" interface="x2ppp0" metric="0"/>
+    <route hosts="eNodeB3" destination="10.0.0.4" gateway="192.168.0.30" interface="x2ppp1" metric="0"/>
+    <route hosts="eNodeB3" destination="10.0.0.1" gateway="192.168.0.30" interface="x2ppp1" metric="0"/>
+    
+    <route hosts="eNodeB4" destination="10.0.0.3" gateway="192.168.0.31" interface="x2ppp0" metric="0"/>
+    <route hosts="eNodeB4" destination="10.0.0.1" gateway="192.168.0.32" interface="x2ppp1" metric="0"/>
+    <route hosts="eNodeB4" destination="10.0.0.2" gateway="192.168.0.32" interface="x2ppp1" metric="0"/>
+    -->
 </config>

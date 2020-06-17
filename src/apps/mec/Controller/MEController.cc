@@ -220,7 +220,7 @@ void MEController::handleMessage(cMessage *msg){
                     runAT = runAT + SimTime(0, SIMTIME_MS);
                     EV << simTime() << " MEController::handler om Car[" << currentCarID << "] URLLC delivery \n";
                 }else{
-                    runAT = runAT + SimTime(30, SIMTIME_MS);
+                    runAT = runAT + SimTime(5, SIMTIME_MS);
                 }
                 ctrlData* ctrlD=new ctrlData("ctrlData");
                 ctrlD->setCarID(currentCarID);ctrlD->setReadTime(carPack->getReadTime());
@@ -243,7 +243,7 @@ void MEController::handleMessage(cMessage *msg){
             ControlData  = new cMessage("ControlData");
             EV << simTime() << " MEController::handler om carPktTmp.CarID = [" << carPktTmp->getCarID() << "] packetTime = [" << carPktTmp->getReadTime() << "] \n";
             EV << simTime() << " MEController::handler om cPackQ Size b4 Filter = [" << cPackQ.size() << "] \n";
-            scheduleAt(simTime() + SimTime(50, SIMTIME_MS), ControlData);
+            scheduleAt(simTime() + SimTime(10, SIMTIME_MS), ControlData);
         }
     }
 }
