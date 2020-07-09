@@ -10,18 +10,28 @@
 #include <cmath>
 #include "apps/mec/UEPlatooner/UEPlatooner.h"
 #include "platooner/PlexeManager.h"
+#include <fstream>
+#include <string>
+#include <iostream>
+#include <chrono>
+#include <thread>
+#include <mutex>
+#include <condition_variable>
+
+#include <fcntl.h>
+#include <ext/stdio_filebuf.h>
 
 #define round(x) floor((x) + 0.5)
 
 Define_Module(UEPlatooner);
 
 UEPlatooner::UEPlatooner(){
-    recordData = nullptr;
+    recordData_ = nullptr;
     stopSimulation = nullptr;
 }
 
 UEPlatooner::~UEPlatooner(){
-    cancelAndDelete(recordData);
+    cancelAndDelete(recordData_);
     cancelAndDelete(stopSimulation);
 }
 
@@ -50,18 +60,71 @@ void UEPlatooner::initialize(int stage)
 
     ue = this->getParentModule();
 
-    sourceSimbolicAddress = (char*)getParentModule()->getFullName();
-    destSimbolicAddress = (char*)par("destAddress").stringValue();
-    destAddress_ = inet::L3AddressResolver().resolve(destSimbolicAddress);
+    sourceSymbolicAddress = (char*)getParentModule()->getFullName();
 
-    recordData = new cMessage("recordData");
+
+    strWhatsInStore=readMecHost();
+    if(strlen(strWhatsInStore)==0){
+        strWhatsInStore=(char*)par("destAddress").stringValue();
+    }
+
+    EV << " This is what's in store " << strWhatsInStore << endl;
+    destSymbolicAddress = strWhatsInStore;
+    destAddress_ = inet::L3AddressResolver().resolve(destSymbolicAddress);
+    recordData_ = new cMessage("recordData");
     selfStart_ = new cMessage("selfStart");
+    selfStop_ = new cMessage("selfStop");
     initTraffic_ = new cMessage("initTraffic");
-    initTraffic();
 
+    writeUp_ = new cMessage("Writing");
+
+
+    initTraffic();
 
     plexeTraciVehicle->setActiveController(platooner::ACC);
     traciVehicle->setSpeedMode(0);
+}
+void UEPlatooner::refreshConnection(){
+    EV << simTime() << " UEPlatooner::refreshConnection attempting a reconnect \n";
+    destSymbolicAddress = strWhatsInStore;
+    destAddress_ = inet::L3AddressResolver().resolve(destSymbolicAddress);
+}
+
+void UEPlatooner::writeLog(const char * strLog){
+    char filename[ ] = "Error_log.txt";
+    std::fstream appendFileToWorkWith;
+    appendFileToWorkWith.open(filename, std::fstream::in | std::fstream::out | std::fstream::app);
+    // If file does not exist, Create new file
+    if(!appendFileToWorkWith){
+        appendFileToWorkWith.open(filename,  std::fstream::in | std::fstream::out | std::fstream::trunc);
+        appendFileToWorkWith << strLog << "\n";
+        appendFileToWorkWith.close();
+    }else{
+        appendFileToWorkWith << strLog << "\n";
+        appendFileToWorkWith.close();
+    }
+
+}
+
+char* UEPlatooner::readMecHost(){
+    std::string strLineRead="";
+    try{
+        int posix_handle = fileno(::fopen("quo_MecHost.conf", "r"));
+        int flagH = fcntl(posix_handle, F_GETFL, 0);
+        int retVal = fcntl(posix_handle, F_SETFL, flagH | O_APPEND);
+        if(retVal!=-1){
+            __gnu_cxx::stdio_filebuf<char> filebuf(posix_handle, std::ios::in); // 1
+            std::istream is(&filebuf); // 2
+            getline(is, strLineRead);
+        }
+    }catch(...){
+        writeLog((char*)"readMecHost:: Exception fired");
+        strLineRead="";
+    }
+
+    char * tab2 = new char [strLineRead.length()+1];
+    strcpy (tab2, strLineRead.c_str());
+    return tab2;
 }
 
 void UEPlatooner::handleMessage(cMessage *msg)
@@ -72,6 +135,8 @@ void UEPlatooner::handleMessage(cMessage *msg)
             sendCarPacket();
         }else if(!strcmp(msg->getName(), "selfStart")){
             sendStartMEControllerApp();
+        }else if(!strcmp(msg->getName(), "selfStop")){
+            sendStopMEControllerApp();
         }else{
             initTraffic();
         }
@@ -85,10 +150,30 @@ void UEPlatooner::handleMessage(cMessage *msg)
             }
             setAccelerationDirective(ctrlPack->getCtrlAcc(),ctrlPack->getReadTime(),ctrlPack->getCoalese());
         }
+    }else{
+        MEAppPacket* mePkt = check_and_cast<MEAppPacket*>(msg);
+        EV << simTime() << " UEPlatooner::handleOtherMessage - Checking possibilities " << endl;
+        if (mePkt == 0){
+            EV << simTime() << " UEPlatooner::handleUnknown - dropping" << endl;
+        }else{
+            if(!strcmp(mePkt->getType(), ACK_START_MEAPP)){
+                cancelEvent(selfStart_);
+                EV << simTime() << " UEPlatooner::handleStartAck - starting periodic updates" << endl;
+                TaHandOmAckStartMEControllerApp(mePkt);
+            }
+            if(!strcmp(mePkt->getType(), ACK_STOP_MEAPP)){
+                cancelEvent(selfStop_);
+                EV << simTime() << " UEPlatooner::handleStopAck - starting periodic updates" << endl;
+                TaHandOmAckStopMEControllerApp(mePkt);
+            }
+        }
     }
 }
 
 void UEPlatooner::setAccelerationDirective(const double accDirect,const double ctrlTime,const bool blnCoalese){
+    if(strcmp (destSymbolicAddress,strWhatsInStore) != 0){
+        return;
+    }
     if((int)HowFar==-1 && (int)RelVel==0){
         plexeTraciVehicle->setCruiseControlDesiredSpeed(accDirect);
     }else{
@@ -98,7 +183,8 @@ void UEPlatooner::setAccelerationDirective(const double accDirect,const double c
 }
 
 void UEPlatooner::initTraffic(){
-    cModule* destModule = getModuleByPath(par("destAddress").stringValue());
+    EV << simTime() << " UEPlatooner::initTraffic MecHost is " << strWhatsInStore << endl;
+    cModule* destModule = getModuleByPath(strWhatsInStore);//getModuleByPath(par("destAddress").stringValue());//
     if (destModule == NULL){
         // this might happen when users are created dynamically
         EV << simTime() << " UEPlatooner::initTraffic - destination " << destAddress_.str() << " not found" << endl;
@@ -110,19 +196,9 @@ void UEPlatooner::initTraffic(){
         delete initTraffic_;
         socket.setOutputGate(gate("udpOut"));
         socket.bind(localPort_);
-
-        //Stop response from a dissociated ENodeB.
-        //stop_Return = new cPacket("stop_Return");stop_Return->setKind(21381);
-        //socket.sendTo(stop_Return, destAddress_, destPort_);
-
-
         simtime_t startTime = par("startTime");
         EV << "UEPlatooner::initialize - starting sendStartMEControllerApp() in " << startTime << " seconds " << endl;
         scheduleAt(simTime() + startTime, selfStart_);
-
-
-        EV << simTime() << " UEPlatooner::initTraffic - binding to port: local:" << localPort_ << " , dest: " << destAddress_.str() << ":" << destPort_ << endl;
-        scheduleAt(simTime() + SimTime(100, SIMTIME_MS), recordData);
     }
 }
 
@@ -169,6 +245,7 @@ void UEPlatooner::initBaseApp(int stage){
 
 }
 
+
 void UEPlatooner::logVehicleData(bool crashed)
 {
     // get distance and relative speed w.r.t. front vehicle
@@ -199,10 +276,15 @@ void UEPlatooner::logVehicleData(bool crashed)
 
 }
 
-void UEPlatooner::sendStartMEControllerApp()
-{
+void UEPlatooner::sendStartMEControllerApp(){
+    if(strcmp (destSymbolicAddress,strWhatsInStore) != 0){
+        EV << simTime() << " UEPlatooner::sendStartMEControllerApp Host Changed, getting into gear \n";
+        refreshConnection();
+        if(selfStart_!= NULL) cancelEvent(selfStart_);
+        scheduleAt(simTime() + SimTime(1, SIMTIME_MS), selfStart_);
+        return;
+    }
     EV << simTime() << " UEPlatooner::sendStartMEControllerApp - Sending " << START_MEAPP << " type UEcarPacket\n";
-
     UEcarPacket* packet = new UEcarPacket();
 
     //instantiation requirements and info
@@ -215,8 +297,8 @@ void UEPlatooner::sendStartMEControllerApp()
     packet->setRequiredCpu(requiredCpu);
 
     //connection info
-    packet->setSourceAddress(sourceSimbolicAddress);
-    packet->setDestinationAddress(destSimbolicAddress);
+    packet->setSourceAddress(sourceSymbolicAddress);
+    packet->setDestinationAddress(destSymbolicAddress);
 
     //identification info
     packet->setUeAppID(getId());
@@ -227,22 +309,91 @@ void UEPlatooner::sendStartMEControllerApp()
     packet->setByteLength(size_);
 
     socket.sendTo(packet, destAddress_, destPort_);
-
-    //rescheduling
-    scheduleAt(simTime() + period_, selfStart_);
+    if(!selfStart_->isScheduled()){
+        scheduleAt(simTime()+ SimTime(10, SIMTIME_MS), selfStart_);
+    }
 }
 
-void UEPlatooner::sendCarPacket()
-{
-    UEcarPacket* packet = new UEcarPacket("CarPack");
+void UEPlatooner::sendStopMEControllerApp(){
 
+    EV << "UEPlatooner::sendStopMEControllerApp - Sending " << STOP_MEAPP <<" type UEcarPacket\n";
+
+    UEcarPacket* packet = new UEcarPacket();
+
+    //termination requirements and info
+    packet->setType(STOP_MEAPP);
+    packet->setMEModuleType("lte.apps.mec.MEController.MEControllerApp");
+    packet->setMEModuleName("MEControllerApp");
+    packet->setRequiredService("ControllerService");
+    packet->setRequiredRam(requiredRam);
+    packet->setRequiredDisk(requiredDisk);
+    packet->setRequiredCpu(requiredCpu);
+
+    //USE Addresses for previous connection not the present one in quo_MecHost file!!!!!!!!!!!!!
+    packet->setSourceAddress(sourceSymbolicAddress);
+    packet->setDestinationAddress(pastDestSymbolicAddress);
+
+    //identification info
+    packet->setUeAppID(getId());
+
+    //other info
+    packet->setUeOmnetID(ue->getId());
+    packet->setTimestamp(simTime());
+    packet->setByteLength(size_);
+
+    socket.sendTo(packet, pastDestAddress_, destPort_);
+
+    // stopping the info updating
+    if(recordData_->isScheduled())
+        cancelEvent(recordData_);
+
+    //rescheduling
+    if(!selfStop_->isScheduled()) scheduleAt(simTime() + SimTime(10, SIMTIME_MS), selfStop_);
+}
+
+void UEPlatooner::TaHandOmAckStartMEControllerApp(MEAppPacket* pkt){
+    EV << "UEPlatooner::TaHandOmAckStartMEControllerApp - Received " << pkt->getType() << " from: "<< pkt->getSourceAddress() << endl;
+    cancelEvent(selfStart_);
+    //scheduling start
+    if(!recordData_->isScheduled()){
+        scheduleAt(simTime() + SimTime(100, SIMTIME_MS), recordData_);
+        EV << "UEPlatooner::TaHandOmAckStartMEControllerApp - Starting traffic in 0.1 seconds " << endl;
+    }
+}
+void UEPlatooner::TaHandOmAckStopMEControllerApp(MEAppPacket* pkt)
+{
+    EV << "UEPlatooner::TaHandOmAckStopMEControllerApp - Received " << pkt->getType() << " from: "<< pkt->getSourceAddress() << endl;
+
+    //updating runtime color of the car icon background
+    ue->getDisplayString().setTagArg("i",1, "white");
+    cancelEvent(selfStop_);
+}
+
+void UEPlatooner::sendCarPacket(){
+    strWhatsInStore=readMecHost();
+    if(strlen(strWhatsInStore)==0){
+        writeLog((char*)"strWhatsInStore Empty");
+        strWhatsInStore=pastDestSymbolicAddress;
+    }
+
+    if(strcmp (destSymbolicAddress,strWhatsInStore) != 0){
+        EV << simTime() << " UEPlatooner::sendCarPacket Host Changed, cancelling old scheduled messages \n";
+        if(recordData_!= NULL) cancelEvent(recordData_);
+        pastDestSymbolicAddress=destSymbolicAddress;
+        pastDestAddress_ = destAddress_;
+        scheduleAt(simTime() + SimTime(1, SIMTIME_MS), selfStop_);
+        scheduleAt(simTime() + SimTime(10, SIMTIME_MS), selfStart_);
+        return;
+    }
+
+    UEcarPacket* packet = new UEcarPacket("CarPack");
     packet->setType(INFO_UEAPP);
     packet->setMEModuleName("MEControllerApp");
     packet->setRequiredService("ControllerService");
 
     //connection info
-    packet->setSourceAddress(sourceSimbolicAddress);
-    packet->setDestinationAddress(destSimbolicAddress);
+    packet->setSourceAddress(sourceSymbolicAddress);
+    packet->setDestinationAddress(destSymbolicAddress);
     packet->setUeAppID(getId());
 
     packet->setByteLength(size_);
@@ -266,5 +417,5 @@ void UEPlatooner::sendCarPacket()
     ++iDframe_;
 
     SimTime runAt = simTime() + SimTime(100, SIMTIME_MS);
-    scheduleAt(runAt, recordData);
+    scheduleAt(runAt, recordData_);
 }

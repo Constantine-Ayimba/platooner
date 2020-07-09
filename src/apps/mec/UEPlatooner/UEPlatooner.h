@@ -32,6 +32,7 @@ class UEPlatooner : public cSimpleModule
 
     cMessage* selfSource_;
     cMessage *selfStart_;
+    cMessage *selfStop_;
     //sender
 
     int iDframe_;
@@ -48,13 +49,17 @@ class UEPlatooner : public cSimpleModule
     cModule* ue;
     cMessage *selfSender_;
     cMessage *initTraffic_;
+    cMessage *writeUp_;
 
     //In case of HandOver during a transmission  to new EnodeB before old one responds
     cPacket *stop_Return;
 
 
-    char* sourceSimbolicAddress;            //Ue[x]
-    char* destSimbolicAddress;              //meHost.virtualisationInfrastructure
+    char* sourceSymbolicAddress;            //Ue[x]
+    char* destSymbolicAddress;              //meHost.virtualisationInfrastructure
+    char* pastDestSymbolicAddress;
+    char* strWhatsInStore;
+
 
 
     //resources required
@@ -66,6 +71,7 @@ class UEPlatooner : public cSimpleModule
     int localPort_;
     int destPort_;
     inet::L3Address destAddress_;
+    inet::L3Address pastDestAddress_;
 
     void initTraffic();
 
@@ -87,6 +93,7 @@ class UEPlatooner : public cSimpleModule
     // determines position and role of each vehicle
     platooner::BasePositionHelper* positionHelper;
     virtual void logVehicleData(bool crashed = false);
+    virtual void writeLog(const char * strLog);
     virtual void setAccelerationDirective(const double accDirect,const double ctrlTime,const bool blnCoalese);
 
     // output vectors for mobility stats
@@ -100,7 +107,7 @@ class UEPlatooner : public cSimpleModule
     cOutVector accelerationOut, controllerAccelerationOut;
 
     // messages for scheduleAt
-    cMessage* recordData;
+    cMessage* recordData_;
     // message to stop the simulation in case of collision
     cMessage* stopSimulation;
 
@@ -108,7 +115,13 @@ class UEPlatooner : public cSimpleModule
     void initialize(int stage);
     void initBaseApp(int stage);
     void handleMessage(cMessage *msg);
+    void TaHandOmAckStartMEControllerApp(MEAppPacket* pkt);
+    void TaHandOmAckStopMEControllerApp(MEAppPacket* pkt);
+
     void sendStartMEControllerApp();
+    void sendStopMEControllerApp();
+    void refreshConnection();
+    char* readMecHost();
 };
 
 #endif

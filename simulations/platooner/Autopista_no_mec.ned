@@ -19,7 +19,6 @@ import org.car2x.veins.base.modules.BaseWorldUtility;
 import org.car2x.veins.subprojects.veins_inet.VeinsInetManager;
 import org.car2x.veins.base.connectionManager.ConnectionManager;
 
-
 import lte.platooner.PlexeManager;
 import lte.world.radio.LteChannelControl;
 import lte.epc.PgwStandardSimplified;
@@ -44,21 +43,13 @@ network Autopista_no_mec
         }
         configurator: IPv4NetworkConfigurator {
             @display("p=669.46124,593.295");
-            config = xmldoc("net_routing.xml");
+            config = xmldoc("demo.xml");
         }
         //# Veins manager module
         veinsManager: VeinsInetManager {
             parameters:
                 @display("p=811.10376,593.295");
         }
-        //manager: TraCIScenarioManagerForker {
-        //   parameters:
-        //        @display("p=512,128");
-        //}
-        //connectionManager: ConnectionManager {
-        //   parameters:
-        //        @display("p=150,0;i=abstract/multicast");
-        //}
         world: BaseWorldUtility {
             parameters:
                 playgroundSizeX = playgroundSizeX;
@@ -80,16 +71,10 @@ network Autopista_no_mec
         router: Router {
             @display("p=522.47375,228.49875;i=device/smallrouter;is=s");
         }
-        //router2: Router {
-        //    @display("p=535.83624,163.0225;i=device/smallrouter;is=s");
-        //}
         pgw: PgwStandardSimplified {
             nodeType = "PGW";
             @display("p=427.73126,228.49875");
         }
-        //edgeCompute: StandardHost {
-        //    @display("p=618.6838,163.0225;i=device/server;is=vs");
-        //}
         eNodeB1: eNodeB {
             @display("p=427.73126,37.415;is=l");
         }
@@ -107,21 +92,10 @@ network Autopista_no_mec
             @display("p=881.925,593.295");
         }
 
-
-        //edgeCompute: StandardHost {
-        //    @display("p=618.6838,163.0225;i=device/server;is=vs");
-        //}
-
-
-        //edgeCompute: StandardHost {
-        //    @display("p=618.6838,163.0225;i=device/server;is=vs");
-        //}
         eNodeB5: eNodeB {
             @display("p=736.40497,322.03625;is=l");
         }
-        //edgeCompute: StandardHost {
-        //    @display("p=618.6838,163.0225;i=device/server;is=vs");
-        //}
+        
         eNodeB6: eNodeB {
             @display("p=736.40497,94.87375;is=l");
         }
@@ -129,12 +103,6 @@ network Autopista_no_mec
 
         server.pppg++ <--> Eth10G <--> router.pppg++;
         router.pppg++ <--> Eth10G <--> pgw.filterGate;
-
-
-        //edgeCompute.ethg++ <--> Eth10G <--> router2.ethg++;
-
-        //router2.pppg++ <--> Eth10G <--> pgw.pppg++;
-        //router2.pppg++ <--> Eth10G <--> eNodeB1.ppp;
 
         pgw.pppg++ <--> Eth10G <--> eNodeB1.ppp;
         pgw.pppg++ <--> Eth10G <--> eNodeB2.ppp;
@@ -149,8 +117,5 @@ network Autopista_no_mec
         eNodeB4.x2++ <--> Eth10G <--> eNodeB5.x2++;
         eNodeB5.x2++ <--> Eth10G <--> eNodeB6.x2++;
         eNodeB6.x2++ <--> Eth10G <--> eNodeB1.x2++;
-        //pgw1.pppg++ <--> Eth10G <--> eNodeB3.ppp;
-        //pgw1.pppg++ <--> Eth10G <--> eNodeB4.ppp;
-
 }
 

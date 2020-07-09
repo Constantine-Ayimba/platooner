@@ -261,7 +261,7 @@ void VirtualisationManager::downstreamToUEApp(MEAppPacket* pkt){
         else
         {
             EV << "VirtualisationManager::downstreamToUEApp - forwarding " << pkt->getName() << " to "<< destSimbolicAddr << ": [" << destAddress_.str() <<"]" << endl;
-            socket.sendTo(pkt, destAddress_, destPort_);
+            socket.sendTo(pkt, inet::L3AddressResolver().resolve(destSimbolicAddr), destPort_);
         }
     }
     else EV << "VirtualisationeManager::downstreamToUEApp - \tWARNING forwarding to "<< destSimbolicAddr << ": meAppMap["<< key <<"] not found!" << endl;
@@ -278,7 +278,7 @@ void VirtualisationManager::stopMEApp(MEAppPacket* pkt){
     if(ueAppIdToMeAppMapKey.empty() || ueAppIdToMeAppMapKey.find(ueAppID) == ueAppIdToMeAppMapKey.end())
     {
         EV << "VirtualisationManager::stopMEApp - \tWARNING forwarding to ueAppIdToMeAppMapKey["<< ueAppID <<"] not found!" << endl;
-        throw cRuntimeError("VirtualisationManager::stopMEApp - \tERROR ueAppIdToMeAppMapKey entry not found!");
+        //throw cRuntimeError("VirtualisationManager::stopMEApp - \tERROR ueAppIdToMeAppMapKey entry not found!"); // Commented out in case of multiple requests
         return;
     }
     //getting the meAppMap map key from the ueAppIdToMeAppMapKey map
@@ -412,12 +412,16 @@ void VirtualisationManager::terminateMEApp(MEAppPacket* pkt)
         ackMEAppPacket(pkt, ACK_STOP_MEAPP);
 
         int index = meAppMap[key].meAppGateIndex;
-        //disconnecting internal MEPlatform gates to the MEService gates
-        (meServices.at(serviceIndex))->gate("meAppOut", index)->disconnect();
-        (meServices.at(serviceIndex))->gate("meAppIn", index)->disconnect();
-        //disconnecting MEPlatform gates to the MEApp gates
-        mePlatform->gate("meAppOut", index)->disconnect();
-        mePlatform->gate("meAppIn", index)->disconnect();
+        try{
+            //disconnecting internal MEPlatform gates to the MEService gates
+            (meServices.at(serviceIndex))->gate("meAppOut", index)->disconnect();
+            (meServices.at(serviceIndex))->gate("meAppIn", index)->disconnect();
+            //disconnecting MEPlatform gates to the MEApp gates
+            mePlatform->gate("meAppOut", index)->disconnect();
+            mePlatform->gate("meAppIn", index)->disconnect();
+        }catch(...){
+            EV << "VirtualisationManager::terminateMEApp - Empty vector found, exception caught" << endl;
+        }
 
         //update maps
         ueAppIdToMeAppMapKey.erase(ueAppIdToMeAppMapKey.find(ueAppID));

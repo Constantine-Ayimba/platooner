@@ -35,11 +35,6 @@ void MEControllerApp::initialize(int stage)
 
 
 void MEControllerApp::handleMessage(cMessage *msg){
-
-    if(msg->getKind()==21381){
-        EV << simTime() << " MEControllerApp::handleMessage - Handover happened, stop any impending communiques to last eNodeB" << endl;
-    }
-
     if (!strcmp(msg->getName(), "CarPack")){
         UEcarPacket* carPktTmp = check_and_cast<UEcarPacket*>(msg);
         EV << "MEControllerApp::handleMessage - for Car[" << carPktTmp->getCarID() << "] Frame-ID = " << carPktTmp->getIDframe() << " @ " << simTime() << endl;

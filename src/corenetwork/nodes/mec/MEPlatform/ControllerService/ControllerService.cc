@@ -67,8 +67,8 @@ void ControllerService::initialize(int stage)
     int maxMEApps = 0;
     cModule* mePlatform = getParentModule();
 
-    wanted_Speed[0]=25;
-    wanted_Speed[1]=25;
+    wanted_Speed[0]=30;
+    wanted_Speed[1]=30;
     wanted_Speed[2]=30;
     wanted_Speed[3]=30;
     wanted_Speed[4]=30;
@@ -290,6 +290,10 @@ void ControllerService::filterSendingMap(std::map<ControllerService::CarPacKey,U
 }
 
 void ControllerService::sendControlPacket(int CarPos,int sendIndex){
+    if(!gate("meAppOut", sendIndex)->isConnected()){
+        EV << simTime() << " ControllerService::sendControlPacket meAppOut gate is not connected, control packet not sent." << endl;
+        return;
+    }
     MEcontrolPacket* packet;
     packet = new MEcontrolPacket("ctrlPack");
 
@@ -301,6 +305,7 @@ void ControllerService::sendControlPacket(int CarPos,int sendIndex){
     packet->setReadTime(pktReceived[CarPos]);
     packet->setFrameID(lastPacketID[CarPos]);
     EV << simTime() << " ControllerService::sendControlPacket sending acceleration for Car[" << CarPos << "] @ "<< SendTo[CarPos] << "  value = " << accParams[CarPos] <<"\n";
+
     send(packet, "meAppOut", sendIndex);
     packet = nullptr;
 
