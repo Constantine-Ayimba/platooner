@@ -10,6 +10,7 @@
 
 #include <cmath>
 #include <string.h>
+#include <algorithm>
 #include <iostream>
 #include <list>
 #include "ControllerService.h"
@@ -75,6 +76,8 @@ void ControllerService::initialize(int stage)
 
 
     packetQueueTime=NULL;
+
+    pastHost_ = inet::L3AddressResolver().resolve((char*)"0.0.0.0");
 
     if(mePlatform != NULL){
         cModule* meHost = mePlatform->getParentModule();
@@ -231,11 +234,33 @@ void ControllerService::handleMessage(cMessage *msg){
         }
     }else if(!strcmp(msg->getName(), "startUp")){
         startUp* pkt = check_and_cast<startUp*>(msg);
-        SendTo.push_back(inet::L3AddressResolver().resolve(pkt->getUeSimbolicAddress()));
-        SendFrom.push_back(inet::L3AddressResolver().resolve(pkt->getMeHostSimbolicAddress()));
 
-        EV << "ControllerService::handleMessage - init Static Vectors SendTo [" << SendTo.size() << "]" << endl;
+        inet::L3Address carAddress = inet::L3AddressResolver().resolve(pkt->getUeSimbolicAddress());
 
+        std::vector<inet::L3Address>::iterator it = std::find(SendTo.begin(), SendTo.end(), carAddress);
+
+        if(it != SendTo.end()){
+            int idxSend = std::distance(SendTo.begin(), it);
+            EV << "ControllerService::handleMessage - UE address " << pkt->getUeSimbolicAddress() << " Entry found" << endl;
+            EV << "ControllerService::handleMessage - Replacing MEC Host " << SendFrom.at(idxSend) << " with " << pkt->getMeHostSimbolicAddress() << endl;
+            SendFrom.at(idxSend) = inet::L3AddressResolver().resolve(pkt->getMeHostSimbolicAddress());
+            std::string strShowAll="";
+            for(int j=0;j<SendTo.size();j++){
+                strShowAll+=SendTo.at(j).str() + "\t" + SendFrom.at(j).str() + "\n";
+            }
+            EV << "ControllerService::Changement - ShowVector \n" << strShowAll << endl;
+        }else{
+            EV << "ControllerService::StartUp - init Static Vectors SendTo [" << SendTo.size() << "]" << endl;
+            SendTo.push_back(carAddress);
+            SendFrom.push_back(inet::L3AddressResolver().resolve(pkt->getMeHostSimbolicAddress()));
+        }
+
+        delete msg;
+    }else if(!strcmp(msg->getName(), "shutDown")){
+        startUp* pkt = check_and_cast<startUp*>(msg);
+        EV << "ControllerService::shutDown - for " << pkt->getUeSimbolicAddress() << endl;
+
+        pastHost_ = inet::L3AddressResolver().resolve(pkt->getMeHostSimbolicAddress());
         delete msg;
     }else if (!strcmp(msg->getName(), "CarPack")){
         UEcarPacket* carPktTmp = check_and_cast<UEcarPacket*>(msg);
@@ -294,11 +319,19 @@ void ControllerService::sendControlPacket(int CarPos,int sendIndex){
         EV << simTime() << " ControllerService::sendControlPacket meAppOut gate is not connected, control packet not sent." << endl;
         return;
     }
+
+    //if(!strcmp(SendFrom[CarPos].str().c_str(),pastHost_.str().c_str())){
+    //    EV << simTime() << " ControllerService::sendControlPacket old MEC host directives, DO NOT SEND." << endl;
+     //   return;
+    //}
+
+
     MEcontrolPacket* packet;
     packet = new MEcontrolPacket("ctrlPack");
 
     packet->setSourceAddress(SendFrom[CarPos].str().c_str());
     packet->setDestinationAddress(SendTo[CarPos].str().c_str());
+    EV << simTime() << " ControllerService::sendControlPacket sending to " << SendTo[CarPos].str().c_str() << endl;
     packet->setType(INFO_MEAPP);
     packet->setCarID(CarPos);
     packet->setCtrlAcc(accParams[CarPos]);

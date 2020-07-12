@@ -45,6 +45,7 @@ class ControllerService : public cSimpleModule{
     char* ueSimbolicAddress;
     char* meHostSimbolicAddress;
     inet::L3Address destAddress_;
+    inet::L3Address pastHost_;
 
     double TmpAccHistVal[10];
     double TmpVelHistVal[10];

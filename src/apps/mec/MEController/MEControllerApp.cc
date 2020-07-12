@@ -24,6 +24,10 @@ void MEControllerApp::initialize(int stage)
         return;
     size_ = par("packetSize");
 
+    EV << "MEControllerApp::initialize sending initialization message for " << par("ueSimbolicAddress").stringValue() << endl;
+
+    SomebodyStopMe_=false;
+
     startUp* pktService = new startUp("startUp");
     pktService->setUeSimbolicAddress((char*)par("ueSimbolicAddress").stringValue());
     pktService->setMeHostSimbolicAddress((char*)par("meHostSimbolicAddress").stringValue());
@@ -31,11 +35,27 @@ void MEControllerApp::initialize(int stage)
     pktService->setMEModuleName("MEControllerApp");
     pktService->setRequiredService("ControllerService");
     send(pktService, "mePlatformOut");
+
+
 }
 
+void MEControllerApp::finish(){
+    SomebodyStopMe_=true;
+    //SEND UP to Controller Service to halt messages with old mecHost as sendFrom
+    if(gate("mePlatformOut")->isConnected()){
+        startUp* pktService = new startUp("shutDown");
+        pktService->setUeSimbolicAddress((char*)par("ueSimbolicAddress").stringValue());
+        pktService->setMeHostSimbolicAddress((char*)par("meHostSimbolicAddress").stringValue());
+
+        pktService->setMEModuleName("MEControllerApp");
+        pktService->setRequiredService("ControllerService");
+        send(pktService, "mePlatformOut");
+    }
+}
 
 void MEControllerApp::handleMessage(cMessage *msg){
-    if (!strcmp(msg->getName(), "CarPack")){
+
+    if (!strcmp(msg->getName(), "CarPack")){// Stop upstream packets once stop is requested
         UEcarPacket* carPktTmp = check_and_cast<UEcarPacket*>(msg);
         EV << "MEControllerApp::handleMessage - for Car[" << carPktTmp->getCarID() << "] Frame-ID = " << carPktTmp->getIDframe() << " @ " << simTime() << endl;
 
@@ -55,13 +75,12 @@ void MEControllerApp::handleUEAppINFO(UEcarPacket* pkt){
     pkt->setRequiredService("ControllerService");
 
     pkt->setMEModuleType("lte.apps.mec.MEController.MEControllerApp");
-    EV << " MEControllerApp::handleUEAppINFO - Downstream " << pkt->getType() << " type MEcontrolPacket to VirtualisationManager \n";
+    EV << " MEControllerApp::handleUEAppINFO - Upstream " << pkt->getType() << " type MEcontrolPacket to VirtualisationManager \n";
     send(pkt, "mePlatformOut");
 }
 
 
 void MEControllerApp::handleMEAppINFO(MEcontrolPacket* pkt){
-
     EV << "MEControllerApp::handleMEAppINFO - Finalize creation of " << pkt->getType() << " type MEcontrolPacket" << endl;
 
     pkt->setTimestamp(simTime());

@@ -23,9 +23,11 @@
 class MEControllerApp : public cSimpleModule{
 
     int size_;
+    bool SomebodyStopMe_;
   protected:
     virtual int numInitStages() const { return inet::NUM_INIT_STAGES; }
     void initialize(int stage);
+    void finish();
     void handleMessage(cMessage *msg);
     void handleMEAppINFO(MEcontrolPacket* pkt);
     void handleUEAppINFO(UEcarPacket* pkt);

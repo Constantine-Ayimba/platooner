@@ -62,7 +62,6 @@ void UEPlatooner::initialize(int stage)
 
     sourceSymbolicAddress = (char*)getParentModule()->getFullName();
 
-
     strWhatsInStore=readMecHost();
     if(strlen(strWhatsInStore)==0){
         strWhatsInStore=(char*)par("destAddress").stringValue();
@@ -127,8 +126,7 @@ char* UEPlatooner::readMecHost(){
     return tab2;
 }
 
-void UEPlatooner::handleMessage(cMessage *msg)
-{
+void UEPlatooner::handleMessage(cMessage *msg){
     if (msg->isSelfMessage()){
         if (!strcmp(msg->getName(), "recordData")){
             logVehicleData(plexeTraciVehicle->isCrashed());
@@ -171,9 +169,6 @@ void UEPlatooner::handleMessage(cMessage *msg)
 }
 
 void UEPlatooner::setAccelerationDirective(const double accDirect,const double ctrlTime,const bool blnCoalese){
-    if(strcmp (destSymbolicAddress,strWhatsInStore) != 0){
-        return;
-    }
     if((int)HowFar==-1 && (int)RelVel==0){
         plexeTraciVehicle->setCruiseControlDesiredSpeed(accDirect);
     }else{
@@ -246,8 +241,7 @@ void UEPlatooner::initBaseApp(int stage){
 }
 
 
-void UEPlatooner::logVehicleData(bool crashed)
-{
+void UEPlatooner::logVehicleData(bool crashed){
     // get distance and relative speed w.r.t. front vehicle
     double distance, relSpeed;
     platooner::VEHICLE_DATA data;
@@ -343,12 +337,12 @@ void UEPlatooner::sendStopMEControllerApp(){
 
     socket.sendTo(packet, pastDestAddress_, destPort_);
 
-    // stopping the info updating
-    if(recordData_->isScheduled())
-        cancelEvent(recordData_);
-
     //rescheduling
-    if(!selfStop_->isScheduled()) scheduleAt(simTime() + SimTime(10, SIMTIME_MS), selfStop_);
+    EV << "UEPlatooner::sendStopMEControllerApp - packet->getType() = " << packet->getType() << endl;
+
+    if(!selfStop_->isScheduled()){
+        scheduleAt(simTime() + SimTime(30, SIMTIME_MS), selfStop_);
+    }
 }
 
 void UEPlatooner::TaHandOmAckStartMEControllerApp(MEAppPacket* pkt){
@@ -360,8 +354,7 @@ void UEPlatooner::TaHandOmAckStartMEControllerApp(MEAppPacket* pkt){
         EV << "UEPlatooner::TaHandOmAckStartMEControllerApp - Starting traffic in 0.1 seconds " << endl;
     }
 }
-void UEPlatooner::TaHandOmAckStopMEControllerApp(MEAppPacket* pkt)
-{
+void UEPlatooner::TaHandOmAckStopMEControllerApp(MEAppPacket* pkt){
     EV << "UEPlatooner::TaHandOmAckStopMEControllerApp - Received " << pkt->getType() << " from: "<< pkt->getSourceAddress() << endl;
 
     //updating runtime color of the car icon background
@@ -378,11 +371,14 @@ void UEPlatooner::sendCarPacket(){
 
     if(strcmp (destSymbolicAddress,strWhatsInStore) != 0){
         EV << simTime() << " UEPlatooner::sendCarPacket Host Changed, cancelling old scheduled messages \n";
-        if(recordData_!= NULL) cancelEvent(recordData_);
+
+        cancelEvent(recordData_);cancelEvent(selfStop_);cancelEvent(selfStart_);
+
         pastDestSymbolicAddress=destSymbolicAddress;
         pastDestAddress_ = destAddress_;
         scheduleAt(simTime() + SimTime(1, SIMTIME_MS), selfStop_);
         scheduleAt(simTime() + SimTime(10, SIMTIME_MS), selfStart_);
+        scheduleAt(simTime() + SimTime(200, SIMTIME_MS), recordData_);
         return;
     }
 
