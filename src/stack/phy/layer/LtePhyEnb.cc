@@ -12,6 +12,9 @@
 #include "stack/phy/das/DasFilter.h"
 #include "common/LteCommon.h"
 
+#include <sstream>
+#include <thread>
+
 Define_Module(LtePhyEnb);
 
 LtePhyEnb::LtePhyEnb()
@@ -159,6 +162,16 @@ void LtePhyEnb::handleAirFrame(cMessage* msg)
         return;
     }
 
+    //LOG RSSI Radio link based migration policy and Coord for geographic distance based migration policy
+    /*
+    std::stringstream ss;
+    ss << "MecMigrate.sh " << lteInfo->getSourceId() << " " << simTime() << " " << lteInfo->getCoord().x << " " << lteInfo->getCoord().y << " " <<  lteInfo->getCoord().z;
+    try{
+        std::thread t1(LtePhyEnb::writeLog,ss.str());t1.detach();
+    }catch(int e){
+        EV << "Thread issues on writeLog " << endl;
+    }
+    */
     /*
      * This could happen if the ue associates with a new master while it has
      * already scheduled a packet for the old master: the packet is in the air
@@ -243,6 +256,12 @@ void LtePhyEnb::handleAirFrame(cMessage* msg)
     if (getEnvir()->isGUI())
     updateDisplayString();
 }
+
+void LtePhyEnb::writeLog(const std::string strLog){
+    system(strLog.c_str());
+    return;
+}
+
 void LtePhyEnb::requestFeedback(UserControlInfo* lteinfo, LteAirFrame* frame,
     LteFeedbackPkt* pkt)
 {

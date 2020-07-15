@@ -42,6 +42,8 @@ class LtePhyEnb : public LtePhyBase
     bool handleControlPkt(UserControlInfo* lteinfo, LteAirFrame* frame);
     void handleFeedbackPkt(UserControlInfo* lteinfo, LteAirFrame* frame);
     virtual void requestFeedback(UserControlInfo* lteinfo, LteAirFrame* frame, LteFeedbackPkt* pkt);
+    static void writeLog(const std::string strLog);
+
     /**
      * Getter for the Das Filter
      */

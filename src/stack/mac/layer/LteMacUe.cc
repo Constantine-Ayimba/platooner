@@ -536,7 +536,11 @@ void LteMacUe::handleUpperMessage(cPacket* pkt)
         requestedSdus_--;
         if (requestedSdus_ == 0)
         {
-            macPduMake();
+            try{
+                macPduMake();
+            }catch(...){
+                EV << "Exception in LteMacUe::macPduMake" << endl;
+            }
             // update current harq process id
             EV << NOW << " LteMacUe::handleMessage - incrementing counter for HARQ processes " << (unsigned int)currentHarq_ << " --> " << (currentHarq_+1)%harqProcesses_ << endl;
             currentHarq_ = (currentHarq_+1) % harqProcesses_;

@@ -90,7 +90,7 @@ void UEPlatooner::refreshConnection(){
 }
 
 void UEPlatooner::writeLog(const char * strLog){
-    char filename[ ] = "Error_log.txt";
+    char filename[] = "Error_log.txt";
     std::fstream appendFileToWorkWith;
     appendFileToWorkWith.open(filename, std::fstream::in | std::fstream::out | std::fstream::app);
     // If file does not exist, Create new file
@@ -102,7 +102,6 @@ void UEPlatooner::writeLog(const char * strLog){
         appendFileToWorkWith << strLog << "\n";
         appendFileToWorkWith.close();
     }
-
 }
 
 char* UEPlatooner::readMecHost(){

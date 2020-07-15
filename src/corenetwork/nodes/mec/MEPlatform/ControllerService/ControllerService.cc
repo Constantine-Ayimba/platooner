@@ -261,7 +261,7 @@ void ControllerService::handleMessage(cMessage *msg){
         EV << "ControllerService::shutDown - for " << pkt->getUeSimbolicAddress() << endl;
 
         pastHost_ = inet::L3AddressResolver().resolve(pkt->getMeHostSimbolicAddress());
-        delete msg;
+        delete pkt;
     }else if (!strcmp(msg->getName(), "CarPack")){
         UEcarPacket* carPktTmp = check_and_cast<UEcarPacket*>(msg);
         EV << "MEControllerApp::handleMessage - for Car[" << carPktTmp->getCarID() << "] Frame-ID = " << carPktTmp->getIDframe() << " @ " << simTime().dbl() << endl;
