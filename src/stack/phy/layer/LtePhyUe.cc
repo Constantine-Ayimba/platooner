@@ -14,6 +14,7 @@
 #include "stack/phy/feedback/LteDlFeedbackGenerator.h"
 #include <sstream>
 #include <thread>
+#include <chrono>
 
 Define_Module(LtePhyUe);
 
@@ -274,16 +275,17 @@ void LtePhyUe::handoverHandler(LteAirFrame* frame, UserControlInfo* lteInfo)
             hysteresisTh_ = updateHysteresisTh(rssi);
         }
     }
+    /*********************************************************************************************************
     //LOG RSSI Radio link based migration policy and Coord for geographic distance based migration policy
     std::stringstream ss;
     ss << simTime() << "\t" << nodeId_ << "\t" << lteInfo->getSourceId() << "\t" << lteInfo->getCoord().x << "\t" << lteInfo->getCoord().y << "\t" << lteInfo->getCoord().z << "\t" << rssi;
 
     try{
-            std::thread t1(LtePhyUe::writeLog,ss.str());t1.detach();
-        }catch(int e){
-            EV << "Thread issues on writeLog " << endl;
-        }
-
+        std::thread t1(LtePhyUe::writeLog,ss.str());t1.detach();
+    }catch(int e){
+        EV << "Thread issues on writeLog " << endl;
+    }
+    **********************************************************************************************************/
     delete frame;
 }
 
@@ -291,13 +293,17 @@ void LtePhyUe::writeLog(const std::string strLog){
     char filename[] = "MigrateLog_UE";
     std::fstream appendFileToWorkWith;
     appendFileToWorkWith.open(filename, std::fstream::in | std::fstream::out | std::fstream::app);
+
+    auto ms = std::chrono::duration_cast< std::chrono::milliseconds >(
+            std::chrono::system_clock::now().time_since_epoch()
+    );
     // If file does not exist, Create new file
     if(!appendFileToWorkWith){
         appendFileToWorkWith.open(filename,  std::fstream::in | std::fstream::out | std::fstream::trunc);
-        appendFileToWorkWith << strLog << "\n";
+        appendFileToWorkWith << ms.count() << "\t" << simTime() << "\t" << strLog << "\n";
         appendFileToWorkWith.close();
     }else{
-        appendFileToWorkWith << strLog << "\n";
+        appendFileToWorkWith << ms.count() << "\t" << simTime() << "\t" << strLog << "\n";
         appendFileToWorkWith.close();
     }
     return;

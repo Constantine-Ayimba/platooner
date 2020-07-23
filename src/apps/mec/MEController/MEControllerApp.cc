@@ -12,6 +12,8 @@
 #include <iostream>
 #include "MEControllerApp.h"
 #include "apps/mec/MEController/startUp_m.h"
+#include <chrono>
+#include <thread>
 
 Define_Module(MEControllerApp);
 void MEControllerApp::initialize(int stage)
@@ -23,10 +25,9 @@ void MEControllerApp::initialize(int stage)
     if (stage != inet::INITSTAGE_APPLICATION_LAYER)
         return;
     size_ = par("packetSize");
+    timeSinceLastMsg_ = simTime();
 
     EV << "MEControllerApp::initialize sending initialization message for " << par("ueSimbolicAddress").stringValue() << endl;
-
-    SomebodyStopMe_=false;
 
     startUp* pktService = new startUp("startUp");
     pktService->setUeSimbolicAddress((char*)par("ueSimbolicAddress").stringValue());
@@ -35,13 +36,11 @@ void MEControllerApp::initialize(int stage)
     pktService->setMEModuleName("MEControllerApp");
     pktService->setRequiredService("ControllerService");
     send(pktService, "mePlatformOut");
-
-
 }
 
 void MEControllerApp::finish(){
-    SomebodyStopMe_=true;
     //SEND UP to Controller Service to halt messages with old mecHost as sendFrom
+    /*******************/
     if(gate("mePlatformOut")->isConnected()){
         startUp* pktService = new startUp("shutDown");
         pktService->setUeSimbolicAddress((char*)par("ueSimbolicAddress").stringValue());
@@ -51,21 +50,28 @@ void MEControllerApp::finish(){
         pktService->setRequiredService("ControllerService");
         send(pktService, "mePlatformOut");
     }
+    /***********************/
 }
 
 void MEControllerApp::handleMessage(cMessage *msg){
-
-    if (!strcmp(msg->getName(), "CarPack")){// Stop upstream packets once stop is requested
+    if(msg->isSelfMessage()){
         UEcarPacket* carPktTmp = check_and_cast<UEcarPacket*>(msg);
-        EV << "MEControllerApp::handleMessage - for Car[" << carPktTmp->getCarID() << "] Frame-ID = " << carPktTmp->getIDframe() << " @ " << simTime() << endl;
-
-        if(!strcmp(carPktTmp->getType(), INFO_UEAPP))    handleUEAppINFO(carPktTmp);
+        EV << " MEControllerApp::handleMessage - for Car[" << carPktTmp->getCarID() << "] Frame-ID = " << carPktTmp->getIDframe() << " @ " << simTime() << endl;
+        if(!strcmp(carPktTmp->getType(), INFO_UEAPP)) handleUEAppINFO(carPktTmp);
+    }else if (!strcmp(msg->getName(), "CarPack")){
+        handleProcDelay(msg); // model process delay
     }else{
         MEcontrolPacket* pkt = check_and_cast<MEcontrolPacket*>(msg);
-        if(!strcmp(pkt->getType(), INFO_MEAPP))    handleMEAppINFO(pkt);
+        if(!strcmp(pkt->getType(), INFO_MEAPP)) handleMEAppINFO(pkt);
     }
 }
-
+void MEControllerApp::handleProcDelay(cMessage *msg){
+    int intDelay=(int)(par("MecHostDelay").doubleValue()*1000);
+    EV << " MEControllerApp::handleUEAppINFO - Upstream delayed by " << intDelay << " milliseconds \n";
+    if(simTime().dbl()>timeSinceLastMsg_.dbl()) timeSinceLastMsg_ = simTime();
+    timeSinceLastMsg_=timeSinceLastMsg_+SimTime(intDelay, SIMTIME_MS);
+    scheduleAt(timeSinceLastMsg_,msg);
+}
 
 void MEControllerApp::handleUEAppINFO(UEcarPacket* pkt){
 

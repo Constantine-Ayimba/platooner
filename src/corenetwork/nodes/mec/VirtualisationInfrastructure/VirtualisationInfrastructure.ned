@@ -21,7 +21,7 @@ import inet.networklayer.contract.INetworkLayer;
 import inet.applications.contract.IUDPApp;
 import inet.transportlayer.udp.UDP;
 import lte.corenetwork.nodes.mec.VirtualisationInfrastructure.VirtualisationManager;
-
+import inet.applications.contract.IPingApp;
 
 // 
 //# VirtualisationInfrastructure
@@ -35,6 +35,7 @@ module VirtualisationInfrastructure
         //# Network Layer specs
         string networkLayerType = default("IPv4NetworkLayer");
         string routingTableType = default("IPv4RoutingTable");
+        int numPingApps = default(0);  // no of PING apps. Specify the app types in INI file with pingApp[0..1].typename="PingApp" syntax
         *.interfaceTableModule = default(absPath(".interfaceTable"));
         *.routingTableModule = default(routingTableType != "" ? absPath(".routingTable") : "");
 
@@ -90,7 +91,10 @@ module VirtualisationInfrastructure
         resourceManager: ResourceManager {
             @display("p=430,124,row");
         }
-
+		pingApp[numPingApps]: <default("PingApp")> like IPingApp {
+            parameters:
+                @display("p=635,141,row,60");
+        }
     connections allowunconnected:
 
         //#
@@ -124,4 +128,8 @@ module VirtualisationInfrastructure
         //# Internal connections: meAppIn & meAppOut gates to virtualisationManager.meAppIn & virtualisationManager.meAppOut
         //#
         //	IN VirtualisationManager initialize()
+        for i=0..numPingApps-1 {
+            networkLayer.pingOut++ --> pingApp[i].pingIn;
+            networkLayer.pingIn++ <-- pingApp[i].pingOut;
+        }
 }

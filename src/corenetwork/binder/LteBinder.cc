@@ -64,19 +64,22 @@ MacNodeId LteBinder::registerNode(cModule *module, LteNodeType type,
        << "\n";
 
     // registering new node to LteBinder
+    try{
+        nodeIds_[macNodeId] = module->getId();
 
-    nodeIds_[macNodeId] = module->getId();
+        module->par("macNodeId") = macNodeId;
 
-    module->par("macNodeId") = macNodeId;
-
-    if (type == RELAY || type == UE)
-    {
-        registerNextHop(masterId, macNodeId);
-    }
-    else if (type == ENODEB)
-    {
-        module->par("macCellId") = macNodeId;
-        registerNextHop(macNodeId, macNodeId);
+        if (type == RELAY || type == UE)
+        {
+            registerNextHop(masterId, macNodeId);
+        }
+        else if (type == ENODEB)
+        {
+            module->par("macCellId") = macNodeId;
+            registerNextHop(macNodeId, macNodeId);
+        }
+    }catch(std::exception& e){
+        std::cerr << "Exception caught : " << e.what() << std::endl;
     }
     return macNodeId;
 }

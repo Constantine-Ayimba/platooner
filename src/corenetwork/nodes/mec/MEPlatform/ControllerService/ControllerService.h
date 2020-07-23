@@ -44,14 +44,17 @@ class ControllerService : public cSimpleModule{
     simtime_t timestamp_;
     char* ueSimbolicAddress;
     char* meHostSimbolicAddress;
+    const char* platoonLog_;
     inet::L3Address destAddress_;
     inet::L3Address pastHost_;
 
-    double TmpAccHistVal[10];
-    double TmpVelHistVal[10];
-    double TmpSpaceParams[10];
-    static double TmpAccCalcTime[10][10];
-    static double TmpAccParams[10][10];
+    static const int num_vehicles= 10; //par("num_vehicles").longValue();
+
+    double TmpAccHistVal[num_vehicles];
+    double TmpVelHistVal[num_vehicles];
+    double TmpSpaceParams[num_vehicles];
+    static double TmpAccCalcTime[num_vehicles][num_vehicles];
+    static double TmpAccParams[num_vehicles][num_vehicles];
 
 
     struct CarPacKey {
@@ -75,31 +78,31 @@ class ControllerService : public cSimpleModule{
     bool blnCoalese;
 
     static SimTime packetQueueTime;
-    static double accParams[10];
-    static double speedParams[10];
-    static double spaceParams[10];
+    static double accParams[num_vehicles];
+    static double speedParams[num_vehicles];
+    static double spaceParams[num_vehicles];
 
 
-    static double velHistTime[10];
-    static double velHistVal[10];
-    static double pktReceived[10];
-    static long lastPacketID[10];
+    static double velHistTime[num_vehicles];
+    static double velHistVal[num_vehicles];
+    static double pktReceived[num_vehicles];
+    static long lastPacketID[num_vehicles];
 
-    static double accHistVal[10];
-    static double accCalcTime[10];
+    static double accHistVal[num_vehicles];
+    static double accCalcTime[num_vehicles];
 
     static double PL_Acc;
     static double PL_Vel;
 
     static double maxAcc;
 
-    static double c1;
-    static double eta;//damping ratio
-    static double omega;//controller bandwidth
-    static double platoon_gap;
-    static double head_Time;
-    static double lambda;
-    static double wanted_Speed[5];
+    double c1;
+    double eta;//damping ratio
+    double omega;//controller bandwidth
+    double platoon_gap;
+    double head_Time;
+    double lambda;
+    double wanted_Speed;
 
     void initTraffic();
 
@@ -111,6 +114,7 @@ class ControllerService : public cSimpleModule{
         virtual int numInitStages() const { return inet::NUM_INIT_STAGES; }
         virtual void initialize(int stage);
         virtual void handleMessage(cMessage *msg);
+        virtual void writeLog(const std::string strLog);
 
         // output vectors for mobility stats
         // id of the vehicle

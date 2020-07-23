@@ -56,9 +56,9 @@ module PlatoonBil
 
         //# D2D capability
         bool d2dCapable = default(false);
-        string nicType = d2dCapable ? "LteNicUeD2D" : "LteNicUe";
+        //string nicType = d2dCapable ? "LteNicUeD2D" : "LteNicUe";
         
-        //string nicType = "LteNicUe";
+        string nicType = "LteNicUe";
 
         //# Network Layer specs
         string networkLayerType = default("IPv4NetworkLayer");

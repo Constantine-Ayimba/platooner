@@ -1,0 +1,19 @@
+***Starting server on port 33183 ***
+Loading net-file from 'polygono.net.xml'... done (4ms).
+Loading additional-files from 'polygono.add.xml'... done (3ms).
+Loading done.
+Error: The number of lanes needs to be specified in the attributes of carFollowing-CC with the "lanesCount" attribute
+Simulation started with time: 0.00
+Error: tcpip::Socket::recvAndCheck @ recv: peer shutdown
+Quitting (on error).
+Performance: 
+ Duration: 12747ms
+ Real time factor: 1.7259
+ UPS: 101.984781
+Vehicles: 
+ Inserted: 10
+ Running: 10
+ Waiting: 0
+
+DijkstraRouter answered 10 queries and explored 2.00 edges on average.
+DijkstraRouter spent 0ms answering queries (0.00ms on average).

@@ -27,7 +27,7 @@ module MEPlatform
 
 		//# Num Services
         int numServices = default(0); // no of UDP ME Services. Specify the service types in INI file with udpManager.udpService[0..1].typename="UDPServ" syntax
-
+		
         @display("bgb=404.32,126.56");
     gates:
 

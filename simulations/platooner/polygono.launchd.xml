@@ -1,5 +1,5 @@
 <launch>
-  <basedir path="simulations/platooner/" />
+  <!--<basedir path="simulations/platooner/" />-->
 	  <copy file="polygono.net.xml"/>
 	  <copy file="polygono.rou.xml"/>
 	  <copy file="gui-settings.xml"/>

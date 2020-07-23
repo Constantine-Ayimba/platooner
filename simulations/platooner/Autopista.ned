@@ -27,7 +27,7 @@ import lte.corenetwork.binder.LteBinder;
 import lte.corenetwork.nodes.Ue;
 import lte.simulations.platooner.*;
 import lte.corenetwork.nodes.eNodeB;
-//import lte.apps.mec.MEController.Migrator;
+import lte.apps.mec.MEController.Migrator;
 
 //mec
 import lte.corenetwork.nodes.mec.MEHost;
@@ -41,7 +41,7 @@ network Autopista
         double playgroundSizeY @unit(m); // y size of the area the nodes are in (in meters)
         double playgroundSizeZ @unit(m); // z size of the area the nodes are in (in meters)
         @display("bgb=1065.128,639.834");
-
+	
     submodules:
 
         routingRecorder: RoutingTableRecorder {
@@ -72,9 +72,9 @@ network Autopista
                 @display("p=972.79,594.6312;i=misc/globe");
         }
 
-        //IlikeItMovinMovin: Migrator {
-        //    @display("p=380.83124,593.295");
-        //}
+        IlikeItMovinMovin: Migrator {
+            @display("p=380.83124,593.295");
+        }
 
         //# LTE modules
         channelControl: LteChannelControl {
@@ -98,10 +98,10 @@ network Autopista
             nodeType = "PGW";
             @display("p=462.3425,52.11375");
         }
-        eNodeB1: lte.corenetwork.nodes.eNodeB {
+        eNodeB1: lte.simulations.platooner.eNodeBEdge {
             @display("p=740.2825,169.70375;is=l");
         }
-        eNodeB2: lte.corenetwork.nodes.eNodeB {
+        eNodeB2: lte.simulations.platooner.eNodeBEdge {
             @display("p=167.03125,169.70375;is=l");
         }
 
@@ -123,7 +123,7 @@ network Autopista
             @display("p=641.4,90.865;i=device/smallrouter;is=s");
         }
 
-        eNodeB3: lte.corenetwork.nodes.eNodeB {
+        eNodeB3: lte.simulations.platooner.eNodeBEdge {
             @display("p=462.3425,327.38126;is=l");
         }
 
