@@ -48,15 +48,6 @@ class ControllerService : public cSimpleModule{
     inet::L3Address destAddress_;
     inet::L3Address pastHost_;
 
-    static const int num_vehicles= 10; //par("num_vehicles").longValue();
-
-    double TmpAccHistVal[num_vehicles];
-    double TmpVelHistVal[num_vehicles];
-    double TmpSpaceParams[num_vehicles];
-    static double TmpAccCalcTime[num_vehicles][num_vehicles];
-    static double TmpAccParams[num_vehicles][num_vehicles];
-
-
     struct CarPacKey {
         //CarPacKey(int Car_ID,double packTime){}
         int Car_ID;
@@ -69,27 +60,23 @@ class ControllerService : public cSimpleModule{
             return false;
         }
     };
-
-
+    static bool blnFirstRun;
+    static std::map<int,std::map<int,double>> MapTmpAccCalcTime;
+    static std::map<int,std::map<int,double>> MapTmpAccParams;
     static std::vector<inet::L3Address> SendTo;
     static std::vector<inet::L3Address> SendFrom;
     static std::map<CarPacKey,UEcarPacket*> cPackQ;
     static std::map<int,int> UEPackGates;
     bool blnCoalese;
 
-    static SimTime packetQueueTime;
-    static double accParams[num_vehicles];
-    static double speedParams[num_vehicles];
-    static double spaceParams[num_vehicles];
-
-
-    static double velHistTime[num_vehicles];
-    static double velHistVal[num_vehicles];
-    static double pktReceived[num_vehicles];
-    static long lastPacketID[num_vehicles];
-
-    static double accHistVal[num_vehicles];
-    static double accCalcTime[num_vehicles];
+    static std::map<int,double> MapaccParams;
+    static std::map<int,double> MapspaceParams;
+    static std::map<int,double> MapvelHistTime;
+    static std::map<int,double> MapvelHistVal;
+    static std::map<int,double> MappktReceived;
+    static std::map<int,long> MaplastPacketID;
+    static std::map<int,double> MapaccHistVal;
+    static std::map<int,double> MapaccCalcTime;
 
     static double PL_Acc;
     static double PL_Vel;

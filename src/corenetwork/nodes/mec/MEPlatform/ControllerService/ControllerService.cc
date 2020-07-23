@@ -24,25 +24,20 @@
 Define_Module(ControllerService);
 
 std::map<ControllerService::CarPacKey,UEcarPacket*> ControllerService::cPackQ;
+std::map<int,std::map<int,double>> ControllerService::MapTmpAccCalcTime;
+bool ControllerService::blnFirstRun=false;
 
-double ControllerService::TmpAccCalcTime[num_vehicles][num_vehicles];
-double ControllerService::TmpAccParams[num_vehicles][num_vehicles];
-
-double ControllerService::accParams[num_vehicles];
-double ControllerService::speedParams[num_vehicles];
-double ControllerService::spaceParams[num_vehicles];
-
-
+std::map<int,std::map<int,double>> ControllerService::MapTmpAccParams;
+std::map<int,double> ControllerService::MapaccParams;
+std::map<int,double> ControllerService::MapspaceParams;
 std::vector<inet::L3Address> ControllerService::SendTo;
 std::vector<inet::L3Address> ControllerService::SendFrom;
-
-
-double ControllerService::velHistTime[num_vehicles];
-double ControllerService::velHistVal[num_vehicles];
-double ControllerService::pktReceived[num_vehicles];
-long ControllerService::lastPacketID[num_vehicles];
-double ControllerService::accHistVal[num_vehicles];
-double ControllerService::accCalcTime[num_vehicles];
+std::map<int,double> ControllerService::MapvelHistTime;
+std::map<int,double> ControllerService::MapvelHistVal;
+std::map<int,double> ControllerService::MappktReceived;
+std::map<int,long> ControllerService::MaplastPacketID;
+std::map<int,double> ControllerService::MapaccHistVal;
+std::map<int,double> ControllerService::MapaccCalcTime;
 
 double ControllerService::PL_Acc;
 double ControllerService::PL_Vel;
@@ -55,6 +50,26 @@ void ControllerService::initialize(int stage)
 
     if (stage != inet::INITSTAGE_APPLICATION_LAYER)
         return;
+    if(!blnFirstRun){
+        blnFirstRun=true;
+
+        for(int i=0;i<par("num_vehicles").intValue();i++){
+            MapaccParams[i]=0.0;
+            MapspaceParams[i]=0.0;
+            MapvelHistTime[i]=0.0;
+            MapvelHistVal[i]=0.0;
+            MappktReceived[i]=0.0;
+            MaplastPacketID[i]=0;
+            MapaccHistVal[i]=0.0;
+            MapaccCalcTime[i]=0.0;
+            for(int j=0;j<par("num_vehicles").intValue();j++){
+                MapTmpAccCalcTime[i][j]=0.0;
+                MapTmpAccParams[i][j]=0.0;
+            }
+        }
+    }
+
+
     // setting ControllerService gate sizes
     platoonLog_=par("platoonLogFile").stringValue();
     int maxMEApps = 0;
@@ -106,9 +121,9 @@ void ControllerService::handleMessage(cMessage *msg){
             EV << simTime() << " MEControllerApp::handler om cPackQ Size after Filter = [" << cPackQ.size() << "] \n";
 
             for(std::map<ControllerService::CarPacKey,UEcarPacket*>::iterator it=cPackQ.begin(); it!=cPackQ.end();++it){
-                double TmpAccHistVal[num_vehicles];
-                double TmpVelHistVal[num_vehicles];
-                double TmpSpaceParams[num_vehicles];
+                double TmpAccHistVal[par("num_vehicles").intValue()];
+                double TmpVelHistVal[par("num_vehicles").intValue()];
+                double TmpSpaceParams[par("num_vehicles").intValue()];
 
                 double acc_ahead = 0.00;double speed_ahead = 0.00;double timeDiff = 0.00;double accAT;
                 UEcarPacket* carPack = it->second;
@@ -131,13 +146,13 @@ void ControllerService::handleMessage(cMessage *msg){
                         cleanSendingMap(it);if(cPackQ.empty()) break;
                         continue;
                     }
-                    acc_ahead = accHistVal[currentCarID-1];
-                    speed_ahead = velHistVal[currentCarID-1];
+                    acc_ahead = MapaccHistVal[currentCarID-1];
+                    speed_ahead = MapvelHistVal[currentCarID-1];
 
                     timeDiff = simTime().dbl()-carPack->getReadTime();
                     if(timeDiff>0.00){
                         carSpeed = carSpeed + (timeDiff*carPack->getCarAcc());
-                        speed_ahead = speed_ahead+(acc_ahead*(simTime().dbl()-accCalcTime[currentCarID-1]));
+                        speed_ahead = speed_ahead+(acc_ahead*(simTime().dbl()-MapaccCalcTime[currentCarID-1]));
                         carSpace = carSpace + ((speed_ahead-carSpeed)*timeDiff);
                     }
 
@@ -153,34 +168,36 @@ void ControllerService::handleMessage(cMessage *msg){
                     if(now_U<-9.0) now_U = -9.0;//Ensure decceleration is not higher than max decceleration for vehicle type
                 }
 
-                accHistVal[currentCarID] = carPack->getCarAcc();//(carSpeed-velHistVal[carID])/(carPack->getReadTime()-(velHistTime[carID]));//carPack->getCarAcc();
-                velHistTime[currentCarID] = carPack->getReadTime();
+                MapaccHistVal[currentCarID] = carPack->getCarAcc();//(carSpeed-velHistVal[carID])/(carPack->getReadTime()-(velHistTime[carID]));//carPack->getCarAcc();
+                MapvelHistTime[currentCarID] = carPack->getReadTime();
 
-                velHistVal[currentCarID] = carSpeed;
-                spaceParams[currentCarID] = carSpace;
-                accCalcTime[currentCarID] = simTime().dbl();
-                accParams[currentCarID]= now_U;
+                MapvelHistVal[currentCarID] = carSpeed;
+                MapspaceParams[currentCarID] = carSpace;
+                MapaccCalcTime[currentCarID] = simTime().dbl();
+                MapaccParams[currentCarID]= now_U;
 
                 EV << simTime() << " MEControllerApp::handler om Car[" << currentCarID << "] @ simTime = " << carPack->getReadTime() << "\n";
                 EV << simTime() << " MEControllerApp::handler om Car[" << currentCarID << "] acc_ahead = " << acc_ahead << ", speed_ahead = " << speed_ahead << ", carSpeed = " << carSpeed << ", PL_Vel = " << PL_Vel << ", carSpace = " << carSpace <<"\n";
                 EV << simTime() << " MEControllerApp::handler om Car[" << currentCarID << "] Now_U = " << now_U << "\n";
 
                 for(int i=0;i<SendTo.size();i++){
-                    TmpAccHistVal[i] = accHistVal[i];
-                    TmpVelHistVal[i] = velHistVal[i];
-                    TmpSpaceParams[i] = spaceParams[i];
+                    TmpAccHistVal[i] = MapaccHistVal[i];
+                    TmpVelHistVal[i] = MapvelHistVal[i];
+                    TmpSpaceParams[i] = MapspaceParams[i];
 
-                    TmpAccCalcTime[currentCarID][i] = accCalcTime[i];
-                    TmpAccParams[currentCarID][i]= accParams[i];
+                    MapTmpAccCalcTime[currentCarID][i] = MapaccCalcTime[i];
+                    MapTmpAccParams[currentCarID][i]= MapaccParams[i];
+
                 }
 
                 for(int k=currentCarID+1;k<SendTo.size();k++){
                     acc_ahead = TmpAccHistVal[k-1];
                     speed_ahead = TmpVelHistVal[k-1];
-                    timeDiff = simTime().dbl()-TmpAccCalcTime[currentCarID][k];
+                    //timeDiff = simTime().dbl()-TmpAccCalcTime[currentCarID][k];
+                    timeDiff = simTime().dbl()-MapTmpAccCalcTime[currentCarID][k];
 
                     carSpeed = TmpVelHistVal[k] + (timeDiff*TmpAccHistVal[k]);
-                    speed_ahead = speed_ahead+(acc_ahead*(simTime().dbl()-TmpAccCalcTime[currentCarID][k-1]));
+                    speed_ahead = speed_ahead+(acc_ahead*(simTime().dbl()-MapTmpAccCalcTime[currentCarID][k-1]));
                     carSpace = TmpSpaceParams[k] + ((speed_ahead-carSpeed)*timeDiff);
 
                     accAT=(alpha1*acc_ahead)+(alpha2*PL_Acc)+(alpha3*(carSpeed-speed_ahead))+(alpha4*(carSpeed-PL_Vel))+(alpha5*(platoon_gap-carSpace));
@@ -191,13 +208,13 @@ void ControllerService::handleMessage(cMessage *msg){
                     TmpAccHistVal[k] = accAT;
                     TmpVelHistVal[k] = carSpeed;
                     TmpSpaceParams[k] = carSpace;
-                    TmpAccCalcTime[currentCarID][k] = simTime().dbl();
-                    TmpAccParams[currentCarID][k] = accAT;
+                    MapTmpAccCalcTime[currentCarID][k] = simTime().dbl();
+                    MapTmpAccParams[currentCarID][k] = accAT;
 
-                    if((simTime().dbl()-accCalcTime[k])>3.0){//Substitute old values if last node communication was too long ago
-                        accHistVal[k]=accAT;
-                        accCalcTime[k]=simTime().dbl();
-                        velHistVal[k]=carSpeed;
+                    if((simTime().dbl()-MapaccCalcTime[k])>3.0){//Substitute old values if last node communication was too long ago
+                        MapaccHistVal[k]=accAT;
+                        MapaccCalcTime[k]=simTime().dbl();
+                        MapvelHistVal[k]=carSpeed;
                     }
                 }
                 if(!blnCoalese){
@@ -254,8 +271,8 @@ void ControllerService::handleMessage(cMessage *msg){
         EV << "MEControllerApp::handleMessage - for Car[" << carPktTmp->getCarID() << "] Frame-ID = " << carPktTmp->getIDframe() << " @ " << simTime().dbl() << endl;
         if((simTime().dbl()-carPktTmp->getReadTime())<3){
             ControllerService::CarPacKey cpkt = {static_cast<int>(carPktTmp->getCarID()),carPktTmp->getReadTime()};
-            lastPacketID[carPktTmp->getCarID()] = carPktTmp->getIDframe();
-            pktReceived[carPktTmp->getCarID()] = simTime().dbl();
+            MaplastPacketID[carPktTmp->getCarID()] = carPktTmp->getIDframe();
+            MappktReceived[carPktTmp->getCarID()] = simTime().dbl();
             cPackQ[cpkt] = carPktTmp;
 
             /************************* CAT's MEAO ***********************/
@@ -344,10 +361,10 @@ void ControllerService::sendControlPacket(int CarPos,int sendIndex){
     EV << simTime() << " ControllerService::sendControlPacket sending to " << SendTo[CarPos].str().c_str() << endl;
     packet->setType(INFO_MEAPP);
     packet->setCarID(CarPos);
-    packet->setCtrlAcc(accParams[CarPos]);
-    packet->setReadTime(pktReceived[CarPos]);
-    packet->setFrameID(lastPacketID[CarPos]);
-    EV << simTime() << " ControllerService::sendControlPacket sending acceleration for Car[" << CarPos << "] @ "<< SendTo[CarPos] << "  value = " << accParams[CarPos] <<"\n";
+    packet->setCtrlAcc(MapaccParams[CarPos]);
+    packet->setReadTime(MappktReceived[CarPos]);
+    packet->setFrameID(MaplastPacketID[CarPos]);
+    EV << simTime() << " ControllerService::sendControlPacket sending acceleration for Car[" << CarPos << "] @ "<< SendTo[CarPos] << "  value = " << MapaccParams[CarPos] <<"\n";
 
     try{
         send(packet, "meAppOut", sendIndex);
@@ -364,13 +381,13 @@ void ControllerService::sendControlPacket(int CarPos,int sendIndex){
         packet->setCarID(j);
         packet->setSourceAddress(SendFrom[j].str().c_str());
         packet->setDestinationAddress(SendTo[j].str().c_str());
-        packet->setCtrlAcc(TmpAccParams[CarPos][j]);
+        packet->setCtrlAcc(MapTmpAccParams[CarPos][j]);
         packet->setReadTime(0);
         packet->setFrameID(-1);
         //packet->setMEModuleName("MEControllerApp");
         //packet->setRequiredService("ControllerService");
         packet->setType(INFO_MEAPP);
-        EV << simTime() << " ControllerService::sendControlPacket Cascading to Car[" << j << "] @ "<< SendTo[j] << "  value = " << TmpAccParams[CarPos][j] <<"\n";
+        EV << simTime() << " ControllerService::sendControlPacket Cascading to Car[" << j << "] @ "<< SendTo[j] << "  value = " << MapTmpAccParams[CarPos][j] <<"\n";
         try{
             if(!(gate("meAppOut", sendIndex)->isConnected())){
                 send(packet, "meAppOut", sendIndex);
