@@ -29,6 +29,9 @@ simple ControllerService like IMEService
 		int num_vehicles = default(10);
 		double lambda = default(0.1);
 		double wanted_Speed = default(30.0);
+		double maxAcceleration = default(2.5);
+		double maxDecceleration = default(9.0);
+		double StartSafetyCheckAt = default(num_vehicles*2.0);
         @display("i=block/source");
     gates:
         input meAppIn[];

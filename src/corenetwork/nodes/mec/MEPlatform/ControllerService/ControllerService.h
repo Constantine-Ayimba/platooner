@@ -63,6 +63,10 @@ class ControllerService : public cSimpleModule{
     static bool blnFirstRun;
     static std::map<int,std::map<int,double>> MapTmpAccCalcTime;
     static std::map<int,std::map<int,double>> MapTmpAccParams;
+
+    static double sumRTT_;
+    static int RTT_counter_;
+
     static std::vector<inet::L3Address> SendTo;
     static std::vector<inet::L3Address> SendFrom;
     static std::map<CarPacKey,UEcarPacket*> cPackQ;
@@ -78,6 +82,9 @@ class ControllerService : public cSimpleModule{
     static std::map<int,double> MapaccHistVal;
     static std::map<int,double> MapaccCalcTime;
 
+    static bool blnSafetyCarAlert;
+    static int SafetyCarIndex;
+
     static double PL_Acc;
     static double PL_Vel;
 
@@ -92,6 +99,7 @@ class ControllerService : public cSimpleModule{
     double wanted_Speed;
 
     void initTraffic();
+    void initContext();
 
     void sendControlPacket(int CarPos,int sendIndex);
     void filterSendingMap(std::map<CarPacKey,UEcarPacket*> &mMapper);
@@ -101,6 +109,11 @@ class ControllerService : public cSimpleModule{
         virtual int numInitStages() const { return inet::NUM_INIT_STAGES; }
         virtual void initialize(int stage);
         virtual void handleMessage(cMessage *msg);
+        virtual void handleIncomingReport(cMessage *msg);
+        virtual void handleStartService(cMessage *msg);
+        virtual void handleControlDirectives(cMessage *msg);
+        virtual void runSafetyService(int CarPos,SimTime runThisAt,int gateIndex);
+        virtual void sendSafetyPacket(int CarPos,int sendIndex,double deccelerateAt);
         virtual void writeLog(const std::string strLog);
 
         // output vectors for mobility stats

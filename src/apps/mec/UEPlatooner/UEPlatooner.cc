@@ -145,7 +145,7 @@ void UEPlatooner::handleMessage(cMessage *msg){
             if(ctrlPack->getFrameID()!=-1){
                 EV << simTime() << " UEPlatooner::handleCtrlMsg for Car[" << ctrlPack->getCarID() << "] Frame-ID = " << ctrlPack->getFrameID() << " Served @ " << ctrlPack->getTimestamp() << endl;
             }
-            setAccelerationDirective(ctrlPack->getCtrlAcc(),ctrlPack->getReadTime(),ctrlPack->getCoalese());
+            setAccelerationDirective(ctrlPack->getCtrlAcc());
         }
     }else{
         MEAppPacket* mePkt = check_and_cast<MEAppPacket*>(msg);
@@ -167,7 +167,7 @@ void UEPlatooner::handleMessage(cMessage *msg){
     }
 }
 
-void UEPlatooner::setAccelerationDirective(const double accDirect,const double ctrlTime,const bool blnCoalese){
+void UEPlatooner::setAccelerationDirective(const double accDirect){
     if((int)HowFar==-1 && (int)RelVel==0){
         plexeTraciVehicle->setCruiseControlDesiredSpeed(accDirect);
     }else{

@@ -41,7 +41,7 @@ network Autopista
         double playgroundSizeY @unit(m); // y size of the area the nodes are in (in meters)
         double playgroundSizeZ @unit(m); // z size of the area the nodes are in (in meters)
         @display("bgb=1065.128,639.834");
-	
+
     submodules:
 
         routingRecorder: RoutingTableRecorder {
@@ -87,22 +87,22 @@ network Autopista
             @display("p=569.2425,138.97;is=s;i=device/server");
         }
         router: Router {
-            @display("p=521.1375,138.97;i=device/smallrouter;is=s");
+            @display("p=462.3425,138.97;i=device/smallrouter;is=s");
         }
 
         router2: Router {
-            @display("p=419.5825,138.97;i=device/smallrouter;is=s");
+            @display("p=370.14124,138.97;i=device/smallrouter;is=s");
         }
 
         pgw: PgwStandardSimplified {
             nodeType = "PGW";
-            @display("p=462.3425,52.11375");
+            @display("p=419.5825,54.78625");
         }
         eNodeB1: lte.simulations.platooner.eNodeBEdge {
-            @display("p=740.2825,169.70375;is=l");
+            @display("p=728.2562,169.70375;is=l");
         }
         eNodeB2: lte.simulations.platooner.eNodeBEdge {
-            @display("p=167.03125,169.70375;is=l");
+            @display("p=105.56375,169.70375;is=l");
         }
 
         plexe: PlexeManager {
@@ -110,13 +110,13 @@ network Autopista
         }
 		 //# MEC module
         meHost1: MEHost {
-            @display("p=740.2825,90.865;is=s");
+            @display("p=728.2562,90.865;is=s");
         }
         meHost2: MEHost {
-            @display("p=167.03125,90.865;is=s");
+            @display("p=105.56375,90.865;is=s");
         }
         router3: Router {
-            @display("p=283.285,90.865;i=device/smallrouter;is=s");
+            @display("p=217.80875,90.865;i=device/smallrouter;is=s");
         }
 
         router4: Router {
@@ -124,14 +124,14 @@ network Autopista
         }
 
         eNodeB3: lte.simulations.platooner.eNodeBEdge {
-            @display("p=462.3425,327.38126;is=l");
+            @display("p=419.5825,320.7;is=l");
         }
 
         meHost3: MEHost {
-            @display("p=513.12,252.55125;is=s");
+            @display("p=471.69626,236.51625;is=s");
         }
         router5: Router {
-            @display("p=402.21124,252.55125;i=device/smallrouter;is=s");
+            @display("p=350.0975,236.51625;i=device/smallrouter;is=s");
         }
 
         //eNodeB4: lte.corenetwork.nodes.eNodeB {

@@ -94,7 +94,7 @@ class UEPlatooner : public cSimpleModule
     platooner::BasePositionHelper* positionHelper;
     virtual void logVehicleData(bool crashed = false);
     virtual void writeLog(const char * strLog);
-    virtual void setAccelerationDirective(const double accDirect,const double ctrlTime,const bool blnCoalese);
+    virtual void setAccelerationDirective(const double accDirect);
 
     // output vectors for mobility stats
     // id of the vehicle
