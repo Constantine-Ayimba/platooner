@@ -341,8 +341,12 @@ void ControllerService::handleIncomingReport(cMessage *msg){
 
         if(strlen(platoonLog_)>0){
             std::stringstream ss;
-            ss << carPktTmp->getReadTime() << "\t" << carPktTmp->getSourceAddress() << "\t" << carPktTmp->getDestinationAddress() << "\t" << carPktTmp->getCarSpeed() << "\t" << carPktTmp->getCarAcc() << "\t" << carPktTmp->getHowFar();
-            writeLog(ss.str());
+            try{
+                ss << carPktTmp->getReadTime() << "\t" << inet::L3AddressResolver().resolve(carPktTmp->getSourceAddress()) << "\t" << inet::L3AddressResolver().resolve(carPktTmp->getDestinationAddress()) << "\t" << carPktTmp->getCarSpeed() << "\t" << carPktTmp->getCarAcc() << "\t" << carPktTmp->getHowFar();
+                writeLog(ss.str());
+            }catch(...){
+                EV << simTime() << " Error on exiting car" << endl;
+            }
         }
 
         //***********************************************************/
