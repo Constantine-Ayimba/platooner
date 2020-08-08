@@ -29,6 +29,8 @@ void MEControllerApp::initialize(int stage)
 
     EV << "MEControllerApp::initialize sending initialization message for " << par("ueSimbolicAddress").stringValue() << endl;
 
+
+
     startUp* pktService = new startUp("startUp");
     pktService->setUeSimbolicAddress((char*)par("ueSimbolicAddress").stringValue());
     pktService->setMeHostSimbolicAddress((char*)par("meHostSimbolicAddress").stringValue());
@@ -36,11 +38,13 @@ void MEControllerApp::initialize(int stage)
     pktService->setMEModuleName("MEControllerApp");
     pktService->setRequiredService("ControllerService");
     send(pktService, "mePlatformOut");
+
 }
 
 void MEControllerApp::finish(){
     //SEND UP to Controller Service to halt messages with old mecHost as sendFrom
     /*******************/
+    blnFirstRun_=false;
     if(gate("mePlatformOut")->isConnected()){
         startUp* pktService = new startUp("shutDown");
         pktService->setUeSimbolicAddress((char*)par("ueSimbolicAddress").stringValue());
@@ -69,7 +73,13 @@ void MEControllerApp::handleProcDelay(cMessage *msg){
     int intDelay=(int)(par("MecHostDelay").doubleValue()*1000);
     EV << " MEControllerApp::handleUEAppINFO - Upstream delayed by " << intDelay << " milliseconds \n";
     if(simTime().dbl()>timeSinceLastMsg_.dbl()) timeSinceLastMsg_ = simTime();
-    timeSinceLastMsg_=timeSinceLastMsg_+SimTime(intDelay, SIMTIME_MS);
+    timeSinceLastMsg_+=SimTime(intDelay, SIMTIME_MS);
+    if(!blnFirstRun_){
+        blnFirstRun_=true;
+        intDelay=(int)(par("MigrationDelay").doubleValue()*1000);
+        EV << " MEControllerApp::handleUEAppINFO - startUp delayed by Migration Time " << intDelay << " milliseconds \n";
+        timeSinceLastMsg_+=SimTime(intDelay, SIMTIME_MS);
+    }
     scheduleAt(timeSinceLastMsg_,msg);
 }
 

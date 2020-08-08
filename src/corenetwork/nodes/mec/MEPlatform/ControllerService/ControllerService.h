@@ -70,6 +70,7 @@ class ControllerService : public cSimpleModule{
     static std::vector<inet::L3Address> SendTo;
     static std::vector<inet::L3Address> SendFrom;
     static std::map<CarPacKey,UEcarPacket*> cPackQ;
+    static std::map<CarPacKey,simtime_t> arrivedAt;
     static std::map<int,int> UEPackGates;
     bool blnCoalese;
 

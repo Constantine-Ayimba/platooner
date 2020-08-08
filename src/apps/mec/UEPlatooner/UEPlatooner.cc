@@ -18,6 +18,8 @@
 #include <mutex>
 #include <condition_variable>
 
+#include <random>
+
 #include <fcntl.h>
 #include <ext/stdio_filebuf.h>
 
@@ -363,9 +365,10 @@ void UEPlatooner::TaHandOmAckStopMEControllerApp(MEAppPacket* pkt){
 
 void UEPlatooner::sendCarPacket(){
     strWhatsInStore=readMecHost();
-    if(strlen(strWhatsInStore)==0){
+    while(strlen(strWhatsInStore)==0){
         writeLog((char*)"strWhatsInStore Empty");
-        strWhatsInStore=pastDestSymbolicAddress;
+        std::this_thread::sleep_for(std::chrono::milliseconds((rand() % 3) + 1));
+        strWhatsInStore=readMecHost();
     }
 
     if(strcmp (destSymbolicAddress,strWhatsInStore) != 0){

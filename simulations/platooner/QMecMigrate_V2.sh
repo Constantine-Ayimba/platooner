@@ -1,4 +1,5 @@
 #!/usr/bin/python
+
 from socket import AF_INET, socket, SOCK_STREAM
 from threading import Thread
 from subprocess import call
@@ -22,20 +23,19 @@ if len(sys.argv) >1:
 
 gamma = 0.8
 alpha = 0.2
-beta = -0.001 # -0.01
-theta = 10.0 # 1.0
-Pb_max = 0.001
 
 SERVERS = {'meHost1.virtualisationInfrastructure':'192.168.0.77','meHost2.virtualisationInfrastructure':'192.168.0.81','meHost3.virtualisationInfrastructure':'192.168.0.85'}
 Max_VM = len(SERVERS)
 
-Max_Range = 5 #Action space
+Max_Range = 11 #Action space
 action_arr=range(-int(math.floor(Max_Range/2.0)),int(math.ceil(Max_Range/2.0)))
 visit_Lim = Max_Range*10;
 epsilon_min = 0.0
 epsilon = 1.0
 
-T_Lim=0.09 #max average delay in Seconds
+T_Lim=0.09 #max average proc delay in Seconds
+T_Tol = 1.0 #Max tolerable communication delay
+
 d_lambda=5
 d_tol=0.05*d_lambda
 w_eps=-0.5
@@ -46,68 +46,94 @@ FNULL = open(os.devnull, 'w')
 K_Count = 0
 
 
-if os.path.isfile("Q_MecMigrate_V1_Policy"):
-	fleNme = 'Q_MecMigrate_V1_Policy'
+if os.path.isfile("QMecMigrate_V2_Policy"):
+	fleNme = 'QMecMigrate_V2_Policy'
 	fleIn = open(r''+fleNme+'', 'rb')
 	df_QDF = pickle.load(fleIn)
 	fleIn.close()
 else:
 	list_all = []
-	for k in range(0,Max_Range):
+	for k in range(0,(10*10)): #Number of GammaN, GammaP coordinates [Bubble]
 		lista = []
-		for x in range(0,Max_Range):
-			lista.append([np.zeros((5,5)),np.zeros((5,5))])		
+		for x in range(0,Max_Range): #Tolerable communication delay ratios [Card in Bubble]
+			lista.append([np.zeros((5,5)),np.zeros((5,5))]) # Ping App delay ratios [Cell in Card]
 		list_all.append(lista)
 	df_QDF = pd.DataFrame(data=list_all)
 
+
+if os.path.isfile("MecMigrateLog") or os.path.isfile("MecPlatoonLog") :
+	call("./startLog.sh",shell=True)
+	print('Rewriting history...')
 	
 LastSim = 0.0
 
 T_ref=0
+T_ref_b4 = 0
+
+ComD=0
 r_x = 0
 while True:
 	if K_Count%10 == 0:
-		fleNme = 'Q_MecMigrate_V1_Policy'
+		fleNme = 'QMecMigrate_V2_Policy'
 		fleOut = open(r''+fleNme+'', 'wb')
 		pickle.dump(df_QDF, fleOut)
 		fleOut.close()
 
 	K_Count += 1
 	
-	while True:
-		currTime=0
+	timeOutCounter=0
+	strLastQ=""
+	timeLastCheck=0
+	while True:		
+		currTime = 0
 		try:
 			strQ=check_output(['./getLastSim.sh']).strip()
-		except subprocess.CalledProcessError as e:
-			strQ=""
+			if len(strQ)>0:
+				currTime=int(float(strQ))								
+		except:			
+			print('Error reading Timestamp')
 		
-		if len(strQ)>0:
-			currTime=int(float(strQ))
-			
-			
+		if timeLastCheck!=currTime:
+			timeLastCheck=currTime
+			timeOutCounter=0
+		else:
+			timeOutCounter+=1
+			time.sleep(0.1)
+		
 		if (currTime-LastSim) < 0:
 			LastSim=0
+		
+		if (currTime-LastSim) == 0:
+			timeOutCounter+=1
+			time.sleep(0.1)			
 		elif (currTime-LastSim) >= 30:
-			LastSim=currTime
+			LastSim=currTime		
 			break
 		else:
-			time.sleep(0.01)
+			time.sleep(0.1)
+			
+		if timeOutCounter>100:
+			print('LastSim =' + str(LastSim))
+			exit()	
 	
-	#Pick container box
+	strMecHostAddress=""
 	if K_Count > 1:
 		strMecHostAddress=SERVERS[check_output(['./getServingMEC.sh']).strip()]
-		T_avg=float(check_output(['./getCurrentRef.sh',str(LastSim),strMecHostAddress]).strip())
-		T_ref=int(math.floor((round((T_avg/T_Lim),3)*1000)/200)) #Max_Range=5
-
-	if T_ref>=Max_Range:
-		T_ref = Max_Range-1
-	#print("T_ref = " + str(T_ref) + " @ " + str(strTimeStamp))
+		T_avg=float(check_output(['./getCurrentRef.sh',str(LastSim),strMecHostAddress]).strip().split()[0])
+		T_ref=int(math.floor((round((T_avg/T_Lim),3)*1000)/200)) #
+		ComD_avg=float(check_output(['./getCurrentRef.sh',str(LastSim),strMecHostAddress]).strip().split()[1])
+		ComD=int(math.floor((round((ComD_avg/T_Tol),3)*1000)/100)) #
+	
+	if T_ref>=4:
+		T_ref = 4
+	if ComD>=10:
+		ComD = 10
 	
 	mec_list=[]
 	Tavg_list=[]
 	
 	for mecHost in check_output(['./getPlacementOptions.sh',str(LastSim)]).strip().split('\n'):
-		if float(mecHost.split()[1]) < T_Lim:
+		if float(mecHost.split()[1]) < T_Tol:
 			mec_list.append(mecHost.split()[0])
 			Tavg_list.append(float(mecHost.split()[1]))
 		
@@ -118,33 +144,45 @@ while True:
 	print("LastSim: " + str(LastSim) + " d_lambda: " + str(d_lambda))
 	Gammas=check_output(['./getGammas.sh',str(LastSim),str(d_lambda)]).strip().split()
 	
-	sa_b4 = int(math.floor((round(float(Gammas[0]),3)*1000)/200))
-	sa_after = int(math.floor((round(float(Gammas[1]),3)*1000)/200))
+	GammaN = int(math.floor((round(float(Gammas[0]),3)*1000)/100))
+	GammaP = int(math.floor((round(float(Gammas[1]),3)*1000)/100))
+	
+	if GammaN == 10: 
+		GammaN=9
 		
+	if GammaP == 10: 
+		GammaP=9
+	
+	PosRef=GammaN+((1000/100)*GammaP)  # Get Bubble
+	
 	if K_Count > intStartAt:
 		#REWARD PROCESS
 		R_eps=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda)]).strip().split()[0])*w_eps
 		R_oga=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda)]).strip().split()[1])*w_oga
 		R_0=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda)]).strip().split()[2])*w_0
 		
-		r_x=R_eps+R_oga+R_0
+		R_net=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda)]).strip().split()[3])
 		
-		nCount = float(df_QDF.loc[T_ref_b4][T_ref][1][sa_b4_b4][sa_b4])
-		df_QDF.loc[T_ref_b4][T_ref][1][sa_b4_b4][sa_b4] = (nCount+1.0)
+		r_x=R_eps+R_oga+R_0+R_net
+		
+		nCount = float(df_QDF.loc[PosRef_b4][ComD_b4][1][T_ref_b4][T_ref])
+		df_QDF.loc[PosRef_b4][ComD_b4][1][T_ref_b4][T_ref] = (nCount+1.0)
 
-		r_prime = r_x + gamma*(df_QDF.loc[T_ref][T_ref][0][sa_b4][sa_after])
+		r_prime = r_x + gamma*(df_QDF.loc[PosRef][ComD][0][T_ref][T_ref])
 
 		#UPDATE the right card in the correct box
-		df_QDF.loc[T_ref_b4][T_ref][0][sa_b4_b4][sa_b4] = round(((r_prime-df_QDF.loc[T_ref_b4][T_ref][0][sa_b4_b4][sa_b4])/(nCount+1.0))+((nCount/(nCount+1.0))*(df_QDF.loc[T_ref_b4][T_ref][0][sa_b4_b4][sa_b4])),4)
+		df_QDF.loc[PosRef_b4][ComD_b4][0][T_ref_b4][T_ref] = round(((r_prime-df_QDF.loc[PosRef_b4][ComD_b4][0][T_ref_b4][T_ref])/(nCount+1.0))+((nCount/(nCount+1.0))*(df_QDF.loc[PosRef_b4][ComD_b4][0][T_ref_b4][T_ref] )),4)
 		
-		print("{T_ref},sa_b4,sa_after = {" + str(T_ref) + "}," + str(sa_b4) + "," + str(sa_after))
+		print("{PosRef},T_ref_b4,T_ref = {" + str(PosRef) + "}," + str(T_ref_b4) + "," + str(T_ref))
 	
 	print("This is Sundowners \n") 
 	print SUN_DOWNERS
 	x_sum = 0
 	for x in SUN_DOWNERS:
-		y=int(math.floor((round((float(SUN_DOWNERS[x])/T_Lim),3)*1000)/200))
-		x_sum += df_QDF.loc[T_ref][y][1][sa_b4][sa_after]
+		y=int(math.floor((round((float(SUN_DOWNERS[x])/T_Tol),3)*1000)/100))
+		if y>=10:
+			y = 10
+		x_sum += df_QDF.loc[PosRef][y][1][T_ref_b4][T_ref]
 
 	prev_epsilon = epsilon
 	epsilon = 1-(x_sum/(visit_Lim+0.0))
@@ -166,27 +204,33 @@ while True:
 			max_reward=-1000.00
 			intIndex=0
 			for x in SUN_DOWNERS:
-				y=int(math.floor((round((float(SUN_DOWNERS[x])/T_Lim),3)*1000)/200))				
-				if df_QDF.loc[T_ref][y][0][sa_b4][sa_after] > max_reward:
+				y=int(math.floor((round((float(SUN_DOWNERS[x])/T_Tol),3)*1000)/100))
+				if y>=10:
+					y = 10				
+				if df_QDF.loc[PosRef][y][0][T_ref_b4][T_ref] > max_reward:
 					pickAct = intIndex
-					max_reward = df_QDF.loc[T_ref][y][0][sa_b4][sa_after]
+					max_reward = df_QDF.loc[PosRef][y][0][T_ref_b4][T_ref] 
 				intIndex=intIndex+1
 			print("Acting GREEDILY pickAct = " + str(pickAct))
-			#call("echo " + currTime + " " + str(sa_b4) + " " + str(sa_after) + " " + str(T_ref) + " " + str(act_now[pickAct]) + " >> " + str(datetime.datetime.now().strftime ("%Y%m%d")) + "_MANOQ_PolMon",shell=True)
+			#call("echo " + currTime + " " + str(GammaN) + " " + str(GammaP) + " " + str(T_ref) + " " + str(act_now[pickAct]) + " >> " + str(datetime.datetime.now().strftime ("%Y%m%d")) + "_MANOQ_PolMon",shell=True)
 	else:
 		x_act = np.zeros(len(SUN_DOWNERS))
 		
 		#WEIGHTED FAIR EXPLORATION
 		abs_sum = 0.0
 		for x in SUN_DOWNERS:
-			y=int(math.floor((round((float(SUN_DOWNERS[x])/T_Lim),3)*1000)/200))
-			abs_sum += abs(df_QDF.loc[T_ref][y][0][sa_b4][sa_after])
+			y=int(math.floor((round((float(SUN_DOWNERS[x])/T_Tol),3)*1000)/100))
+			if y>=10:
+				y = 10	
+			abs_sum += abs(df_QDF.loc[PosRef][y][0][T_ref_b4][T_ref])
 
 		intIndex=0
 		if x_sum  > 0:
 			for x in SUN_DOWNERS:
-				y=int(math.floor((round((float(SUN_DOWNERS[x])/T_Lim),3)*1000)/200))
-				x_act[intIndex] = (1-np.tanh((df_QDF.loc[T_ref][y][1][sa_b4][sa_after]/x_sum)))*((df_QDF.loc[T_ref][y][0][sa_b4][sa_after])+abs_sum)				
+				y=int(math.floor((round((float(SUN_DOWNERS[x])/T_Tol),3)*1000)/100))
+				if y>=10:
+					y = 10	
+				x_act[intIndex] = (1-np.tanh((df_QDF.loc[PosRef][y][1][T_ref_b4][T_ref]/x_sum)))*((df_QDF.loc[PosRef][y][0][T_ref_b4][T_ref])+abs_sum)				
 				intIndex=intIndex+1
 
 			print str(x_act)
@@ -201,23 +245,23 @@ while True:
 	Elegi_MEC_Address=[k for i,k in enumerate(SUN_DOWNERS,1)][pickAct]	
 	Elegi_MEC_Host=SERVERS.keys()[list(SERVERS.values()).index(Elegi_MEC_Address)]
 	
-	print("Elected MEC Host = " + str(Elegi_MEC_Host))
+	print("Elected MEC Host = " + str(Elegi_MEC_Address))
 	
 	#Commit Change to OMNET Simulation
 	call("echo " + Elegi_MEC_Host + " > quo_MecHost.tmp; ./writeBack.sh ",shell=True)
-		
-	#call("echo " + strTimeStamp + " " + str(sa_b4) + " " + str(sa_after) + " " + str(T_ref) + " " + str(act_now[pickAct]) + " >> " + str(datetime.datetime.now().strftime ("%Y%m%d")) + "_MANOQ_AllMon",shell=True)
+	#if strMecHostAddress != Elegi_MEC_Address:
+	call("echo " + str(currTime) + " " + Elegi_MEC_Host + " " + str(T_ref)  + " " + str(GammaN)  + " " + str(GammaP)  + " " + str(eps_act) + " " + str(epsilon) + " >> MovedMecHosts",shell=True)
 
 	#print(strDamper+"callAct = " + str(callAct))
 	sys.stdout.flush()
 
 	#Save priors, form coordinates of Q(S,A)
 	T_ref_b4 = T_ref
-
-	#Save third in line blocking for different traffic rate training
-	sa_b4_b4 = sa_b4
-	sa_b4 = sa_after
+	ComD_b4 = ComD
+	
+	PosRef_b4=PosRef
+	
 	
 	sys.stdout.flush()
 
-	time.sleep(0.1)
+	time.sleep(3.0)

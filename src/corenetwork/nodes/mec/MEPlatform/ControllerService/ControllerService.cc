@@ -24,6 +24,7 @@
 Define_Module(ControllerService);
 
 std::map<ControllerService::CarPacKey,UEcarPacket*> ControllerService::cPackQ;
+std::map<ControllerService::CarPacKey,simtime_t> ControllerService::arrivedAt;
 std::map<int,std::map<int,double>> ControllerService::MapTmpAccCalcTime;
 bool ControllerService::blnFirstRun=false;
 bool ControllerService::blnSafetyCarAlert=false;
@@ -109,6 +110,7 @@ void ControllerService::handleMessage(cMessage *msg){
     EV << "ControllerService::handleMessage - \n";
     if (msg->isSelfMessage()){
         if (!strcmp(msg->getName(), "ControlData") && cPackQ.size()>0){
+            EV << "ControllerService::handleMessage calling handleControlDirectives" << endl;
             handleControlDirectives(msg);
         }else if(!strcmp(msg->getName(), "ctrlData")){
             Serv_ctrlData*  ctrlDatapack = check_and_cast<Serv_ctrlData*>(msg);
@@ -154,8 +156,8 @@ void ControllerService::handleControlDirectives(cMessage *msg){
     double alpha4 = -(c1*omega*(eta + sqrt(eta*eta-1)));
     double alpha3 = -((2*eta-(c1*(eta + sqrt(eta*eta-1))))*omega);
 
-    int breakAT;bool blnCoalese=true;int currentCarID;int waitCounter=0;
-    double carSpace;double carSpeed;simtime_t runAT = simTime();double TransAvg=0;
+    int breakAT;bool blnCoalese=true;int currentCarID;int waitCounter=0;int urLLCs=0;
+    double carSpace;double carSpeed;simtime_t runAT = simTime();double TransAvg=0;char * strDelivery;
     std::list< std::map<CarPacKey,UEcarPacket*>::iterator> iteratorList;
 
     filterSendingMap(cPackQ);
@@ -264,17 +266,37 @@ void ControllerService::handleControlDirectives(cMessage *msg){
             //    MapvelHistVal[k]=carSpeed;
             //}
         }
-        if(!blnCoalese){
-            runAT = runAT + SimTime(0, SIMTIME_MS);
-            EV << simTime() << " ControllerService::handleControlDirectives Car[" << currentCarID << "] URLLC delivery \n";
-        }else{
-            runAT = runAT + SimTime(10, SIMTIME_MS);
-        }
         Serv_ctrlData* ctrlD=new Serv_ctrlData("ctrlData");
         ctrlD->setCarID(currentCarID);ctrlD->setReadTime(carPack->getReadTime());
         ctrlD->setArrivalGate(carPack->getArrivalGate()->getIndex());
-        scheduleAt(runAT, ctrlD);
+
+        if(!blnCoalese){
+            scheduleAt(simTime() + SimTime((urLLCs*7), SIMTIME_MS), ctrlD);
+            urLLCs++;strDelivery=(char*)"1";
+            EV << simTime() << " ControllerService::handleControlDirectives Car[" << currentCarID << "] URLLC delivery \n";
+        }else{
+            runAT = runAT + SimTime(10, SIMTIME_MS);
+            scheduleAt(runAT, ctrlD);
+            strDelivery=(char*)"0";
+        }
         blnCoalese=true;
+
+        //************************* CAT's MEAO ***********************/
+        ControllerService::CarPacKey cpkt = {static_cast<int>(carPack->getCarID()),carPack->getReadTime()};
+
+        EV << "ControllerService::handleControlDirectives platoonLog_ File = " << platoonLog_ << endl;
+        if(strlen(platoonLog_)>0){
+            std::stringstream ss;
+            try{
+                ss << arrivedAt[cpkt] << "\t" << carPack->getReadTime() << "\t" << inet::L3AddressResolver().resolve(carPack->getSourceAddress()) << "\t" << inet::L3AddressResolver().resolve(carPack->getDestinationAddress()) << "\t" << carPack->getCarSpeed() << "\t" << carPack->getCarAcc() << "\t" << carPack->getHowFar() << "\t" << strDelivery;
+                writeLog(ss.str());
+                arrivedAt.erase(arrivedAt.find(cpkt));
+            }catch(...){
+                EV << simTime() << " Error on exiting car" << endl;
+            }
+        }
+
+        //***********************************************************/
         cleanSendingMap(it);if(cPackQ.empty()) break;
     }
     sumRTT_=0;
@@ -333,23 +355,10 @@ void ControllerService::handleIncomingReport(cMessage *msg){
         MaplastPacketID[carPktTmp->getCarID()] = carPktTmp->getIDframe();
         MappktReceived[carPktTmp->getCarID()] = simTime().dbl();
         cPackQ[cpkt] = carPktTmp;
+        arrivedAt[cpkt] = simTime();
 
         sumRTT_=sumRTT_ + simTime().dbl()-carPktTmp->getReadTime();
         RTT_counter_++;
-
-        //************************* CAT's MEAO ***********************/
-
-        if(strlen(platoonLog_)>0){
-            std::stringstream ss;
-            try{
-                ss << carPktTmp->getReadTime() << "\t" << inet::L3AddressResolver().resolve(carPktTmp->getSourceAddress()) << "\t" << inet::L3AddressResolver().resolve(carPktTmp->getDestinationAddress()) << "\t" << carPktTmp->getCarSpeed() << "\t" << carPktTmp->getCarAcc() << "\t" << carPktTmp->getHowFar();
-                writeLog(ss.str());
-            }catch(...){
-                EV << simTime() << " Error on exiting car" << endl;
-            }
-        }
-
-        //***********************************************************/
 
         ControlData  = new cMessage("ControlData");
         EV << simTime() << " ControllerService::handleIncomingReport carPktTmp.CarID = [" << carPktTmp->getCarID() << "] packetTime = [" << carPktTmp->getReadTime() << "] \n";
@@ -362,14 +371,14 @@ void ControllerService::writeLog(const std::string strLog){
     strcpy(filename, platoonLog_);
     std::fstream appendFileToWorkWith;
     appendFileToWorkWith.open(filename, std::fstream::in | std::fstream::out | std::fstream::app);
-
+    EV << "Trying to Write This to file" << strLog << "\n";
     // If file does not exist, Create new file
     if(!appendFileToWorkWith){
         appendFileToWorkWith.open(filename,  std::fstream::in | std::fstream::out | std::fstream::trunc);
-        appendFileToWorkWith << simTime() << "\t" << strLog << "\n";
+        appendFileToWorkWith << strLog << "\n";
         appendFileToWorkWith.close();
     }else{
-        appendFileToWorkWith << simTime() << "\t" << strLog << "\n";
+        appendFileToWorkWith << strLog << "\n";
         appendFileToWorkWith.close();
     }
     return;
@@ -394,6 +403,7 @@ void ControllerService::filterSendingMap(std::map<ControllerService::CarPacKey,U
         firstCar = it->first;
     }
     while(!checkList.empty()){
+        arrivedAt.erase(arrivedAt.find(checkList.front()));
         mMapper.erase(mMapper.find(checkList.front()));
         checkList.pop_front();
     }

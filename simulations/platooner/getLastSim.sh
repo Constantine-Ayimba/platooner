@@ -1,8 +1,4 @@
 #!/bin/bash
-beginAgain(){ 
+if test -f MecMigrateLog; then
 	tail -1 MecMigrateLog | awk '{print $1}'
-}
-trap beginAgain 0
-error() {
-	exit 1
-}
+fi
