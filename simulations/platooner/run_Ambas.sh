@@ -1,8 +1,9 @@
 #!/bin/bash
 cd ~/src/platooner/simulations/platooner
 
-for i in {1..30}
+for i in {1..20}
 do
-	./Q_MecMigrate.sh 2 > Q_Migrate_Log 2>&1 &  ./run -f omnetpp.ini -c General -r 0 -u Cmdenv > platoon_run_$(date +'%s') 2>&1 &
-	sleep 600
+	#./QMecMigrate_V2.sh 2 > QMigrateLog 2>&1 &  ./run -f omnetpp.ini -c General -r 0 -u Cmdenv > platoon_run_$(date +'%s') 2>&1 &
+	./QMecMigrate_V3.sh 2 > QMigrateLog 2>&1 &  ./run -f omnetpp.ini -c General -r 0 -u Cmdenv > ../../simlogs/platoon_run_$(date +'%s') 2>&1 &
+	sleep 900
 done

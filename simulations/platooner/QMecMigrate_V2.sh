@@ -16,10 +16,20 @@ import os.path
 import subprocess
 import pickle
 
+def get_Card(dblRatio):
+	if dblRatio<= 0.5:
+		A=[abs(a-1/(1+math.exp(-20*(dblRatio-0.25)))) for a in [k/20.0 for k in range(0,20)]]
+		y=A.index(min(A))
+	else:
+		y=int(math.floor((round((dblRatio-0.5),3)*1000)/100)) + 20 
+	
+	if y>=25:
+		y = 25
+	return y
+
 intStartAt = 2
 if len(sys.argv) >1:
 	intStartAt = int(sys.argv[1])
-
 
 gamma = 0.8
 alpha = 0.2
@@ -27,7 +37,7 @@ alpha = 0.2
 SERVERS = {'meHost1.virtualisationInfrastructure':'192.168.0.77','meHost2.virtualisationInfrastructure':'192.168.0.81','meHost3.virtualisationInfrastructure':'192.168.0.85'}
 Max_VM = len(SERVERS)
 
-Max_Range = 11 #Action space
+Max_Range = 26 #Action space
 action_arr=range(-int(math.floor(Max_Range/2.0)),int(math.ceil(Max_Range/2.0)))
 visit_Lim = Max_Range*10;
 epsilon_min = 0.0
@@ -46,19 +56,27 @@ FNULL = open(os.devnull, 'w')
 K_Count = 0
 
 
+list_all = []
+for k in range(0,(10*10)): #Number of GammaN, GammaP coordinates [Bubble]
+	lista = []
+	for x in range(0,Max_Range): #Tolerable communication delay ratios [Card in Bubble]
+		lista.append([np.zeros((5,5)),np.zeros((5,5))]) # Ping App delay ratios [Cell in Card]
+	list_all.append(lista)
+df_QDF = pd.DataFrame(data=list_all)
+
 if os.path.isfile("QMecMigrate_V2_Policy"):
 	fleNme = 'QMecMigrate_V2_Policy'
 	fleIn = open(r''+fleNme+'', 'rb')
 	df_QDF = pickle.load(fleIn)
 	fleIn.close()
-else:
-	list_all = []
-	for k in range(0,(10*10)): #Number of GammaN, GammaP coordinates [Bubble]
-		lista = []
-		for x in range(0,Max_Range): #Tolerable communication delay ratios [Card in Bubble]
-			lista.append([np.zeros((5,5)),np.zeros((5,5))]) # Ping App delay ratios [Cell in Card]
-		list_all.append(lista)
-	df_QDF = pd.DataFrame(data=list_all)
+#else:
+#	list_all = []
+#	for k in range(0,(10*10)): #Number of GammaN, GammaP coordinates [Bubble]
+#		lista = []
+#		for x in range(0,Max_Range): #Tolerable communication delay ratios [Card in Bubble]
+#			lista.append([np.zeros((5,5)),np.zeros((5,5))]) # Ping App delay ratios [Cell in Card]
+#		list_all.append(lista)
+#	df_QDF = pd.DataFrame(data=list_all)
 
 
 if os.path.isfile("MecMigrateLog") or os.path.isfile("MecPlatoonLog") :
@@ -116,31 +134,39 @@ while True:
 			print('LastSim =' + str(LastSim))
 			exit()	
 	
-	strMecHostAddress=""
-	if K_Count > 1:
-		strMecHostAddress=SERVERS[check_output(['./getServingMEC.sh']).strip()]
-		T_avg=float(check_output(['./getCurrentRef.sh',str(LastSim),strMecHostAddress]).strip().split()[0])
-		T_ref=int(math.floor((round((T_avg/T_Lim),3)*1000)/200)) #
-		ComD_avg=float(check_output(['./getCurrentRef.sh',str(LastSim),strMecHostAddress]).strip().split()[1])
-		ComD=int(math.floor((round((ComD_avg/T_Tol),3)*1000)/100)) #
-	
-	if T_ref>=4:
-		T_ref = 4
-	if ComD>=10:
-		ComD = 10
-	
 	mec_list=[]
 	Tavg_list=[]
+	T_ref_list=[]
 	
 	for mecHost in check_output(['./getPlacementOptions.sh',str(LastSim)]).strip().split('\n'):
 		if float(mecHost.split()[1]) < T_Tol:
 			mec_list.append(mecHost.split()[0])
 			Tavg_list.append(float(mecHost.split()[1]))
-		
+			T_ref_list.append(float(mecHost.split()[2]))
 	SUN_DOWNERS = dict(zip(mec_list,Tavg_list))
 	SUN_DOWNERS = OrderedDict(sorted(SUN_DOWNERS.items(), key=lambda x: x[1]))
+	
+	SUN_UP = dict(zip(mec_list,T_ref_list))
+	SUN_UP = OrderedDict(sorted(SUN_UP.items(), key=lambda x: x[1]))
+	
 	sys.stdout.flush()
 	
+	strMecHostAddress=check_output(['./getServingMEC.sh']).strip()
+	if K_Count > 1:
+		while len(strMecHostAddress) == 0:			
+			sleep(0.01)
+			strMecHostAddress=check_output(['./getServingMEC.sh']).strip()
+			
+		strMecHostAddress=SERVERS[strMecHostAddress]
+		
+		T_avg=float(SUN_UP[strMecHostAddress])
+		T_ref=int(math.floor((round((T_avg/T_Lim),3)*1000)/200)) #
+		ComD_avg=float(SUN_DOWNERS[strMecHostAddress])
+		ComD=get_Card(ComD_avg/T_Tol) 
+		
+		if T_ref>=4:
+			T_ref = 4
+		
 	print("LastSim: " + str(LastSim) + " d_lambda: " + str(d_lambda))
 	Gammas=check_output(['./getGammas.sh',str(LastSim),str(d_lambda)]).strip().split()
 	
@@ -165,25 +191,24 @@ while True:
 		
 		r_x=R_eps+R_oga+R_0+R_net
 		
-		nCount = float(df_QDF.loc[PosRef_b4][ComD_b4][1][T_ref_b4][T_ref])
-		df_QDF.loc[PosRef_b4][ComD_b4][1][T_ref_b4][T_ref] = (nCount+1.0)
+		nCount = float(df_QDF.loc[PosRef_b4][ComD_b4][1][T_ref_b4_b4][T_ref_b4])
+		df_QDF.loc[PosRef_b4][ComD_b4][1][T_ref_b4_b4][T_ref_b4] = (nCount+1.0)
 
-		r_prime = r_x + gamma*(df_QDF.loc[PosRef][ComD][0][T_ref][T_ref])
+		r_prime = r_x + gamma*(df_QDF.loc[PosRef][ComD][0][T_ref_b4][T_ref])
 
 		#UPDATE the right card in the correct box
-		df_QDF.loc[PosRef_b4][ComD_b4][0][T_ref_b4][T_ref] = round(((r_prime-df_QDF.loc[PosRef_b4][ComD_b4][0][T_ref_b4][T_ref])/(nCount+1.0))+((nCount/(nCount+1.0))*(df_QDF.loc[PosRef_b4][ComD_b4][0][T_ref_b4][T_ref] )),4)
+		df_QDF.loc[PosRef_b4][ComD_b4][0][T_ref_b4_b4][T_ref_b4]= round(((r_prime-df_QDF.loc[PosRef_b4][ComD_b4][0][T_ref_b4_b4][T_ref_b4])/(nCount+1.0))+((nCount/(nCount+1.0))*(df_QDF.loc[PosRef_b4][ComD_b4][0][T_ref_b4_b4][T_ref_b4] )),4)
 		
-		print("{PosRef},T_ref_b4,T_ref = {" + str(PosRef) + "}," + str(T_ref_b4) + "," + str(T_ref))
+		print("df_QDF.loc["+str(PosRef_b4)+"]["+str(ComD_b4)+"][1]["+str(T_ref_b4_b4)+"]["+str(T_ref_b4) +"] = " + str(df_QDF.loc[PosRef_b4][ComD_b4][1][T_ref_b4_b4][T_ref_b4]))
+		print("{PosRef},ComD,T_ref_b4,T_ref = {" + str(PosRef) + "}," + str(ComD) + "," + str(T_ref_b4) + "," + str(T_ref))
 	
-	print("This is Sundowners \n") 
+	print("This is Sundowners...") 
 	print SUN_DOWNERS
 	x_sum = 0
-	for x in SUN_DOWNERS:
-		y=int(math.floor((round((float(SUN_DOWNERS[x])/T_Tol),3)*1000)/100))
-		if y>=10:
-			y = 10
+	for x in SUN_DOWNERS:		
+		y = get_Card(float(SUN_DOWNERS[x]))		
 		x_sum += df_QDF.loc[PosRef][y][1][T_ref_b4][T_ref]
-
+	
 	prev_epsilon = epsilon
 	epsilon = 1-(x_sum/(visit_Lim+0.0))
 
@@ -203,10 +228,8 @@ while True:
 		if K_Count > 1:
 			max_reward=-1000.00
 			intIndex=0
-			for x in SUN_DOWNERS:
-				y=int(math.floor((round((float(SUN_DOWNERS[x])/T_Tol),3)*1000)/100))
-				if y>=10:
-					y = 10				
+			for x in SUN_DOWNERS:		
+				y = get_Card(float(SUN_DOWNERS[x]))
 				if df_QDF.loc[PosRef][y][0][T_ref_b4][T_ref] > max_reward:
 					pickAct = intIndex
 					max_reward = df_QDF.loc[PosRef][y][0][T_ref_b4][T_ref] 
@@ -218,18 +241,14 @@ while True:
 		
 		#WEIGHTED FAIR EXPLORATION
 		abs_sum = 0.0
-		for x in SUN_DOWNERS:
-			y=int(math.floor((round((float(SUN_DOWNERS[x])/T_Tol),3)*1000)/100))
-			if y>=10:
-				y = 10	
+		for x in SUN_DOWNERS:		
+			y = get_Card(float(SUN_DOWNERS[x]))
 			abs_sum += abs(df_QDF.loc[PosRef][y][0][T_ref_b4][T_ref])
 
 		intIndex=0
 		if x_sum  > 0:
-			for x in SUN_DOWNERS:
-				y=int(math.floor((round((float(SUN_DOWNERS[x])/T_Tol),3)*1000)/100))
-				if y>=10:
-					y = 10	
+			for x in SUN_DOWNERS:		
+				y = get_Card(float(SUN_DOWNERS[x]))
 				x_act[intIndex] = (1-np.tanh((df_QDF.loc[PosRef][y][1][T_ref_b4][T_ref]/x_sum)))*((df_QDF.loc[PosRef][y][0][T_ref_b4][T_ref])+abs_sum)				
 				intIndex=intIndex+1
 
@@ -245,23 +264,22 @@ while True:
 	Elegi_MEC_Address=[k for i,k in enumerate(SUN_DOWNERS,1)][pickAct]	
 	Elegi_MEC_Host=SERVERS.keys()[list(SERVERS.values()).index(Elegi_MEC_Address)]
 	
-	print("Elected MEC Host = " + str(Elegi_MEC_Address))
+	print("Elected MEC Host = " + str(Elegi_MEC_Address) +"\n")
 	
 	#Commit Change to OMNET Simulation
 	call("echo " + Elegi_MEC_Host + " > quo_MecHost.tmp; ./writeBack.sh ",shell=True)
 	#if strMecHostAddress != Elegi_MEC_Address:
-	call("echo " + str(currTime) + " " + Elegi_MEC_Host + " " + str(T_ref)  + " " + str(GammaN)  + " " + str(GammaP)  + " " + str(eps_act) + " " + str(epsilon) + " >> MovedMecHosts",shell=True)
+	call("echo " + str(currTime) + " " + Elegi_MEC_Host + " " + str(ComD)  + " " + str(T_ref_b4)  + " " + str(T_ref)  + " " + str(eps_act) + " " + str(epsilon) + " >> MovedMecHosts",shell=True)
 
 	#print(strDamper+"callAct = " + str(callAct))
 	sys.stdout.flush()
 
 	#Save priors, form coordinates of Q(S,A)
+	T_ref_b4_b4 = T_ref_b4 
 	T_ref_b4 = T_ref
-	ComD_b4 = ComD
 	
+	ComD_b4 = ComD	
 	PosRef_b4=PosRef
 	
-	
 	sys.stdout.flush()
-
 	time.sleep(3.0)

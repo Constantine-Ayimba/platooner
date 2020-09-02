@@ -85,6 +85,7 @@ class ControllerService : public cSimpleModule{
 
     static bool blnSafetyCarAlert;
     static int SafetyCarIndex;
+    static int varSpeedCounter;
 
     static double PL_Acc;
     static double PL_Vel;
