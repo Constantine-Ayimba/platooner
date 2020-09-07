@@ -83,6 +83,11 @@ class ControllerService : public cSimpleModule{
     static std::map<int,double> MapaccHistVal;
     static std::map<int,double> MapaccCalcTime;
 
+    static std::map<int,double> MapspeedAheadEstimate;
+    static std::map<int,double> MapaccAheadEstimate;
+    static std::map<int,double> MapaccAheadEstimateTime;
+
+
     static bool blnSafetyCarAlert;
     static int SafetyCarIndex;
     static int varSpeedCounter;
@@ -102,6 +107,11 @@ class ControllerService : public cSimpleModule{
 
     void initTraffic();
     void initContext();
+
+    // statistics
+    simsignal_t LeadSpeed_;
+    simsignal_t eRTT_;
+    simsignal_t LeadAcc_;
 
     void sendControlPacket(int CarPos,int sendIndex);
     void filterSendingMap(std::map<CarPacKey,UEcarPacket*> &mMapper);

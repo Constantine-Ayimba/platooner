@@ -60,6 +60,7 @@ class UEPlatooner : public cSimpleModule
     char* pastDestSymbolicAddress;
     char* strWhatsInStore;
 
+    int reportCount=0;
 
 
     //resources required

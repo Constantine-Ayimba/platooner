@@ -17,8 +17,7 @@ simple ControllerService like IMEService
         int PacketSize = default(40);        
         double startTime @unit("s") = default(0s);
         
-        @signal[LeadSpeed];
-        @statistic[LeadSpeed](title="Speed of leader"; unit="mps"; source="LeadSpeed"; record=timeavg,mean,vector,sum);
+        
 		//volatile double MecHostDelay @unit("s") = default(0s); // Added for MEC-Host enabled platooning
 		string platoonLogFile = default("MecPlatoonLog");
 		double c1=default(0.5);
@@ -33,6 +32,12 @@ simple ControllerService like IMEService
 		double maxDecceleration = default(9.0);
 		double StartSafetyCheckAt = default(num_vehicles*2.0);
         @display("i=block/source");
+        @signal[LeadSpeed];
+        @statistic[LeadSpeed](title="Speed of leader"; unit="mps"; source="LeadSpeed"; record=timeavg,mean,vector,sum);
+        @signal[eRTT];
+        @statistic[eRTT](title="Empirical Round Trip Time"; unit="s"; source="eRTT"; record=timeavg,mean,vector,sum);
+        @signal[LeadAcc];
+        @statistic[LeadAcc](title="Leader Acceleration"; unit="mpss"; source="LeadAcc"; record=timeavg,mean,vector,sum);
     gates:
         input meAppIn[];
         output meAppOut[];
