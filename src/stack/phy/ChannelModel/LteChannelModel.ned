@@ -33,7 +33,7 @@ simple LteRealisticChannelModel like LteChannelModelInterface
     @class("LteRealisticChannelModel");
 
     // Enable/disable shadowing        
-    bool shadowing = default(true);
+    bool shadowing = default(false);
 
     // Pathloss scenario from ITU -->   
     string scenario = default("URBAN_MACROCELL");
@@ -81,9 +81,9 @@ simple LteRealisticChannelModel like LteChannelModelInterface
     // If true enable the possibility to switch dinamically the LOS/NLOS pathloss computation -->
     bool dynamic_los = default(false);
     // If dynamic-los is false this parameter, if true, compute LOS pathloss otherwise compute NLOS pathloss -->
-    bool fixed_los = default(false);
+    bool fixed_los = default(true);
     // Enable/disable fading -->  
-    bool fading = default(true);
+    bool fading = default(false);
     // Fading type (JAKES or RAYGHLEY) -->  
     string fading_type = default("JAKES");
     // If jakes fading this parameter specify the number of path (tap channel) -->  

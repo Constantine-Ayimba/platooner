@@ -179,7 +179,7 @@ void LtePhyUe::handleSelfMessage(cMessage *msg)
     if (msg->isName("handoverStarter"))
         //3 strikes Handover rule
         EV << simTime() << " LtePhyUe::handleSelfMessage UE[" << nodeId_ <<"] Hand-Over Counter @ " << HOCounter << endl;
-        if(HOCounter==3){
+        if(HOCounter==2){
             HOCounter=0;
             triggerHandover();
         }

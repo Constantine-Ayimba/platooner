@@ -1,0 +1,390 @@
+** Event #221977  t=23.9460006244  Autopista_3nodes.meHost2.mePlatform.udpService[0] (ControllerService, id=543)  on selfmsg ctrlData (Serv_ctrlData, id=165154)
+
+INFO (ControllerService)Autopista_3nodes.meHost2.mePlatform.udpService[0]: ControllerService::handleMessage -
+INFO (ControllerService)Autopista_3nodes.meHost2.mePlatform.udpService[0]: 23.9460006244 ControllerService::handler Planning to send to Car[0]
+INFO (ControllerService)Autopista_3nodes.meHost2.mePlatform.udpService[0]: 23.9460006244 ControllerService::sendControlPacket sending to 10.0.3.96
+INFO (ControllerService)Autopista_3nodes.meHost2.mePlatform.udpService[0]: 23.9460006244 ControllerService::sendControlPacket sending acceleration for Car[0] @ 10.0.3.96  value = 18.6448
+** Event #221993  t=23.9460008188  Autopista_3nodes.eNodeB2.pppMEHostIf.ppp (PPP, id=394)  on GtpUserMessage (inet::PPPFrame, id=165187)
+
+INFO (PPP)Autopista_3nodes.eNodeB2.pppMEHostIf.ppp: Received (inet::PPPFrame)GtpUserMessage from network.
+INFO (PPP)Autopista_3nodes.eNodeB2.pppMEHostIf.ppp: Sending (inet::IPv4Datagram)GtpUserMessage to upper layer.
+** Event #221994  t=23.9460008188  Autopista_3nodes.eNodeB2.networkLayer.ip (IPv4, id=400)  on GtpUserMessage (inet::IPv4Datagram, id=165189)
+
+INFO (IPv4)Autopista_3nodes.eNodeB2.networkLayer.ip: Received (inet::IPv4Datagram)GtpUserMessage from network.
+DETAIL (IPv4)Autopista_3nodes.eNodeB2.networkLayer.ip: Received datagram `GtpUserMessage' with dest=10.0.0.1
+INFO (IPv4)Autopista_3nodes.eNodeB2.networkLayer.ip: Routing (inet::IPv4Datagram)GtpUserMessage with destination = 10.0.0.1, output interface = x2ppp0, next hop address = 192.168.0.29
+INFO (IPv4)Autopista_3nodes.eNodeB2.networkLayer.ip: Sending (inet::IPv4Datagram)GtpUserMessage to output interface = x2ppp0.
+** Event #221995  t=23.9460008188  Autopista_3nodes.eNodeB2.x2ppp[0].queue (DropTailQueue, id=375)  on GtpUserMessage (inet::IPv4Datagram, id=165189)
+
+** Event #221996  t=23.9460008188  Autopista_3nodes.eNodeB2.x2ppp[0].ppp (PPP, id=376)  on GtpUserMessage (inet::IPv4Datagram, id=165189)
+
+INFO (PPP)Autopista_3nodes.eNodeB2.x2ppp[0].ppp: Received (inet::IPv4Datagram)GtpUserMessage from upper layer.
+INFO (PPP)Autopista_3nodes.eNodeB2.x2ppp[0].ppp: Transmission of (inet::PPPFrame)GtpUserMessage started.
+** Event #221997  t=23.9460008772  Autopista_3nodes.eNodeB2.x2ppp[0].ppp (PPP, id=376)  on selfmsg pppEndTxEvent (omnetpp::cMessage, id=39)
+
+INFO (PPP)Autopista_3nodes.eNodeB2.x2ppp[0].ppp: Transmission successfully completed.
+** Event #222013  t=23.947  Autopista_3nodes.eNodeB2.lteNic.mac (LteMacEnb, id=360)  on selfmsg ttiTick_ (omnetpp::cMessage, id=35)
+
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: -----ENB MAIN LOOP -----
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ============================================== UPLINK ==============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.947LteSchedulerEnbUl::updateHarqDescs  cell 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: LteSchedulerEnb::schedule performed by Node: 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.947 LteAmc::cleanAmcStructures. Direction UL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ___________________________start RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.947 LteSchedulerEnbUl::racschedule --------------------::[ START RAC-SCHEDULE ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.947 LteSchedulerEnbUl::racschedule eNodeB: 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.947 LteSchedulerEnbUl::racschedule Direction: UL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.947 LteSchedulerEnbUl::racschedule --------------------::[  END RAC-SCHEDULE  ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.947 LteAllocationModule::computeTotalRbs UL - total 100, allocated 0, 100 blocks available
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.947 LteSchedulerEnbUl::rtxschedule --------------------::[ START RTX-SCHEDULE ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.947 LteSchedulerEnbUl::rtxschedule eNodeB: 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.947 LteSchedulerEnbUl::rtxschedule Direction: UL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.947 LteAllocationModule::computeTotalRbs UL - total 100, allocated 0, 100 blocks available
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.947 LteSchedulerEnbUl::rtxschedule residual OFDM Space: 100
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.947 LteSchedulerEnbUl::rtxschedule --------------------::[  END RTX-SCHEDULE  ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ____________________________ end RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ___________________________start SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.947 LteMaxCI::schedule 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ____________________________ end SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.947LteMacEnb::sendGrants
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ============================================ END UPLINK ============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ============================================ DOWNLINK ==============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: LteSchedulerEnb::schedule performed by Node: 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.947 LteAmc::cleanAmcStructures. Direction DL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ___________________________start RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.947 LteSchedulerEnbDl::rtxschedule --------------------::[ START RTX-SCHEDULE ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.947 LteSchedulerEnbDl::rtxschedule Cell:  2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.947 LteSchedulerEnbDl::rtxschedule Direction: DL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.947 LteAllocationModule::computeTotalRbs DL - total 100, allocated 0, 100 blocks available
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac:  LteSchedulerEnbDl::rtxschedule OFDM Space: 100
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac:     LteSchedulerEnbDl::rtxschedule --------------------::[  END RTX-SCHEDULE  ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ____________________________ end RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ___________________________start SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.947 LteMaxCI::schedule 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ____________________________ end SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ----- START LteMacEnb::macSduRequest -----
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ------ END LteMacEnb::macSduRequest ------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ========================================== END DOWNLINK ============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: --- END ENB MAIN LOOP ---
+** Event #222014  t=23.947  Autopista_3nodes.eNodeB3.lteNic.mac (LteMacEnb, id=681)  on selfmsg ttiTick_ (omnetpp::cMessage, id=73)
+
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: -----ENB MAIN LOOP -----
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ============================================== UPLINK ==============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.947LteSchedulerEnbUl::updateHarqDescs  cell 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: LteSchedulerEnb::schedule performed by Node: 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.947 LteAmc::cleanAmcStructures. Direction UL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ___________________________start RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.947 LteSchedulerEnbUl::racschedule --------------------::[ START RAC-SCHEDULE ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.947 LteSchedulerEnbUl::racschedule eNodeB: 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.947 LteSchedulerEnbUl::racschedule Direction: UL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.947 LteSchedulerEnbUl::racschedule --------------------::[  END RAC-SCHEDULE  ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.947 LteAllocationModule::computeTotalRbs UL - total 100, allocated 0, 100 blocks available
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.947 LteSchedulerEnbUl::rtxschedule --------------------::[ START RTX-SCHEDULE ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.947 LteSchedulerEnbUl::rtxschedule eNodeB: 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.947 LteSchedulerEnbUl::rtxschedule Direction: UL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.947 LteAllocationModule::computeTotalRbs UL - total 100, allocated 0, 100 blocks available
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.947 LteSchedulerEnbUl::rtxschedule residual OFDM Space: 100
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.947 LteSchedulerEnbUl::rtxschedule --------------------::[  END RTX-SCHEDULE  ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ____________________________ end RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ___________________________start SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.947 LteMaxCI::schedule 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ____________________________ end SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.947LteMacEnb::sendGrants
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ============================================ END UPLINK ============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ============================================ DOWNLINK ==============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: LteSchedulerEnb::schedule performed by Node: 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.947 LteAmc::cleanAmcStructures. Direction DL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ___________________________start RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.947 LteSchedulerEnbDl::rtxschedule --------------------::[ START RTX-SCHEDULE ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.947 LteSchedulerEnbDl::rtxschedule Cell:  3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.947 LteSchedulerEnbDl::rtxschedule Direction: DL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.947 LteAllocationModule::computeTotalRbs DL - total 100, allocated 0, 100 blocks available
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac:  LteSchedulerEnbDl::rtxschedule OFDM Space: 100
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac:     LteSchedulerEnbDl::rtxschedule --------------------::[  END RTX-SCHEDULE  ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ____________________________ end RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ___________________________start SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.947 LteMaxCI::schedule 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ____________________________ end SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ----- START LteMacEnb::macSduRequest -----
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ------ END LteMacEnb::macSduRequest ------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ========================================== END DOWNLINK ============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: --- END ENB MAIN LOOP ---
+** Event #222017  t=23.947  Autopista_3nodes.eNodeB2.lteNic.mac (LteMacEnb, id=360)  on selfmsg flushHarqMsg (omnetpp::cMessage, id=165222)
+
+** Event #222018  t=23.947  Autopista_3nodes.eNodeB3.lteNic.mac (LteMacEnb, id=681)  on selfmsg flushHarqMsg (omnetpp::cMessage, id=165223)
+
+** Event #222021  t=23.948  Autopista_3nodes.eNodeB2.lteNic.mac (LteMacEnb, id=360)  on selfmsg ttiTick_ (omnetpp::cMessage, id=35)
+
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: -----ENB MAIN LOOP -----
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ============================================== UPLINK ==============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.948LteSchedulerEnbUl::updateHarqDescs  cell 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: LteSchedulerEnb::schedule performed by Node: 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.948 LteAmc::cleanAmcStructures. Direction UL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ___________________________start RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.948 LteSchedulerEnbUl::racschedule --------------------::[ START RAC-SCHEDULE ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.948 LteSchedulerEnbUl::racschedule eNodeB: 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.948 LteSchedulerEnbUl::racschedule Direction: UL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.948 LteSchedulerEnbUl::racschedule --------------------::[  END RAC-SCHEDULE  ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.948 LteAllocationModule::computeTotalRbs UL - total 100, allocated 0, 100 blocks available
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.948 LteSchedulerEnbUl::rtxschedule --------------------::[ START RTX-SCHEDULE ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.948 LteSchedulerEnbUl::rtxschedule eNodeB: 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.948 LteSchedulerEnbUl::rtxschedule Direction: UL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.948 LteAllocationModule::computeTotalRbs UL - total 100, allocated 0, 100 blocks available
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.948 LteSchedulerEnbUl::rtxschedule residual OFDM Space: 100
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.948 LteSchedulerEnbUl::rtxschedule --------------------::[  END RTX-SCHEDULE  ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ____________________________ end RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ___________________________start SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.948 LteMaxCI::schedule 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ____________________________ end SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.948LteMacEnb::sendGrants
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ============================================ END UPLINK ============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ============================================ DOWNLINK ==============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: LteSchedulerEnb::schedule performed by Node: 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.948 LteAmc::cleanAmcStructures. Direction DL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ___________________________start RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.948 LteSchedulerEnbDl::rtxschedule --------------------::[ START RTX-SCHEDULE ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.948 LteSchedulerEnbDl::rtxschedule Cell:  2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.948 LteSchedulerEnbDl::rtxschedule Direction: DL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.948 LteAllocationModule::computeTotalRbs DL - total 100, allocated 0, 100 blocks available
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac:  LteSchedulerEnbDl::rtxschedule OFDM Space: 100
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac:     LteSchedulerEnbDl::rtxschedule --------------------::[  END RTX-SCHEDULE  ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ____________________________ end RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ___________________________start SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.948 LteMaxCI::schedule 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ____________________________ end SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ----- START LteMacEnb::macSduRequest -----
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ------ END LteMacEnb::macSduRequest ------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ========================================== END DOWNLINK ============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: --- END ENB MAIN LOOP ---
+** Event #222022  t=23.948  Autopista_3nodes.eNodeB3.lteNic.mac (LteMacEnb, id=681)  on selfmsg ttiTick_ (omnetpp::cMessage, id=73)
+
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: -----ENB MAIN LOOP -----
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ============================================== UPLINK ==============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.948LteSchedulerEnbUl::updateHarqDescs  cell 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: LteSchedulerEnb::schedule performed by Node: 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.948 LteAmc::cleanAmcStructures. Direction UL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ___________________________start RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.948 LteSchedulerEnbUl::racschedule --------------------::[ START RAC-SCHEDULE ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.948 LteSchedulerEnbUl::racschedule eNodeB: 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.948 LteSchedulerEnbUl::racschedule Direction: UL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.948 LteSchedulerEnbUl::racschedule --------------------::[  END RAC-SCHEDULE  ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.948 LteAllocationModule::computeTotalRbs UL - total 100, allocated 0, 100 blocks available
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.948 LteSchedulerEnbUl::rtxschedule --------------------::[ START RTX-SCHEDULE ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.948 LteSchedulerEnbUl::rtxschedule eNodeB: 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.948 LteSchedulerEnbUl::rtxschedule Direction: UL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.948 LteAllocationModule::computeTotalRbs UL - total 100, allocated 0, 100 blocks available
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.948 LteSchedulerEnbUl::rtxschedule residual OFDM Space: 100
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.948 LteSchedulerEnbUl::rtxschedule --------------------::[  END RTX-SCHEDULE  ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ____________________________ end RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ___________________________start SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.948 LteMaxCI::schedule 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ____________________________ end SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.948LteMacEnb::sendGrants
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ============================================ END UPLINK ============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ============================================ DOWNLINK ==============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: LteSchedulerEnb::schedule performed by Node: 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.948 LteAmc::cleanAmcStructures. Direction DL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ___________________________start RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.948 LteSchedulerEnbDl::rtxschedule --------------------::[ START RTX-SCHEDULE ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.948 LteSchedulerEnbDl::rtxschedule Cell:  3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.948 LteSchedulerEnbDl::rtxschedule Direction: DL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.948 LteAllocationModule::computeTotalRbs DL - total 100, allocated 0, 100 blocks available
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac:  LteSchedulerEnbDl::rtxschedule OFDM Space: 100
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac:     LteSchedulerEnbDl::rtxschedule --------------------::[  END RTX-SCHEDULE  ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ____________________________ end RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ___________________________start SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.948 LteMaxCI::schedule 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ____________________________ end SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ----- START LteMacEnb::macSduRequest -----
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ------ END LteMacEnb::macSduRequest ------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ========================================== END DOWNLINK ============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: --- END ENB MAIN LOOP ---
+** Event #222024  t=23.948  Autopista_3nodes.eNodeB2.lteNic.mac (LteMacEnb, id=360)  on selfmsg flushHarqMsg (omnetpp::cMessage, id=165233)
+
+** Event #222025  t=23.948  Autopista_3nodes.eNodeB3.lteNic.mac (LteMacEnb, id=681)  on selfmsg flushHarqMsg (omnetpp::cMessage, id=165234)
+
+** Event #222030  t=23.949  Autopista_3nodes.eNodeB2.lteNic.mac (LteMacEnb, id=360)  on selfmsg ttiTick_ (omnetpp::cMessage, id=35)
+
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: -----ENB MAIN LOOP -----
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ============================================== UPLINK ==============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.949LteSchedulerEnbUl::updateHarqDescs  cell 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: LteSchedulerEnb::schedule performed by Node: 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.949 LteAmc::cleanAmcStructures. Direction UL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ___________________________start RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.949 LteSchedulerEnbUl::racschedule --------------------::[ START RAC-SCHEDULE ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.949 LteSchedulerEnbUl::racschedule eNodeB: 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.949 LteSchedulerEnbUl::racschedule Direction: UL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.949 LteSchedulerEnbUl::racschedule --------------------::[  END RAC-SCHEDULE  ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.949 LteAllocationModule::computeTotalRbs UL - total 100, allocated 0, 100 blocks available
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.949 LteSchedulerEnbUl::rtxschedule --------------------::[ START RTX-SCHEDULE ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.949 LteSchedulerEnbUl::rtxschedule eNodeB: 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.949 LteSchedulerEnbUl::rtxschedule Direction: UL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.949 LteAllocationModule::computeTotalRbs UL - total 100, allocated 0, 100 blocks available
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.949 LteSchedulerEnbUl::rtxschedule residual OFDM Space: 100
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.949 LteSchedulerEnbUl::rtxschedule --------------------::[  END RTX-SCHEDULE  ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ____________________________ end RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ___________________________start SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.949 LteMaxCI::schedule 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ____________________________ end SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.949LteMacEnb::sendGrants
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ============================================ END UPLINK ============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ============================================ DOWNLINK ==============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: LteSchedulerEnb::schedule performed by Node: 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.949 LteAmc::cleanAmcStructures. Direction DL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ___________________________start RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.949 LteSchedulerEnbDl::rtxschedule --------------------::[ START RTX-SCHEDULE ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.949 LteSchedulerEnbDl::rtxschedule Cell:  2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.949 LteSchedulerEnbDl::rtxschedule Direction: DL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.949 LteAllocationModule::computeTotalRbs DL - total 100, allocated 0, 100 blocks available
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac:  LteSchedulerEnbDl::rtxschedule OFDM Space: 100
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac:     LteSchedulerEnbDl::rtxschedule --------------------::[  END RTX-SCHEDULE  ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ____________________________ end RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ___________________________start SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.949 LteMaxCI::schedule 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ____________________________ end SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ----- START LteMacEnb::macSduRequest -----
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ------ END LteMacEnb::macSduRequest ------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ========================================== END DOWNLINK ============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: --- END ENB MAIN LOOP ---
+** Event #222031  t=23.949  Autopista_3nodes.eNodeB3.lteNic.mac (LteMacEnb, id=681)  on selfmsg ttiTick_ (omnetpp::cMessage, id=73)
+
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: -----ENB MAIN LOOP -----
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ============================================== UPLINK ==============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.949LteSchedulerEnbUl::updateHarqDescs  cell 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: LteSchedulerEnb::schedule performed by Node: 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.949 LteAmc::cleanAmcStructures. Direction UL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ___________________________start RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.949 LteSchedulerEnbUl::racschedule --------------------::[ START RAC-SCHEDULE ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.949 LteSchedulerEnbUl::racschedule eNodeB: 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.949 LteSchedulerEnbUl::racschedule Direction: UL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.949 LteSchedulerEnbUl::racschedule --------------------::[  END RAC-SCHEDULE  ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.949 LteAllocationModule::computeTotalRbs UL - total 100, allocated 0, 100 blocks available
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.949 LteSchedulerEnbUl::rtxschedule --------------------::[ START RTX-SCHEDULE ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.949 LteSchedulerEnbUl::rtxschedule eNodeB: 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.949 LteSchedulerEnbUl::rtxschedule Direction: UL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.949 LteAllocationModule::computeTotalRbs UL - total 100, allocated 0, 100 blocks available
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.949 LteSchedulerEnbUl::rtxschedule residual OFDM Space: 100
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.949 LteSchedulerEnbUl::rtxschedule --------------------::[  END RTX-SCHEDULE  ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ____________________________ end RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ___________________________start SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.949 LteMaxCI::schedule 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ____________________________ end SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.949LteMacEnb::sendGrants
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ============================================ END UPLINK ============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ============================================ DOWNLINK ==============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: LteSchedulerEnb::schedule performed by Node: 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.949 LteAmc::cleanAmcStructures. Direction DL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ___________________________start RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.949 LteSchedulerEnbDl::rtxschedule --------------------::[ START RTX-SCHEDULE ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.949 LteSchedulerEnbDl::rtxschedule Cell:  3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.949 LteSchedulerEnbDl::rtxschedule Direction: DL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.949 LteAllocationModule::computeTotalRbs DL - total 100, allocated 0, 100 blocks available
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac:  LteSchedulerEnbDl::rtxschedule OFDM Space: 100
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac:     LteSchedulerEnbDl::rtxschedule --------------------::[  END RTX-SCHEDULE  ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ____________________________ end RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ___________________________start SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.949 LteMaxCI::schedule 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ____________________________ end SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ----- START LteMacEnb::macSduRequest -----
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ------ END LteMacEnb::macSduRequest ------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ========================================== END DOWNLINK ============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: --- END ENB MAIN LOOP ---
+** Event #222033  t=23.949  Autopista_3nodes.eNodeB2.lteNic.mac (LteMacEnb, id=360)  on selfmsg flushHarqMsg (omnetpp::cMessage, id=165242)
+
+** Event #222034  t=23.949  Autopista_3nodes.eNodeB3.lteNic.mac (LteMacEnb, id=681)  on selfmsg flushHarqMsg (omnetpp::cMessage, id=165243)
+
+** Event #222038  t=23.95  Autopista_3nodes.eNodeB2.lteNic.mac (LteMacEnb, id=360)  on selfmsg ttiTick_ (omnetpp::cMessage, id=35)
+
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: -----ENB MAIN LOOP -----
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ============================================== UPLINK ==============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.95LteSchedulerEnbUl::updateHarqDescs  cell 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: LteSchedulerEnb::schedule performed by Node: 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.95 LteAmc::cleanAmcStructures. Direction UL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ___________________________start RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.95 LteSchedulerEnbUl::racschedule --------------------::[ START RAC-SCHEDULE ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.95 LteSchedulerEnbUl::racschedule eNodeB: 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.95 LteSchedulerEnbUl::racschedule Direction: UL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.95 LteSchedulerEnbUl::racschedule --------------------::[  END RAC-SCHEDULE  ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.95 LteAllocationModule::computeTotalRbs UL - total 100, allocated 0, 100 blocks available
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.95 LteSchedulerEnbUl::rtxschedule --------------------::[ START RTX-SCHEDULE ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.95 LteSchedulerEnbUl::rtxschedule eNodeB: 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.95 LteSchedulerEnbUl::rtxschedule Direction: UL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.95 LteAllocationModule::computeTotalRbs UL - total 100, allocated 0, 100 blocks available
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.95 LteSchedulerEnbUl::rtxschedule residual OFDM Space: 100
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.95 LteSchedulerEnbUl::rtxschedule --------------------::[  END RTX-SCHEDULE  ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ____________________________ end RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ___________________________start SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.95 LteMaxCI::schedule 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ____________________________ end SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.95LteMacEnb::sendGrants
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ============================================ END UPLINK ============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ============================================ DOWNLINK ==============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: LteSchedulerEnb::schedule performed by Node: 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.95 LteAmc::cleanAmcStructures. Direction DL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ___________________________start RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.95 LteSchedulerEnbDl::rtxschedule --------------------::[ START RTX-SCHEDULE ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.95 LteSchedulerEnbDl::rtxschedule Cell:  2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.95 LteSchedulerEnbDl::rtxschedule Direction: DL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.95 LteAllocationModule::computeTotalRbs DL - total 100, allocated 0, 100 blocks available
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac:  LteSchedulerEnbDl::rtxschedule OFDM Space: 100
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac:     LteSchedulerEnbDl::rtxschedule --------------------::[  END RTX-SCHEDULE  ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ____________________________ end RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ___________________________start SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: 23.95 LteMaxCI::schedule 2
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ____________________________ end SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ----- START LteMacEnb::macSduRequest -----
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ------ END LteMacEnb::macSduRequest ------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: ========================================== END DOWNLINK ============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB2.lteNic.mac: --- END ENB MAIN LOOP ---
+** Event #222039  t=23.95  Autopista_3nodes.eNodeB3.lteNic.mac (LteMacEnb, id=681)  on selfmsg ttiTick_ (omnetpp::cMessage, id=73)
+
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: -----ENB MAIN LOOP -----
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ============================================== UPLINK ==============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.95LteSchedulerEnbUl::updateHarqDescs  cell 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: LteSchedulerEnb::schedule performed by Node: 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.95 LteAmc::cleanAmcStructures. Direction UL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ___________________________start RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.95 LteSchedulerEnbUl::racschedule --------------------::[ START RAC-SCHEDULE ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.95 LteSchedulerEnbUl::racschedule eNodeB: 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.95 LteSchedulerEnbUl::racschedule Direction: UL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.95 LteSchedulerEnbUl::racschedule --------------------::[  END RAC-SCHEDULE  ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.95 LteAllocationModule::computeTotalRbs UL - total 100, allocated 0, 100 blocks available
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.95 LteSchedulerEnbUl::rtxschedule --------------------::[ START RTX-SCHEDULE ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.95 LteSchedulerEnbUl::rtxschedule eNodeB: 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.95 LteSchedulerEnbUl::rtxschedule Direction: UL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.95 LteAllocationModule::computeTotalRbs UL - total 100, allocated 0, 100 blocks available
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.95 LteSchedulerEnbUl::rtxschedule residual OFDM Space: 100
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.95 LteSchedulerEnbUl::rtxschedule --------------------::[  END RTX-SCHEDULE  ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ____________________________ end RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ___________________________start SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.95 LteMaxCI::schedule 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ____________________________ end SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.95LteMacEnb::sendGrants
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ============================================ END UPLINK ============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ============================================ DOWNLINK ==============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: LteSchedulerEnb::schedule performed by Node: 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.95 LteAmc::cleanAmcStructures. Direction DL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ___________________________start RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.95 LteSchedulerEnbDl::rtxschedule --------------------::[ START RTX-SCHEDULE ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.95 LteSchedulerEnbDl::rtxschedule Cell:  3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.95 LteSchedulerEnbDl::rtxschedule Direction: DL
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.95 LteAllocationModule::computeTotalRbs DL - total 100, allocated 0, 100 blocks available
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac:  LteSchedulerEnbDl::rtxschedule OFDM Space: 100
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac:     LteSchedulerEnbDl::rtxschedule --------------------::[  END RTX-SCHEDULE  ]::--------------------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ____________________________ end RTX __________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ___________________________start SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: 23.95 LteMaxCI::schedule 3
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ____________________________ end SCHED ________________________________
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ----- START LteMacEnb::macSduRequest -----
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ------ END LteMacEnb::macSduRequest ------
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: ========================================== END DOWNLINK ============================================
+INFO (LteMacEnb)Autopista_3nodes.eNodeB3.lteNic.mac: --- END ENB MAIN LOOP ---
+** Event #222041  t=23.95  Autopista_3nodes.eNodeB2.lteNic.mac (LteMacEnb, id=360)  on selfmsg flushHarqMsg (omnetpp::cMessage, id=165247)
+
+** Event #222042  t=23.95  Autopista_3nodes.eNodeB3.lteNic.mac (LteMacEnb, id=681)  on selfmsg flushHarqMsg (omnetpp::cMessage, id=165248)
+
+** Event #222052  t=23.951  Autopista_3nodes.car[0].udpApp[0] (UEPlatooner, id=869)  on ctrlPack (MEcontrolPacket, id=165267)
+
+INFO (UEPlatooner)Autopista_3nodes.car[0].udpApp[0]: 23.951 UEPlatooner::handleCtrlMsg accelerate Directive 18.6448 m/s^2
+INFO (UEPlatooner)Autopista_3nodes.car[0].udpApp[0]:  UEPlatooner::handleCtrlMsg @ 23.951 packet Delay: 0.0049993756
+INFO (UEPlatooner)Autopista_3nodes.car[0].udpApp[0]: 23.951 UEPlatooner::handleCtrlMsg for Car[0] Frame-ID = 237 Served @ 23.9460006244

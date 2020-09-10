@@ -31,6 +31,9 @@ simple UEPlatooner like IUDPApp
         double startTime @unit("s") = default(0s); 
         double stopTime @unit("s") = default(120s);
         
+        double maxAcceleration = default(2.5);
+		double maxDecceleration = default(9.0);
+        
         string interfaceTableModule;
         @display("i=block/source");
     gates:

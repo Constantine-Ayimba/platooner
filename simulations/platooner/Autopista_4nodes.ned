@@ -34,7 +34,7 @@ import lte.corenetwork.nodes.mec.MEHost;
 import lte.corenetwork.nodes.mec.VirtualisationInfrastructure.VirtualisationInfrastructure;
 import lte.corenetwork.nodes.mec.MEPlatform.MEPlatform;
 
-network Autopista
+network Autopista_4nodes
 {
     parameters:
         double playgroundSizeX @unit(m); // x size of the area the nodes are in (in meters)
@@ -49,7 +49,7 @@ network Autopista
         }
         configurator: IPv4NetworkConfigurator {
             @display("p=669.46124,593.295");
-            config = xmldoc("net_routing.xml");
+            config = xmldoc("net_routing_4nodes.xml");
         }
         //# Veins manager module
         veinsManager: VeinsInetManager {
@@ -96,7 +96,7 @@ network Autopista
 
         pgw: PgwStandardSimplified {
             nodeType = "PGW";
-            @display("p=419.5825,54.78625");
+            @display("p=419.5825,169.70375");
         }
         eNodeB1: lte.simulations.platooner.eNodeBEdge {
             @display("p=728.2562,169.70375;is=l");
@@ -145,6 +145,10 @@ network Autopista
         //    @display("p=700.195,164.35875;i=device/smallrouter;is=s");
         ///}
 
+        eNodeB4: lte.corenetwork.nodes.eNodeB {
+            @display("p=419.5825,36.07875;is=l");
+        }
+
     connections allowunconnected:
 
         server.pppg++ <--> Eth10G <--> router.pppg++;
@@ -155,15 +159,18 @@ network Autopista
         eNodeB1.ppp <--> Eth10G <--> pgw.pppg++;
         eNodeB2.ppp <--> Eth10G <--> pgw.pppg++;
         eNodeB3.ppp <--> Eth10G <--> pgw.pppg++;
-        //eNodeB4.ppp <--> Eth10G <--> pgw.pppg++;
+        eNodeB4.ppp <--> Eth10G <--> pgw.pppg++;
 
         //# X2 connections
+        eNodeB1.x2++ <--> Eth10G <--> eNodeB4.x2++;
         eNodeB1.x2++ <--> Eth10G <--> eNodeB2.x2++;
+              
         eNodeB2.x2++ <--> Eth10G <--> eNodeB3.x2++;
+        eNodeB2.x2++ <--> Eth10G <--> eNodeB4.x2++;
+        
         eNodeB3.x2++ <--> Eth10G <--> eNodeB1.x2++;
-        //eNodeB4.x2++ <--> Eth10G <--> eNodeB1.x2++;
-
-
+        eNodeB3.x2++ <--> Eth10G <--> eNodeB4.x2++;
+        
 
         router3.pppg++ <--> Eth10G <--> meHost2.ppp++;
         router3.pppg++ <--> Eth10G <--> eNodeB2.x2++;

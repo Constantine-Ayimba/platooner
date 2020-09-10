@@ -265,18 +265,23 @@ void UEPlatooner::logVehicleData(bool crashed){
 
 
     CarSpeed = data.speed; CarAcc = data.acceleration; HowFar = distance; RelVel = relSpeed;readTime=data.time;PosX=data.positionX;PosY=data.positionY;
-
+    /*
     //SAFETY PROTOCOL, if no response received after more than 5 reports sent with no reply then slow down with exponential decay
-    if(reportCount>=5 && CarSpeed>0.0){
-        if(CarAcc>0){
-            CarAcc=CarAcc*0.9;
+    if(reportCount>=5){
+        if(CarSpeed>0.0){
+            if(CarAcc>0){
+                CarAcc=CarAcc*0.9;
+            }else{
+                CarAcc=CarAcc*1.1;
+            }
         }else{
-            CarAcc=CarAcc*1.1;
+            CarAcc=par("maxAcceleration").doubleValue();
+            reportCount=0;
         }
         setAccelerationDirective(CarAcc);
         EV << simTime() << " UEPlatooner::logVehicleData - SAFETY PROTOCOL acceleration = " << CarAcc << endl;
     }
-
+    */
     EV << "UEPlatooner::logVehicleData - Vehicle [" << myId << "]: speed " << data.speed << ", acceleration "
             << data.acceleration << ", Relative Speed " << relSpeed << ", distance_2_front " << distance << "\n";
 

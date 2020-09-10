@@ -38,6 +38,8 @@ simple ControllerService like IMEService
         @statistic[eRTT](title="Empirical Round Trip Time"; unit="s"; source="eRTT"; record=timeavg,mean,vector,sum);
         @signal[LeadAcc];
         @statistic[LeadAcc](title="Leader Acceleration"; unit="mpss"; source="LeadAcc"; record=timeavg,mean,vector,sum);
+        @signal[FFSpeed];
+        @statistic[FFSpeed](title="Speed of first Follower"; unit="mpss"; source="FFSpeed"; record=timeavg,mean,vector,sum);
     gates:
         input meAppIn[];
         output meAppOut[];

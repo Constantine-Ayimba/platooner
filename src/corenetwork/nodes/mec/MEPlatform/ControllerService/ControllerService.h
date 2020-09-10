@@ -47,6 +47,24 @@ class ControllerService : public cSimpleModule{
     const char* platoonLog_;
     inet::L3Address destAddress_;
     inet::L3Address pastHost_;
+    /*
+    struct CarPacKey {
+        //CarPacKey(int Car_ID,double packTime){}
+        int Car_ID;
+        double howFar;
+        double packTime;
+        const bool operator<(CarPacKey const& other) const {
+            if (packTime < other.packTime) return true; else
+            if (packTime == other.packTime) {
+                if (howFar < other.howFar) return true; else
+                    if (howFar == other.howFar) {
+                        if (Car_ID < other.Car_ID) return true;
+                    }
+            }
+            return false;
+        }
+    };
+    */
 
     struct CarPacKey {
         //CarPacKey(int Car_ID,double packTime){}
@@ -60,6 +78,9 @@ class ControllerService : public cSimpleModule{
             return false;
         }
     };
+
+
+
     static bool blnFirstRun;
     static std::map<int,std::map<int,double>> MapTmpAccCalcTime;
     static std::map<int,std::map<int,double>> MapTmpAccParams;
@@ -110,6 +131,7 @@ class ControllerService : public cSimpleModule{
 
     // statistics
     simsignal_t LeadSpeed_;
+    simsignal_t FFSpeed_;
     simsignal_t eRTT_;
     simsignal_t LeadAcc_;
 
