@@ -81,6 +81,7 @@ void ControllerService::initialize(int stage)
     FFSpeed_ = registerSignal("FFSpeed");
     eRTT_ = registerSignal("eRTT");
     LeadAcc_ = registerSignal("LeadAcc");
+    FFSpace_ = registerSignal("FFSpace");
 
     if(mePlatform != NULL){
         cModule* meHost = mePlatform->getParentModule();
@@ -125,10 +126,6 @@ void ControllerService::handleMessage(cMessage *msg){
             Serv_ctrlData*  ctrlDatapack = check_and_cast<Serv_ctrlData*>(msg);
             EV << simTime() << " ControllerService::handler Planning to send to Car[" << ctrlDatapack->getCarID() << "] \n";
             sendControlPacket(ctrlDatapack->getCarID(),ctrlDatapack->getArrivalGate());
-        }else if(!strcmp(msg->getName(), "SafetyProtocol")){
-            Serv_ctrlData*  ctrlD2 = check_and_cast<Serv_ctrlData*>(msg);
-            sendSafetyPacket(ctrlD2->getCarID(),ctrlD2->getArrivalGate(),ctrlD2->getReadTime());
-            EV << simTime() << " ControllerService::handler Sending Safety Packet to Car[" << ctrlD2->getCarID() << "] @ " << ctrlD2->getReadTime() << " \n";
         }
     }else if(!strcmp(msg->getName(), "startUp")){
         handleStartService(msg);
@@ -162,13 +159,6 @@ void ControllerService::handleControlDirectives(cMessage *msg){
     int breakAT;bool blnCoalese=true;int currentCarID;int waitCounter=0;int urLLCs=0;
     double carSpace;double carSpeed;simtime_t runAT = simTime();double TransAvg=0;char * strDelivery;
     double now_U,alpha1,alpha2,alpha5,alpha4,alpha3;int VehicleCount=0;
-
-    //STATE CONTAMINATION variables to be PURGED
-    /*
-    double TmpAccHistVal[par("num_vehicles").intValue()];
-    double TmpVelHistVal[par("num_vehicles").intValue()];
-    double TmpSpaceParams[par("num_vehicles").intValue()];
-    */
 
     c1=par("c1").doubleValue();
     alpha1 = 1.00 - c1;alpha2 = c1;
@@ -225,10 +215,6 @@ void ControllerService::handleControlDirectives(cMessage *msg){
             }else{
                 acc_ahead = MapaccParams[currentCarID-1]; // use controller assigned acceleration
             }
-
-            MapaccAheadEstimate[currentCarID]=((carPack->getRelVel()+carPack->getCarSpeed())-MapspeedAheadEstimate[currentCarID])/(carPack->getReadTime()-MapvelHistTime[currentCarID]);
-            MapspeedAheadEstimate[currentCarID]=(carPack->getRelVel()+carPack->getCarSpeed())+((simTime().dbl()-carPack->getReadTime())*MapaccAheadEstimate[currentCarID]);
-
             speed_ahead = MapvelHistVal[currentCarID-1];
             double x_head,v_estimate,x_estimate;
             timeDiff = simTime().dbl()-carPack->getReadTime();
@@ -243,8 +229,14 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                 carSpace = carSpace-(((carSpeed+carPack->getCarSpeed())/2)*timeDiff);// initial spacing from radar less trapezoidal area, distance traveled since measurement was made
 
             }
-            if(currentCarID==1) emit(FFSpeed_,carSpeed);
+            if(currentCarID==1){
+                emit(FFSpeed_,carSpeed);
+                emit(FFSpace_,carSpace);
+            }
             //In case of communication failure to vehicle ahead, use estimate
+            MapaccAheadEstimate[currentCarID]=((carPack->getRelVel()+carPack->getCarSpeed())-MapspeedAheadEstimate[currentCarID])/(carPack->getReadTime()-MapvelHistTime[currentCarID]);
+            MapspeedAheadEstimate[currentCarID]=(carPack->getRelVel()+carPack->getCarSpeed())+((simTime().dbl()-carPack->getReadTime())*MapaccAheadEstimate[currentCarID]);
+
             if(MapaccCalcTime[currentCarID]>MapaccCalcTime[currentCarID-1]){
                 acc_ahead=MapaccAheadEstimate[currentCarID];
                 speed_ahead_1 = (carPack->getRelVel()+carPack->getCarSpeed());
@@ -277,8 +269,7 @@ void ControllerService::handleControlDirectives(cMessage *msg){
             }
         }
 
-
-        MapaccHistVal[currentCarID] = carPack->getCarAcc();//(carSpeed-velHistVal[carID])/(carPack->getReadTime()-(velHistTime[carID]));//carPack->getCarAcc();
+        MapaccHistVal[currentCarID] = carPack->getCarAcc();
         MapvelHistTime[currentCarID] = carPack->getReadTime();
         MapvelHistVal[currentCarID] = carSpeed;
         MapspaceParams[currentCarID] = carSpace;
@@ -289,56 +280,13 @@ void ControllerService::handleControlDirectives(cMessage *msg){
         EV << simTime() << " ControllerService::handleControlDirectives Car[" << currentCarID << "] acc_ahead = " << acc_ahead << ", speed_ahead = " << speed_ahead << ", carSpeed = " << carSpeed << ", PL_Vel = " << PL_Vel << ", carSpace = " << carSpace <<"\n";
         EV << simTime() << " ControllerService::handleControlDirectives Car[" << currentCarID << "] Now_U = " << now_U << "\n";
 
-        // The Following commented lines TO BE PURGED - Estimates cause state contamination, better wait for all ground truth reports then issue coordinated directives
-        /*
-        for(int i=0;i<SendTo.size();i++){
-            TmpAccHistVal[i] = MapaccHistVal[i];
-            TmpVelHistVal[i] = MapvelHistVal[i];
-            TmpSpaceParams[i] = MapspaceParams[i];
-            MapTmpAccCalcTime[currentCarID][i] = MapaccCalcTime[i];
-            MapTmpAccParams[currentCarID][i]= MapaccParams[i];
-        }
-
-        for(int k=currentCarID+1;k<SendTo.size();k++){
-            acc_ahead = TmpAccHistVal[k-1];// MapTmpAccParams[currentCarID][k-1];//TmpAccHistVal[k-1];//
-            speed_ahead = TmpVelHistVal[k-1];
-            timeDiff = simTime().dbl()-MapTmpAccCalcTime[currentCarID][k];
-
-            carSpeed = TmpVelHistVal[k] + (timeDiff*TmpAccHistVal[k]);
-            dist_moved = ((TmpVelHistVal[k]+carSpeed)/2)*timeDiff;
-
-            speed_ahead_1 = speed_ahead+(acc_ahead*(simTime().dbl()-MapTmpAccCalcTime[currentCarID][k-1]));
-            dist_moved_1=((speed_ahead+speed_ahead_1)/2)*(simTime().dbl()-MapTmpAccCalcTime[currentCarID][k-1]);
-
-            carSpace = TmpSpaceParams[k]-dist_moved+dist_moved_1;
-
-            speed_ahead = speed_ahead+(acc_ahead*(simTime().dbl()-MapTmpAccCalcTime[currentCarID][k-1]));
-            //carSpace = TmpSpaceParams[k] + ((speed_ahead-carSpeed)*timeDiff);
-
-            //accAT=(alpha1*acc_ahead)+(alpha2*PL_Acc)+(alpha3*(carSpeed-speed_ahead))+(alpha4*(carSpeed-PL_Vel_Up))+(alpha5*(platoon_gap-carSpace));
-            accAT=(alpha1*acc_ahead)+(alpha2*PL_Acc)+(alpha3*(carSpeed-speed_ahead))+(alpha4*(carSpeed-PL_Vel))+(alpha5*(platoon_gap-carSpace));
-
-            if(accAT>par("maxAcceleration").doubleValue()) {//Ensure acceleration is not higher than max acceleration for vehicle type
-                accAT = par("maxAcceleration").doubleValue();
-            }else if(accAT<(0-(par("maxDecceleration").doubleValue()))){//Ensure deceleration is not higher than max deceleration for vehicle type
-                accAT = 0-par("maxDecceleration").doubleValue();
-            }
-
-            TmpAccHistVal[k] = accAT;
-            TmpVelHistVal[k] = carSpeed;
-            TmpSpaceParams[k] = carSpace;
-            MapTmpAccCalcTime[currentCarID][k] = simTime().dbl();
-            MapTmpAccParams[currentCarID][k] = accAT;
-        }
-        */
-
         Serv_ctrlData* ctrlD=new Serv_ctrlData("ctrlData");
         ctrlD->setCarID(currentCarID);ctrlD->setReadTime(carPack->getReadTime());
         ctrlD->setArrivalGate(carPack->getArrivalGate()->getIndex());
 
         if(!blnCoalese){
-            runAT = runAT - SimTime((VehicleCount*1), SIMTIME_MS);
-            scheduleAt(runAT, ctrlD);
+            scheduleAt(runAT, ctrlD);//Schedule uRLLC deliveries slightly ahead of time
+            runAT = runAT + SimTime(50, SIMTIME_US);
             strDelivery=(char*)"1";
             EV << simTime() << " ControllerService::handleControlDirectives Car[" << currentCarID << "] URLLC delivery \n";
         }else{
@@ -395,19 +343,15 @@ void ControllerService::handleStartService(cMessage *msg){
 void ControllerService::handleIncomingReport(cMessage *msg){
     UEcarPacket* carPktTmp = check_and_cast<UEcarPacket*>(msg);
     EV << "ControllerService::handleIncomingReport - for Car[" << carPktTmp->getCarID() << "] Frame-ID = " << carPktTmp->getIDframe() << " @ " << simTime().dbl() << endl;
-    //if((simTime().dbl()-carPktTmp->getReadTime())<2){
-        //ControllerService::CarPacKey cpkt = {static_cast<int>(carPktTmp->getCarID()),carPktTmp->getHowFar(),carPktTmp->getReadTime()};
-        ControllerService::CarPacKey cpkt = {static_cast<int>(carPktTmp->getCarID()),carPktTmp->getReadTime()};
-        MaplastPacketID[carPktTmp->getCarID()] = carPktTmp->getIDframe();
-        MappktReceived[carPktTmp->getCarID()] = simTime().dbl();
-        cPackQ[cpkt] = carPktTmp;
-        arrivedAt[cpkt] = simTime();
-
-        ControlData  = new cMessage("ControlData");
-        EV << simTime() << " ControllerService::handleIncomingReport carPktTmp.CarID = [" << carPktTmp->getCarID() << "] packetTime = [" << carPktTmp->getReadTime() << "] \n";
-        EV << simTime() << " ControllerService::handleIncomingReport cPackQ Size b4 Filter = [" << cPackQ.size() << "] \n";
-        scheduleAt(simTime() + SimTime(20, SIMTIME_MS), ControlData);
-    //}
+    ControllerService::CarPacKey cpkt = {static_cast<int>(carPktTmp->getCarID()),carPktTmp->getReadTime()};
+    MaplastPacketID[carPktTmp->getCarID()] = carPktTmp->getIDframe();
+    MappktReceived[carPktTmp->getCarID()] = simTime().dbl();
+    cPackQ[cpkt] = carPktTmp;
+    arrivedAt[cpkt] = simTime();
+    ControlData  = new cMessage("ControlData");
+    EV << simTime() << " ControllerService::handleIncomingReport carPktTmp.CarID = [" << carPktTmp->getCarID() << "] packetTime = [" << carPktTmp->getReadTime() << "] \n";
+    EV << simTime() << " ControllerService::handleIncomingReport cPackQ Size b4 Filter = [" << cPackQ.size() << "] \n";
+    scheduleAt(simTime() + SimTime(20, SIMTIME_MS), ControlData); // WAIT long enough for most if not ALL reports to come in
 }
 void ControllerService::writeLog(const std::string strLog){
     char filename[strlen(platoonLog_)];
@@ -476,57 +420,4 @@ void ControllerService::sendControlPacket(int CarPos,int sendIndex){
         return;
     }
     packet = nullptr;
-
-    //cascade to followers, This was causing state termination given it's use of estimates so that trailing vehicles always received conflicting directives
-    /*
-    for(int j=CarPos+1;j<SendTo.size();j++){
-        packet = new MEcontrolPacket("ctrlPack");
-
-        packet->setCarID(j);
-        packet->setSourceAddress(SendFrom[j].str().c_str());
-        packet->setDestinationAddress(SendTo[j].str().c_str());
-        packet->setCtrlAcc(MapTmpAccParams[CarPos][j]);
-        packet->setReadTime(0);
-        packet->setFrameID(-1);
-        //packet->setMEModuleName("MEControllerApp");
-        //packet->setRequiredService("ControllerService");
-        packet->setType(INFO_MEAPP);
-        EV << simTime() << " ControllerService::sendControlPacket Cascading to Car[" << j << "] @ "<< SendTo[j] << "  value = " << MapTmpAccParams[CarPos][j] <<"\n";
-        try{
-            if(!(gate("meAppOut", sendIndex)->isConnected())){
-                send(packet, "meAppOut", sendIndex);
-            }
-        }catch(...){
-
-        }
-        packet = nullptr;
-    }
-    //**/
 }
-
-void ControllerService::sendSafetyPacket(int CarPos,int sendIndex,double deccelerateAt){
-    if(!(gate("meAppOut", sendIndex)->isConnected())){
-        EV << simTime() << " ControllerService::sendSafetyPacket meAppOut gate is not connected, control packet not sent." << endl;
-        return;
-    }
-    MEcontrolPacket* packet;
-
-    packet = new MEcontrolPacket("ctrlPack");
-    packet->setSourceAddress(SendFrom[CarPos].str().c_str());
-    packet->setDestinationAddress(SendTo[CarPos].str().c_str());
-    EV << simTime() << " ControllerService::sendSafetyPacket sending to " << SendTo[CarPos].str().c_str() << endl;
-    packet->setType(INFO_MEAPP);
-    packet->setCarID(CarPos);
-    packet->setCtrlAcc(deccelerateAt);
-    packet->setReadTime(simTime().dbl());
-    packet->setFrameID(0);
-    EV << simTime() << " ControllerService::sendSafetyPacket sending acceleration for Car[" << CarPos << "] @ "<< SendTo[CarPos] << "  value = " << deccelerateAt <<"\n";
-
-    try{
-        send(packet, "meAppOut", sendIndex);
-    }catch(...){
-        return;
-    }
-    packet = nullptr;
-}
-

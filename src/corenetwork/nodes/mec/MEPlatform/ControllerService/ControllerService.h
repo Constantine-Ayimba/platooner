@@ -134,6 +134,7 @@ class ControllerService : public cSimpleModule{
     simsignal_t FFSpeed_;
     simsignal_t eRTT_;
     simsignal_t LeadAcc_;
+    simsignal_t FFSpace_;
 
     void sendControlPacket(int CarPos,int sendIndex);
     void filterSendingMap(std::map<CarPacKey,UEcarPacket*> &mMapper);
@@ -146,8 +147,6 @@ class ControllerService : public cSimpleModule{
         virtual void handleIncomingReport(cMessage *msg);
         virtual void handleStartService(cMessage *msg);
         virtual void handleControlDirectives(cMessage *msg);
-        virtual void runSafetyService(int CarPos,SimTime runThisAt,int gateIndex);
-        virtual void sendSafetyPacket(int CarPos,int sendIndex,double deccelerateAt);
         virtual void writeLog(const std::string strLog);
 
         // output vectors for mobility stats
