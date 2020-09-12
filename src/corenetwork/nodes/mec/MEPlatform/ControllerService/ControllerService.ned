@@ -41,7 +41,13 @@ simple ControllerService like IMEService
         @signal[FFSpeed];
         @statistic[FFSpeed](title="Speed of first Follower"; unit="mps"; source="FFSpeed"; record=timeavg,mean,vector,sum);
         @signal[FFSpace];
-        @statistic[FFSpace](title="space between leader and First Follower"; unit="m"; source="FFSpace"; record=timeavg,mean,vector,sum);
+        @statistic[FFSpace](title="Space between leader and First Follower"; unit="m"; source="FFSpace"; record=timeavg,mean,vector,sum);
+        @signal[MidSpace];
+        @statistic[MidSpace](title="Space in platoon mid region"; unit="m"; source="MidSpace"; record=timeavg,mean,vector,sum);
+        @signal[FourSpace];
+        @statistic[FourSpace](title="4th Space in platoon"; unit="m"; source="FourSpace"; record=timeavg,mean,vector,sum);
+        @signal[SixSpace];
+        @statistic[SixSpace](title="6th Space in platoon"; unit="m"; source="SixSpace"; record=timeavg,mean,vector,sum);
     gates:
         input meAppIn[];
         output meAppOut[];

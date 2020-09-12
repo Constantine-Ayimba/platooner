@@ -28,12 +28,13 @@ simple UEPlatooner like IUDPApp
         
         //autoscheduling infos
         double period @unit("s") = default(0.1s);
-        double startTime @unit("s") = default(0s); 
+        volatile double startTime @unit("ms") = uniform(0us,5us); 
         double stopTime @unit("s") = default(120s);
         
         double maxAcceleration = default(2.5);
 		double maxDecceleration = default(9.0);
-        
+        @signal[downLatency];
+        @statistic[downLatency](title="Latency in downstream packets"; unit="s"; source="downLatency"; record=timeavg,mean,vector,sum);
         string interfaceTableModule;
         @display("i=block/source");
     gates:

@@ -26,11 +26,9 @@ void MEControllerApp::initialize(int stage)
         return;
     size_ = par("packetSize");
     timeSinceLastMsg_ = simTime();
+    upLatency_= registerSignal("upLatency");
 
     EV << "MEControllerApp::initialize sending initialization message for " << par("ueSimbolicAddress").stringValue() << endl;
-
-
-
     startUp* pktService = new startUp("startUp");
     pktService->setUeSimbolicAddress((char*)par("ueSimbolicAddress").stringValue());
     pktService->setMeHostSimbolicAddress((char*)par("meHostSimbolicAddress").stringValue());
@@ -63,6 +61,8 @@ void MEControllerApp::handleMessage(cMessage *msg){
         EV << " MEControllerApp::handleMessage - for Car[" << carPktTmp->getCarID() << "] Frame-ID = " << carPktTmp->getIDframe() << " @ " << simTime() << endl;
         if(!strcmp(carPktTmp->getType(), INFO_UEAPP)) handleUEAppINFO(carPktTmp);
     }else if (!strcmp(msg->getName(), "CarPack")){
+        UEcarPacket* carPktTmp = check_and_cast<UEcarPacket*>(msg);
+        emit(upLatency_,simTime().dbl()-carPktTmp->getTimestamp().dbl());
         handleProcDelay(msg); // model process delay
     }else{
         MEcontrolPacket* pkt = check_and_cast<MEcontrolPacket*>(msg);
@@ -76,7 +76,7 @@ void MEControllerApp::handleProcDelay(cMessage *msg){
     timeSinceLastMsg_+=SimTime(intDelay, SIMTIME_MS);
     if(!blnFirstRun_){
         blnFirstRun_=true;
-        intDelay=(int)(par("MigrationDelay").doubleValue()*1000);
+        intDelay=(int)(par("MigrationDelay").doubleValue()*1000); // implement delay due to switching MEC host
         EV << " MEControllerApp::handleUEAppINFO - startUp delayed by Migration Time " << intDelay << " milliseconds \n";
         timeSinceLastMsg_+=SimTime(intDelay, SIMTIME_MS);
     }

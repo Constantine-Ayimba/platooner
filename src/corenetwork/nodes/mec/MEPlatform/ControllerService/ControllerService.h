@@ -64,7 +64,6 @@ class ControllerService : public cSimpleModule{
             return false;
         }
     };
-    */
 
     struct CarPacKey {
         //CarPacKey(int Car_ID,double packTime){}
@@ -78,8 +77,20 @@ class ControllerService : public cSimpleModule{
             return false;
         }
     };
+    */
 
-
+    struct CarPacKey {
+        //CarPacKey(int Car_ID,double packTime){}
+        int Car_ID;
+        double packTime;
+        const bool operator<(CarPacKey const& other) const {
+            if (Car_ID < other.Car_ID) return true; else
+            if (Car_ID == other.Car_ID) {
+                if (packTime < other.packTime) return true;
+            }
+            return false;
+        }
+    };
 
     static bool blnFirstRun;
     static std::map<int,std::map<int,double>> MapTmpAccCalcTime;
@@ -135,10 +146,14 @@ class ControllerService : public cSimpleModule{
     simsignal_t eRTT_;
     simsignal_t LeadAcc_;
     simsignal_t FFSpace_;
+    simsignal_t MidSpace_;
+    simsignal_t FourSpace_;
+    simsignal_t SixSpace_;
 
     void sendControlPacket(int CarPos,int sendIndex);
     void filterSendingMap(std::map<CarPacKey,UEcarPacket*> &mMapper);
     void cleanSendingMap(std::map<CarPacKey,UEcarPacket*>::iterator &IT);
+    //void cleanSendingMap(ControllerService::CarPacKey &CPK);
 
     protected:
         virtual int numInitStages() const { return inet::NUM_INIT_STAGES; }

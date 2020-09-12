@@ -15,10 +15,10 @@
  	<vehicle id="7" type="vtypeauto" route="2" depart="14"/>
 	<vehicle id="8" type="vtypeauto" route="2" depart="16"/>
 	<vehicle id="9" type="vtypeauto" route="2" depart="18"/>
-	<!--<vehicle id="10" type="vtypeauto" route="2" depart="20"/>
+	<vehicle id="10" type="vtypeauto" route="2" depart="20"/>
 	<vehicle id="11" type="vtypeauto" route="2" depart="22"/>
 	<vehicle id="12" type="vtypeauto" route="2" depart="24"/>
 	<vehicle id="13" type="vtypeauto" route="2" depart="26"/>
 	<vehicle id="14" type="vtypeauto" route="2" depart="28"/>
-	 departSpeed="0"-->    
+	<!--departSpeed="0"-->    
  </routes>

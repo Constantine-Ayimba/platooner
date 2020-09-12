@@ -54,6 +54,8 @@ class UEPlatooner : public cSimpleModule
     //In case of HandOver during a transmission  to new EnodeB before old one responds
     cPacket *stop_Return;
 
+    //Stats
+    simsignal_t downLatency_;
 
     char* sourceSymbolicAddress;            //Ue[x]
     char* destSymbolicAddress;              //meHost.virtualisationInfrastructure

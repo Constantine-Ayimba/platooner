@@ -26,7 +26,8 @@ class MEControllerApp : public cSimpleModule{
     simtime_t timeSinceLastMsg_;
 
     bool blnFirstRun_=false;
-
+    //Stats
+    simsignal_t upLatency_;
   protected:
     virtual int numInitStages() const { return inet::NUM_INIT_STAGES; }
     void initialize(int stage);

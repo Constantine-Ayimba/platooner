@@ -48,6 +48,7 @@ void UEPlatooner::initialize(int stage)
     // avoid multiple initializations
     if (stage!=inet::INITSTAGE_APPLICATION_LAYER)
         return;
+    downLatency_= registerSignal("downLatency");
 
     iDframe_ = 0;
     timestamp_ = 0;
@@ -133,6 +134,7 @@ void UEPlatooner::handleMessage(cMessage *msg){
             logVehicleData(plexeTraciVehicle->isCrashed());
             sendCarPacket();
         }else if(!strcmp(msg->getName(), "selfStart")){
+            EV << "UEPlatooner::handleMessage - starting sendStartMEControllerApp() for Car["<< CarID << "] @ " << simTime().dbl() << endl;
             sendStartMEControllerApp();
         }else if(!strcmp(msg->getName(), "selfStop")){
             sendStopMEControllerApp();
@@ -143,6 +145,8 @@ void UEPlatooner::handleMessage(cMessage *msg){
         MEcontrolPacket* ctrlPack = check_and_cast<MEcontrolPacket*>(msg);
         EV << simTime() << " UEPlatooner::handleCtrlMsg accelerate Directive " << ctrlPack->getCtrlAcc() << " m/s^2" << endl;
         EV << " UEPlatooner::handleCtrlMsg @ " << simTime() << " packet Delay: " << (simTime()-ctrlPack->getTimestamp()) << endl;
+
+        emit(downLatency_,simTime().dbl()-ctrlPack->getTimestamp().dbl());
         if(ctrlPack->getCarID()==CarID){
             if(ctrlPack->getFrameID()!=-1){
                 EV << simTime() << " UEPlatooner::handleCtrlMsg for Car[" << ctrlPack->getCarID() << "] Frame-ID = " << ctrlPack->getFrameID() << " Served @ " << ctrlPack->getTimestamp() << endl;
@@ -196,7 +200,7 @@ void UEPlatooner::initTraffic(){
         socket.setOutputGate(gate("udpOut"));
         socket.bind(localPort_);
         simtime_t startTime = par("startTime");
-        EV << "UEPlatooner::initialize - starting sendStartMEControllerApp() in " << startTime << " seconds " << endl;
+        EV << "UEPlatooner::initialize - starting sendStartMEControllerApp() in " << startTime.dbl() << " seconds " << endl;
         scheduleAt(simTime() + startTime, selfStart_);
     }
 }
@@ -265,23 +269,7 @@ void UEPlatooner::logVehicleData(bool crashed){
 
 
     CarSpeed = data.speed; CarAcc = data.acceleration; HowFar = distance; RelVel = relSpeed;readTime=data.time;PosX=data.positionX;PosY=data.positionY;
-    /*
-    //SAFETY PROTOCOL, if no response received after more than 5 reports sent with no reply then slow down with exponential decay
-    if(reportCount>=5){
-        if(CarSpeed>0.0){
-            if(CarAcc>0){
-                CarAcc=CarAcc*0.9;
-            }else{
-                CarAcc=CarAcc*1.1;
-            }
-        }else{
-            CarAcc=par("maxAcceleration").doubleValue();
-            reportCount=0;
-        }
-        setAccelerationDirective(CarAcc);
-        EV << simTime() << " UEPlatooner::logVehicleData - SAFETY PROTOCOL acceleration = " << CarAcc << endl;
-    }
-    */
+
     EV << "UEPlatooner::logVehicleData - Vehicle [" << myId << "]: speed " << data.speed << ", acceleration "
             << data.acceleration << ", Relative Speed " << relSpeed << ", distance_2_front " << distance << "\n";
 
