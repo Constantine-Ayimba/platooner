@@ -85,7 +85,7 @@ simple LteRealisticChannelModel like LteChannelModelInterface
     // Enable/disable fading -->  
     bool fading = default(false);
     // Fading type (JAKES or RAYGHLEY) -->  
-    string fading_type = default("JAKES");
+    string fading_type = default("RAYLEIGH");
     // If jakes fading this parameter specify the number of path (tap channel) -->  
     int fading_paths = default(6);
 

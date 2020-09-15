@@ -149,6 +149,10 @@ class ControllerService : public cSimpleModule{
     simsignal_t MidSpace_;
     simsignal_t FourSpace_;
     simsignal_t SixSpace_;
+    simsignal_t CtrlTime_;
+    simsignal_t FourSpeed_;
+    simsignal_t SixSpeed_;
+    simsignal_t MidSpeed_;
 
     void sendControlPacket(int CarPos,int sendIndex);
     void filterSendingMap(std::map<CarPacKey,UEcarPacket*> &mMapper);

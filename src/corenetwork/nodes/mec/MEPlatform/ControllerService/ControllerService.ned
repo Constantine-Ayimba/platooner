@@ -48,6 +48,15 @@ simple ControllerService like IMEService
         @statistic[FourSpace](title="4th Space in platoon"; unit="m"; source="FourSpace"; record=timeavg,mean,vector,sum);
         @signal[SixSpace];
         @statistic[SixSpace](title="6th Space in platoon"; unit="m"; source="SixSpace"; record=timeavg,mean,vector,sum);
+        @signal[CtrlTime];
+        @statistic[CtrlTime](title="Controller processing delay"; unit="s"; source="CtrlTime"; record=timeavg,mean,vector,sum);
+        
+        @signal[FourSpeed];
+        @statistic[FourSpeed](title="Speed of 4th vehicle in platoon"; unit="mps"; source="FourSpeed"; record=timeavg,mean,vector,sum);
+        @signal[SixSpeed];
+        @statistic[SixSpeed](title="Speed of 6th vehicle in platoon"; unit="mps"; source="SixSpeed"; record=timeavg,mean,vector,sum);
+        @signal[MidSpeed];
+        @statistic[MidSpeed](title="Speed of 8th vehicle in platoon"; unit="mps"; source="MidSpeed"; record=timeavg,mean,vector,sum);
     gates:
         input meAppIn[];
         output meAppOut[];

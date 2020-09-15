@@ -82,12 +82,18 @@ void ControllerService::initialize(int stage)
 
     LeadSpeed_ = registerSignal("LeadSpeed");
     FFSpeed_ = registerSignal("FFSpeed");
+    FourSpeed_ = registerSignal("FourSpeed");
+    SixSpeed_ = registerSignal("SixSpeed");
+    MidSpeed_ = registerSignal("MidSpeed");
+
+
     eRTT_ = registerSignal("eRTT");
     LeadAcc_ = registerSignal("LeadAcc");
     FFSpace_ = registerSignal("FFSpace");
     MidSpace_= registerSignal("MidSpace");
-    FourSpace_= registerSignal("FourSpace");
-    SixSpace_= registerSignal("SixSpace");
+    FourSpace_ = registerSignal("FourSpace");
+    SixSpace_ = registerSignal("SixSpace");
+    CtrlTime_ = registerSignal("CtrlTime");
 
     if(mePlatform != NULL){
         cModule* meHost = mePlatform->getParentModule();
@@ -158,6 +164,19 @@ void ControllerService::handleMessage(cMessage *msg){
         }
     }
 }
+void ControllerService::handleIncomingReport(cMessage *msg){
+    UEcarPacket* carPktTmp = check_and_cast<UEcarPacket*>(msg);
+    EV << "ControllerService::handleIncomingReport - for Car[" << carPktTmp->getCarID() << "] Frame-ID = " << carPktTmp->getIDframe() << " @ " << simTime().dbl() << endl;
+    ControllerService::CarPacKey cpkt = {static_cast<int>(carPktTmp->getCarID()),carPktTmp->getReadTime()};
+    MaplastPacketID[carPktTmp->getCarID()] = carPktTmp->getIDframe();
+    MappktReceived[carPktTmp->getCarID()] = simTime().dbl();
+    cPackQ[cpkt] = carPktTmp;
+    arrivedAt[cpkt] = simTime();
+    ControlData  = new cMessage("ControlData");
+    EV << simTime() << " ControllerService::handleIncomingReport carPktTmp.CarID = [" << carPktTmp->getCarID() << "] packetTime = [" << carPktTmp->getReadTime() << "] \n";
+    EV << simTime() << " ControllerService::handleIncomingReport cPackQ Size b4 Filter = [" << cPackQ.size() << "] \n";
+    scheduleAt(simTime() + SimTime(30, SIMTIME_MS), ControlData); // WAIT long enough for most if not ALL reports to come in
+}
 void ControllerService::handleControlDirectives(cMessage *msg){
 
     if(cPackQ.empty()) return;//in case there's no new vehicle report since last update don't bother
@@ -215,8 +234,9 @@ void ControllerService::handleControlDirectives(cMessage *msg){
             timeDiff = simTime().dbl()-MapaccCalcTime[currentCarID];
             carSpeed = carSpeed + (timeDiff*MapaccHistVal[currentCarID]);
 
-            if(currentCarID>0){
+            if(currentCarID>0 && MapaccHistVal[currentCarID]<=0){// SAFETY implementation - in case previous acceleration turns into deceleration. Assume slower speed
                 PL_Vel = carSpeed;
+                now_U = carSpeed;
             }else{
                 if(currentCarID==1){
                     acc_ahead = MapaccHistVal[currentCarID-1]; // platoon leader, use actual acceleration
@@ -224,8 +244,11 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                     acc_ahead = MapaccParams[currentCarID-1]; // use controller assigned acceleration
                 }
                 speed_ahead = MapvelHistVal[currentCarID-1]+((simTime().dbl()-MapaccCalcTime[currentCarID-1])*acc_ahead);
+                speed_ahead_1 = MapvelHistVal[currentCarID-1];
 
-                carSpace = MapspaceParams[currentCarID]+((MapvelHistVal[currentCarID-1]+speed_ahead)*0.5*(simTime().dbl()-MapaccCalcTime[currentCarID-1]));
+                dist_ahead= ((speed_ahead_1+speed_ahead)/2)*(simTime().dbl()-MapaccCalcTime[currentCarID-1]);
+
+                carSpace = MapspaceParams[currentCarID]+dist_ahead;
                 carSpace = carSpace-((carSpeed+MapvelHistVal[currentCarID])*0.5*timeDiff);
 
                 EV << "ControllerService::handleControlDirectives CarSpeed: " << carSpeed << ", CarSpace: " << carSpace << ", acc_ahead: " << acc_ahead << ", speed_ahead: " << speed_ahead << endl;
@@ -252,10 +275,14 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                 EV << simTime() << " ControllerService::handleControlDirectives: now_U = " << now_U << endl;
 
                 timeDiff = simTime().dbl()-carPack->getReadTime();
-                if(timeDiff>0.00) carSpeed = carSpeed + (timeDiff*carPack->getCarAcc());
+                carSpeed = carSpeed + (timeDiff*carPack->getCarAcc());
 
                 PL_Vel = carSpeed;
                 PL_Acc = carPack->getCarAcc();
+
+                emit(LeadSpeed_, PL_Vel);
+                emit(LeadAcc_,PL_Acc);
+
             }else{
                 if(currentCarID==1){
                     acc_ahead = MapaccHistVal[currentCarID-1]; // Platoon leader, use actual acceleration
@@ -273,21 +300,24 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                 dist_ahead= ((speed_ahead_1+speed_ahead)/2)*timeDiff; // trapezoidal area, integration of speed with time to get distance
                 carSpace = carSpace+dist_ahead;
                 carSpace = carSpace-(((carSpeed+carPack->getCarSpeed())/2)*timeDiff);// initial spacing from radar less trapezoidal area, distance traveled since measurement was made
+
+                if(currentCarID==1){
+                    emit(FFSpeed_,carSpeed);
+                    emit(FFSpace_,carSpace);
+                }else if(currentCarID==4){
+                    emit(FourSpace_,carSpace);
+                    emit(FourSpeed_,carSpeed);
+                }else if(currentCarID==6){
+                    emit(SixSpace_,carSpace);
+                    emit(SixSpeed_,carSpeed);
+                }else if(currentCarID==8){
+                    emit(MidSpace_,carSpace);
+                    emit(MidSpeed_,carSpeed);
+                }
             }
         }
 
-        if(currentCarID==0){
-            emit(LeadSpeed_, PL_Vel);
-            emit(LeadAcc_,PL_Acc);
-        }else{
-            if(currentCarID==1){
-                emit(FFSpeed_,carSpeed);
-                emit(FFSpace_,carSpace);
-            }
-            if(currentCarID==4) emit(FourSpace_,carSpace);
-            if(currentCarID==6) emit(SixSpace_,carSpace);
-            if(currentCarID==8) emit(MidSpace_,carSpace);
-
+        if(currentCarID>0){
             now_U = (alpha1*acc_ahead)+(alpha2*PL_Acc)+(alpha3*(carSpeed-speed_ahead))+(alpha4*(carSpeed-PL_Vel))+(alpha5*(platoon_gap-carSpace));
             if((carSpace <= platoon_gap) && (carSpeed > speed_ahead) && (MapspaceParams[currentCarID] < platoon_gap) && (MapspaceParams[currentCarID] > carSpace)){
                 EV << "ControllerService::handleControlDirectives (carSpeed-speed_ahead), Carspace, RTT  = " << (carSpeed-speed_ahead) << ", " << carSpace << ", " << TransAvg << endl;
@@ -296,7 +326,6 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                     blnCoalese = false;
                 }
             }
-
             if(now_U>par("maxAcceleration").doubleValue()){ //Ensure acceleration is not higher than max acceleration for vehicle type
                 now_U = par("maxAcceleration").doubleValue();
             }else if(now_U < (0-(par("maxDecceleration").doubleValue()))){ //Ensure deceleration is not higher than max deceleration for vehicle type
@@ -307,7 +336,7 @@ void ControllerService::handleControlDirectives(cMessage *msg){
             MapaccHistVal[currentCarID] = carPack->getCarAcc();
             MapvelHistTime[currentCarID] = carPack->getReadTime();
         }else{
-            MapaccHistVal[currentCarID] = now_U;
+            if(currentCarID>0) MapaccHistVal[currentCarID] = now_U; //Keep old acceleration in case of platoon leader
             MapvelHistTime[currentCarID] = simTime().dbl();
         }
         MapvelHistVal[currentCarID] = carSpeed;
@@ -338,6 +367,9 @@ void ControllerService::handleControlDirectives(cMessage *msg){
         if(MapTmpActivePackets[i]!=nullptr){
             //************************* CAT's MEAO ***********************/
             ControllerService::CarPacKey cpkt = {static_cast<int>(currentCarID),MapvelHistTime[currentCarID]};
+
+            emit(CtrlTime_,runAT-arrivedAt[cpkt].dbl());
+
             EV << "ControllerService::handleControlDirectives platoonLog_ File = " << platoonLog_ << endl;
             if(strlen(platoonLog_)>0){
                 std::stringstream ss;
@@ -380,19 +412,7 @@ void ControllerService::handleStartService(cMessage *msg){
     }
     delete msg;
 }
-void ControllerService::handleIncomingReport(cMessage *msg){
-    UEcarPacket* carPktTmp = check_and_cast<UEcarPacket*>(msg);
-    EV << "ControllerService::handleIncomingReport - for Car[" << carPktTmp->getCarID() << "] Frame-ID = " << carPktTmp->getIDframe() << " @ " << simTime().dbl() << endl;
-    ControllerService::CarPacKey cpkt = {static_cast<int>(carPktTmp->getCarID()),carPktTmp->getReadTime()};
-    MaplastPacketID[carPktTmp->getCarID()] = carPktTmp->getIDframe();
-    MappktReceived[carPktTmp->getCarID()] = simTime().dbl();
-    cPackQ[cpkt] = carPktTmp;
-    arrivedAt[cpkt] = simTime();
-    ControlData  = new cMessage("ControlData");
-    EV << simTime() << " ControllerService::handleIncomingReport carPktTmp.CarID = [" << carPktTmp->getCarID() << "] packetTime = [" << carPktTmp->getReadTime() << "] \n";
-    EV << simTime() << " ControllerService::handleIncomingReport cPackQ Size b4 Filter = [" << cPackQ.size() << "] \n";
-    scheduleAt(simTime() + SimTime(30, SIMTIME_MS), ControlData); // WAIT long enough for most if not ALL reports to come in
-}
+
 void ControllerService::writeLog(const std::string strLog){
     char filename[strlen(platoonLog_)];
     strcpy(filename, platoonLog_);
