@@ -353,15 +353,17 @@ void ControllerService::handleControlDirectives(cMessage *msg){
         ctrlD->setCarID(currentCarID);ctrlD->setReadTime(MapvelHistTime[currentCarID]);
         ctrlD->setArrivalGate(lastGateIndex);
 
-        if(!blnCoalese){
-            scheduleAt(runAT, ctrlD);//Schedule uRLLC deliveries in shorter spurts
-            runAT = runAT + SimTime(50, SIMTIME_US);
-            strDelivery=(char*)"1";
-            EV << simTime() << " ControllerService::handleControlDirectives Car[" << currentCarID << "] URLLC delivery \n";
-        }else{
-            runAT = runAT + SimTime(2, SIMTIME_MS);
-            scheduleAt(runAT, ctrlD);
-            strDelivery=(char*)"0";
+        if(!(MapTmpActivePackets[i]==nullptr && currentCarID==0)){//Don't use estimates for lead vehicle
+            if(!blnCoalese){
+                scheduleAt(runAT, ctrlD);//Schedule uRLLC deliveries in shorter spurts
+                runAT = runAT + SimTime(50, SIMTIME_US);
+                strDelivery=(char*)"1";
+                EV << simTime() << " ControllerService::handleControlDirectives Car[" << currentCarID << "] URLLC delivery \n";
+            }else{
+                runAT = runAT + SimTime(2, SIMTIME_MS);
+                scheduleAt(runAT, ctrlD);
+                strDelivery=(char*)"0";
+            }
         }
         blnCoalese=true;
         if(MapTmpActivePackets[i]!=nullptr){

@@ -40,7 +40,7 @@ simple LtePhyBase like LtePhy {
         
         // switch for handover messages handling on UEs
         bool enableHandover = default(false);
-        double handoverLatency @unit(s) = default(0.05s);
+        volatile double handoverLatency @unit(s) = default(uniform(0.03s,0.06s));//Typically 40 ms for Breakb4Make in LTE, 49.5 ms in practice, ITU-Target 30–60 ms, for 5G 0ms latency-Makeb4Break
         
         // TODO move to LtePhyUeD2D module
         bool enableMulticastD2DRangeCheck = default(false);

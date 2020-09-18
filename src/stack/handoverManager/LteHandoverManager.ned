@@ -24,7 +24,8 @@ simple LteHandoverManager like ILteHandoverManager
     parameters:
         @display("i=block/cogwheel");
         @class("LteHandoverManager");
-        
+        @signal[HOTime];
+        @statistic[HOTime](title="Flag of when handover is done"; unit="na"; source="HOTime"; record=vector);
         bool losslessHandover = default(false);
         
     gates:

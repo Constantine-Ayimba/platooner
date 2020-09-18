@@ -333,8 +333,9 @@ void LtePhyUe::triggerHandover()
     // inform the eNB's IP2lte module to forward data to the target eNB
     IP2lte* enbIp2lte =  check_and_cast<IP2lte*>(getSimulation()->getModule(binder_->getOmnetId(masterId_))->getSubmodule("lteNic")->getSubmodule("ip2lte"));
     enbIp2lte->triggerHandoverSource(nodeId_,candidateMasterId_);
-
     handoverTrigger_ = new cMessage("handoverTrigger");
+
+    handoverLatency_ = par("handoverLatency").doubleValue();//Added to account for making this parameter volatile with uniform distribution
     scheduleAt(simTime() + handoverLatency_, handoverTrigger_);
 }
 

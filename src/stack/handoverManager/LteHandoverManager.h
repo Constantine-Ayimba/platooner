@@ -38,6 +38,8 @@ class LteHandoverManager : public cSimpleModule
     // flag for seamless/lossless handover
     bool losslessHandover_;
 
+    simsignal_t HOTime_;
+
     void handleX2Message(cPacket* pkt);
 
   public:

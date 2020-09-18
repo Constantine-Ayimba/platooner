@@ -26,6 +26,8 @@ void LteHandoverManager::initialize()
 
     losslessHandover_ = par("losslessHandover").boolValue();
 
+    HOTime_ = registerSignal("HOTime");
+
     // register to the X2 Manager
     X2HandoverControlMsg* initMsg = new X2HandoverControlMsg();
     X2ControlInfo* ctrlInfo = new X2ControlInfo();
@@ -87,9 +89,10 @@ void LteHandoverManager::sendHandoverCommand(MacNodeId ueId, MacNodeId enb, bool
     // build X2 Handover Msg
     X2HandoverCommandIE* hoCommandIe = new X2HandoverCommandIE();
     hoCommandIe->setUeId(ueId);
-    if (startHo)
+    if (startHo){
+        emit(HOTime_,1);
         hoCommandIe->setStartHandover();
-
+    }
     X2HandoverControlMsg* hoMsg = new X2HandoverControlMsg("X2HandoverControlMsg");
     hoMsg->pushIe(hoCommandIe);
     hoMsg->setControlInfo(ctrlInfo);
