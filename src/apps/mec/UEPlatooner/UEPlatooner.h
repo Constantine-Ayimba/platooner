@@ -56,7 +56,7 @@ class UEPlatooner : public cSimpleModule
 
     //Stats
     simsignal_t downLatency_;
-
+    simsignal_t packetReady_;
     char* sourceSymbolicAddress;            //Ue[x]
     char* destSymbolicAddress;              //meHost.virtualisationInfrastructure
     char* pastDestSymbolicAddress;

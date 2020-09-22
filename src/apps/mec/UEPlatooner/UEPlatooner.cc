@@ -49,6 +49,7 @@ void UEPlatooner::initialize(int stage)
     if (stage!=inet::INITSTAGE_APPLICATION_LAYER)
         return;
     downLatency_= registerSignal("downLatency");
+    packetReady_= registerSignal("packetReady");
 
     iDframe_ = 0;
     timestamp_ = 0;
@@ -417,6 +418,7 @@ void UEPlatooner::sendCarPacket(){
 
     socket.sendTo(packet, destAddress_, destPort_);
     ++iDframe_;
+    emit(packetReady_,1);
 
     //SAFETY PROTOCOL, count the number of reports sent
     reportCount++;

@@ -132,8 +132,9 @@ void ControllerService::handleMessage(cMessage *msg){
     EV << "ControllerService::handleMessage - \n";
     if (msg->isSelfMessage()){
         if (!strcmp(msg->getName(), "ControlData") && cPackQ.size()>0){
-            EV << "ControllerService::handleMessage calling handleControlDirectives" << endl;
+            EV << "ControllerService::handleMessage calling handleControlDirectives" << endl;//integrate source feed to Queue
             handleControlDirectives(msg);
+            //implement queue out
         }else if(!strcmp(msg->getName(), "ctrlData")){
             Serv_ctrlData*  ctrlDatapack = check_and_cast<Serv_ctrlData*>(msg);
             EV << simTime() << " ControllerService::handler Planning to send to Car[" << ctrlDatapack->getCarID() << "] \n";

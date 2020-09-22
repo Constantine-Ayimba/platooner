@@ -35,6 +35,8 @@ simple UEPlatooner like IUDPApp
 		double maxDecceleration = default(9.0);
         @signal[downLatency];
         @statistic[downLatency](title="Latency in downstream packets"; unit="s"; source="downLatency"; record=timeavg,mean,vector,sum);
+        @signal[packetReady];
+        @statistic[packetReady](title="Flag indicating packet ready to transmit"; unit="s"; source="packetReady"; record=timeavg,mean,vector,sum);
         string interfaceTableModule;
         @display("i=block/source");
     gates:

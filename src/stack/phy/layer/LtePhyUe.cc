@@ -335,7 +335,7 @@ void LtePhyUe::triggerHandover()
     enbIp2lte->triggerHandoverSource(nodeId_,candidateMasterId_);
     handoverTrigger_ = new cMessage("handoverTrigger");
 
-    handoverLatency_ = par("handoverLatency").doubleValue();//Added to account for making this parameter volatile with uniform distribution
+    handoverLatency_ = par("handoverLatency").doubleValue();//Added to account for parameter being made volatile
     scheduleAt(simTime() + handoverLatency_, handoverTrigger_);
 }
 
