@@ -60,4 +60,5 @@ simple ControllerService like IMEService
     gates:
         input meAppIn[];
         output meAppOut[];
+        output Qout;
 }

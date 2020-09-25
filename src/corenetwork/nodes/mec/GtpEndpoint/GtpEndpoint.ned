@@ -26,6 +26,11 @@ import inet.transportlayer.udp.UDP;
 //allowing connection with eNodeB by using the tunnelling
 //handled by TrafficFlowFilterSimplified and GtpUserSimplified
 
+import lte.apps.mec.meQ.Delay;
+import lte.apps.mec.meQ.Queue;
+
+
+
 module GtpEndpoint extends NodeBase
 {
     parameters:
@@ -50,8 +55,15 @@ module GtpEndpoint extends NodeBase
         gtp_user: GtpUserSimplified {
             @display("p=888.195,85.47");
         }
+
+        //procDelay: Delay {
+        //    @display("p=1342.4999,404.99997");
+        //}
+        //procQ: Queue {
+        //    @display("p=1329.3749,84.37499");
+        //}
     connections:
-        
+
 		//# connecting UDP Layer with NETWORK Layer
 		//
         udp.ipOut --> networkLayer.transportIn++;
@@ -66,7 +78,14 @@ module GtpEndpoint extends NodeBase
 		//
 		//# from pppInterface to the trafficFlowFilter (UPLINK)
 		//
+
         pppInterface.upperLayerOut --> trafficFlowFilter.internetFilterGateIn;
+
+        //pppInterface.upperLayerOut --> procDelay.in++;
+        //procDelay.out --> procQ.in++;
+        //procQ.out --> trafficFlowFilter.internetFilterGateIn;
+
+
         //
         //# from the trafficFlowFilter to the gtpUser (UPLINK)
         //
@@ -77,9 +96,9 @@ module GtpEndpoint extends NodeBase
         gtp_user.udpOut --> udp.appIn++;
         //
         //# at this point the traffic from ME Host to the eNodeB is tunneled at TRANSPORT LAYER!
-        
-               
-        
+
+
+
         //# DOWNLINK --> from eNodeB to the ME Host
 		//
 		//# from the UDP Layer to the gtpUser (DOWNLINK)

@@ -27,6 +27,11 @@ import inet.applications.contract.IPingApp;
 //# VirtualisationInfrastructure
 //
 
+
+import lte.apps.mec.meQ.Delay;
+import lte.apps.mec.meQ.Queue;
+
+
 module VirtualisationInfrastructure
 {
     parameters:
@@ -91,10 +96,11 @@ module VirtualisationInfrastructure
         resourceManager: ResourceManager {
             @display("p=430,124,row");
         }
-		pingApp[numPingApps]: <default("PingApp")> like IPingApp {
+        pingApp[numPingApps]: <default("PingApp")> like IPingApp {
             parameters:
-                @display("p=635,141,row,60");
+                @display("p=639,231,row,60");
         }
+
     connections allowunconnected:
 
         //#
@@ -109,7 +115,13 @@ module VirtualisationInfrastructure
         //# 
         //# Transport layer to network layer connections
         //#
+
+        //udp.ipOut --> procDelay.in++;
+        //procDelay.out --> procQ.in++;
+        //procDelay.out --> networkLayer.transportIn++;
+        //procQ.out --> networkLayer.transportIn++;
         udp.ipOut --> networkLayer.transportIn++;
+
         udp.ipIn <-- networkLayer.transportOut++;
 
         //# 
@@ -130,6 +142,7 @@ module VirtualisationInfrastructure
         //	IN VirtualisationManager initialize()
         for i=0..numPingApps-1 {
             networkLayer.pingOut++ --> pingApp[i].pingIn;
+            //pingApp[i].pingOut --> procDelay.in++;
             networkLayer.pingIn++ <-- pingApp[i].pingOut;
         }
 }
