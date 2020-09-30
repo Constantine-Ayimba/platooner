@@ -27,6 +27,9 @@
 #include "corenetwork/nodes/mec/MEPlatform/MEAppPacket_Types.h"
 #include "corenetwork/nodes/mec/MEPlatform/MEAppPacket_m.h"
 
+//FOR QT
+#include "apps/mec/meQ/MsgJob.h"
+
 //###########################################################################
 //data structures and values
 
@@ -91,9 +94,9 @@ class VirtualisationManager : public cSimpleModule
     //key = ME App gate index - value meAppMapEntry
     std::map<int, meAppMapEntry> meAppMap;
 
+
     public:
         VirtualisationManager();
-
     protected:
 
         virtual int numInitStages() const { return inet::NUM_INIT_STAGES; }
@@ -144,6 +147,7 @@ class VirtualisationManager : public cSimpleModule
 
                     // sending ACK_START_MEAPP or ACK_STOP_MEAPP (called by instantiateMEApp or terminateMEApp)
                     void ackMEAppPacket(MEAppPacket*, const char*);
+
 };
 
 #endif

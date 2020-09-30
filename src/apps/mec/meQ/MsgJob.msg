@@ -26,8 +26,6 @@ message MsgJob
     int queueCount;              // the number of queue modules visited by the job
     int delayCount;              // the number of delay modules visited by the job
     int generation;              // how many times the original ancestor was copied
-    cMessage payload;
-    cPacket payload_P;
 }
 
 

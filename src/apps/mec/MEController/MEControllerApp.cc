@@ -70,15 +70,13 @@ void MEControllerApp::handleMessage(cMessage *msg){
     }
 }
 void MEControllerApp::handleProcDelay(cMessage *msg){
-    int intDelay=(int)(par("MecHostDelay").doubleValue()*1000);
-    EV << " MEControllerApp::handleUEAppINFO - Upstream delayed by " << intDelay << " milliseconds \n";
+    simtime_t dblDelay;
     if(simTime().dbl()>timeSinceLastMsg_.dbl()) timeSinceLastMsg_ = simTime();
-    timeSinceLastMsg_+=SimTime(intDelay, SIMTIME_MS);
     if(!blnFirstRun_){
         blnFirstRun_=true;
-        intDelay=(int)(par("MigrationDelay").doubleValue()*1000); // implement delay due to switching MEC host
-        EV << " MEControllerApp::handleUEAppINFO - startUp delayed by Migration Time " << intDelay << " milliseconds \n";
-        timeSinceLastMsg_+=SimTime(intDelay, SIMTIME_MS);
+        dblDelay=par("MigrationDelay").doubleValue(); // implement delay due to switching MEC host
+        EV << " MEControllerApp::handleUEAppINFO - startUp delayed by Migration Time " << dblDelay << " seconds \n";
+        timeSinceLastMsg_+=dblDelay;
     }
     scheduleAt(timeSinceLastMsg_,msg);
 }

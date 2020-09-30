@@ -56,7 +56,7 @@ module eNodeBEdge
         int numTcpApps = default(0);  // no of TCP apps. Specify the app types in INI file with tcpApp[0..1].typename="TCPEchoApp" syntax
         int numUdpApps = default(0);  // no of UDP apps. Specify the app types in INI file with udpApp[0..1].typename="UDPVideoStreamCli" syntax
         int numX2Apps = default(0);   // no of X2 apps. Specify the app types in INI file with x2App[0..1].typename="X2AppClient" syntax
-        int numPingApps = default(0);  // no of PING apps. Specify the app types in INI file with pingApp[0..1].typename="PingApp" syntax
+        
         //#mec	
         //@author Angelo Buono
         string meHost = default("");		// symbolic name of the connected MEHost in the Network
@@ -162,10 +162,6 @@ module eNodeBEdge
         gtpUserX2: GtpUserX2 {
             @display("p=410,363");
         }
-        pingApp[numPingApps]: <default("PingApp")> like IPingApp {
-            parameters:
-                @display("p=594.0725,132.925,row,60");
-        }
     connections allowunconnected:
 
         //#
@@ -240,8 +236,4 @@ module eNodeBEdge
         pppMEHostIf.upperLayerOut --> networkLayer.ifIn++;
         pppMEHost <--> pppMEHostIf.phys;
 
-        for i=0..numPingApps-1 {
-            networkLayer.pingOut++ --> pingApp[i].pingIn;
-            networkLayer.pingIn++ <-- pingApp[i].pingOut;
-        }
 }

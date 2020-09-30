@@ -25,11 +25,6 @@ void Delay::handleMessage(cMessage *msg)
 {
     EV << "Delay::handleMessage - Trying to add payload" << endl;
     MsgJob *job = new MsgJob("Queue");
-    job->setPayload(*msg);
-
-    if(msg->isPacket()){
-        job->setPayload_P(*check_and_cast<cPacket *>(msg));
-    }
 
     EV << "Delay::handleMessage - Payload added" << endl;
     if (!job->isSelfMessage()) {
@@ -45,6 +40,7 @@ void Delay::handleMessage(cMessage *msg)
 
         // if it was a self message (ie. we have already delayed) so we send it out
         currentlyStored--;
+        send(msg, "out");
         send(job, "out");
         /*
         cMessage *Moab=job->getPayload().dup();

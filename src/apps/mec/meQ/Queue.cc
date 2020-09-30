@@ -10,6 +10,9 @@
 #include "Queue.h"
 #include "MsgJob.h"
 
+#include <sstream>
+#include <fstream>
+
 Define_Module(Queue);
 
 Queue::Queue()
@@ -37,53 +40,99 @@ void Queue::initialize()
     fifo = par("fifo");
     capacity = par("capacity");
     queue.setName("queue");
+    HoldingQ.setName("HoldingQ");
+    statLog_= par("fleStats").stringValue();
+
+    LoopDeVega = new cMessage("dumpStats");
+    looper_t = par("checkTime").doubleValue();
+    if(strlen(statLog_)>0){
+        scheduleAt(simTime()+looper_t,LoopDeVega);
+    }
 }
 
 void Queue::handleMessage(cMessage *msg)
 {
-    if (msg == endServiceMsg) {
-        EV << "JOB Serviced - je pas" << endl;
-        endService(jobServiced);
-        if (queue.isEmpty()) {
-            jobServiced = nullptr;
-            emit(busySignal, false);
+    if(msg->isSelfMessage()){
+        if (msg == endServiceMsg){
+            EV << "JOB Serviced - je pars" << endl;
+            endService(jobServiced);
+            EV << "Total Service Time as at last packet " << jobServiced->getTotalServiceTime() << endl;
+            EV << "Number of jobs in queue " << queue.getLength() << endl;
+            howLong=pNgapi*howLong; //(n-1)*previous mean
+            avgQ=pNgapi*avgQ;
+            pNgapi++;
+            avgQ=(avgQ+queue.getLength())/pNgapi;
+            howLong=(howLong+jobServiced->getTotalServiceTime().dbl())/pNgapi;
+            if (queue.isEmpty()) {
+                jobServiced = nullptr;
+                emit(busySignal, false);
+            }else{
+                EV << "Getting job from queue" << endl;
+                jobServiced = getFromQueue();
+                emit(queueLengthSignal, length());
+                simtime_t serviceTime = startService(jobServiced);
+                scheduleAt(simTime()+serviceTime, endServiceMsg);
+            }
+        }else if(!strcmp(msg->getName(),"dumpStats")){
+            std::stringstream ss;
+            ss << (char *)(getParentModule()->getParentModule()->getFullName()) << "." << (char *)getParentModule()->getFullName();
+            std::string LiveAddress = inet::L3AddressResolver().resolve(ss.str().c_str()).str();
+            ss.str("");
+            if(pNgapi>0){
+                ss << LiveAddress << "\t" << howLong << "\t" << avgQ;
+            }else{
+
+            }
+            EV << "To File: " << ss.str();
+            pNgapi=0;avgQ=0;
+            writeLog(ss.str());
+            scheduleAt(simTime()+looper_t,LoopDeVega);
         }
-        else {
-            jobServiced = getFromQueue();
-            emit(queueLengthSignal, length());
-            simtime_t serviceTime = startService(jobServiced);
-            scheduleAt(simTime()+serviceTime, endServiceMsg);
-        }
-    }
-    else {
-        EV << "JOB NOT Serviced!!!" << endl;
-        MsgJob *job = check_and_cast<MsgJob *>(msg);
+    }else{
+        EV << "New Job on the block" << endl;
+        MsgJob *job = new MsgJob("Queue");
         arrival(job);
 
-        if (!jobServiced) {
+        if(jobServiced == nullptr){
             // processor was idle
-            jobServiced = job;
-            emit(busySignal, true);
+            EV << "Processor was idle - starting process" << endl;
+            jobServiced = job;MsgHolding=msg;rightIndex=msg->getArrivalGate()->getIndex();
             simtime_t serviceTime = startService(jobServiced);
             scheduleAt(simTime()+serviceTime, endServiceMsg);
-        }
-        else {
+        }else{
             // check for container capacity
+            EV << "Queue wasn't empty - starting process" << endl;
             if (capacity >= 0 && queue.getLength() >= capacity) {
                 EV << "Capacity full! Job dropped.\n";
                 if (hasGUI())
                     bubble("Dropped!");
-                emit(droppedSignal, 1);
-                delete job;
+                delete job;HoldingQ.remove(HoldingQ.back());
                 return;
             }
+            HoldingQ.insert(msg);
             queue.insert(job);
-            emit(queueLengthSignal, length());
+            GateIndices.push(msg->getArrivalGate()->getIndex());
             job->setQueueCount(job->getQueueCount() + 1);
         }
     }
 }
+void Queue::writeLog(const std::string strLog){
+    char filename[strlen(statLog_)];
+    strcpy(filename, statLog_);
+    std::fstream appendFileToWorkWith;
+    appendFileToWorkWith.open(filename, std::fstream::in | std::fstream::out | std::fstream::app);
 
+    // If file does not exist, Create new file
+    if(!appendFileToWorkWith){
+        appendFileToWorkWith.open(filename,  std::fstream::in | std::fstream::out | std::fstream::trunc);
+        appendFileToWorkWith << simTime() << "\t" << strLog << endl;
+        appendFileToWorkWith.close();
+    }else{
+        appendFileToWorkWith << simTime() << "\t" << strLog << endl;
+        appendFileToWorkWith.close();
+    }
+    return;
+}
 void Queue::refreshDisplay() const
 {
     getDisplayString().setTagArg("i2", 0, jobServiced ? "status/execute" : "");
@@ -95,11 +144,12 @@ MsgJob *Queue::getFromQueue()
     MsgJob *job;
     if (fifo) {
         job = (MsgJob *)queue.pop();
+        MsgHolding=(cMessage *)HoldingQ.pop();rightIndex=GateIndices.front();GateIndices.pop();
     }
     else {
-        job = (MsgJob *)queue.back();
+        job = (MsgJob *)queue.back();MsgHolding=(cMessage *)HoldingQ.back();
         // FIXME this may have bad performance as remove uses linear search
-        queue.remove(job);
+        queue.remove(job);HoldingQ.remove(MsgHolding);
     }
     return job;
 }
@@ -130,13 +180,19 @@ void Queue::endService(MsgJob *job)
     EV << "Finishing service of " << job->getName() << endl;
     simtime_t d = simTime() - job->getTimestamp();
     job->setTotalServiceTime(job->getTotalServiceTime() + d);
-    cMessage *Moab=job->getPayload().dup();
-    if(Moab->isPacket()){
-        cPacket * cPaQ=check_and_cast<cPacket *>(Moab);
-        EV << "Delay::handleMessage - Sending cPacket" << endl;
-        send(job->getPayload_P().dup(), "out");
+
+    //delete job;
+
+
+    if(MsgHolding->isPacket()){
+        EV << "Queue::endService - Sending PACKET FROM GATE " << MsgHolding->getArrivalGate()->getIndex() << endl;
+        cPacket *cPkt = check_and_cast<cPacket *>(MsgHolding);
+        send(cPkt, "out",cPkt->getArrivalGate()->getIndex());
+    }else{
+        EV << "Queue::endService - Sending MESSAGE FROM GATE " << MsgHolding->getArrivalGate()->getIndex() << endl;
+        send(MsgHolding, "out",MsgHolding->getArrivalGate()->getIndex());
     }
-    delete job;
+
 }
 
 void Queue::finish()

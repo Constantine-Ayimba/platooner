@@ -83,6 +83,8 @@ void VirtualisationManager::initialize(int stage)
         freeGates.push_back(i);
     //------------------------------------
     interfaceTableModule = par("interfaceTableModule").stringValue();
+
+
 }
 
 void VirtualisationManager::handleMessage(cMessage *msg)
@@ -111,6 +113,7 @@ void VirtualisationManager::handleMessage(cMessage *msg)
         }
     }
 }
+
 
 /*
  * ###################################RESOURCE MANAGER decision HANDLER#################################

@@ -35,7 +35,7 @@ simple VirtualisationManager like IUDPApp{
         int localPort = default(4000);			// ALL UEApps have to send UDP Packets to this Port!
         int destPort = default(4000);
         
-        string interfaceTableModule;
+        string interfaceTableModule;        
                 
     gates:
         

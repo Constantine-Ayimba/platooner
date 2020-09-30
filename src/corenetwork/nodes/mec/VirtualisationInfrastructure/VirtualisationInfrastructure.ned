@@ -28,9 +28,10 @@ import inet.applications.contract.IPingApp;
 //
 
 
-import lte.apps.mec.meQ.Delay;
+//import lte.apps.mec.meQ.Delay;
 import lte.apps.mec.meQ.Queue;
-
+import lte.apps.mec.meQ.Source;
+import lte.apps.mec.meQ.Sink;
 
 module VirtualisationInfrastructure
 {
@@ -40,9 +41,15 @@ module VirtualisationInfrastructure
         //# Network Layer specs
         string networkLayerType = default("IPv4NetworkLayer");
         string routingTableType = default("IPv4RoutingTable");
-        int numPingApps = default(0);  // no of PING apps. Specify the app types in INI file with pingApp[0..1].typename="PingApp" syntax
         *.interfaceTableModule = default(absPath(".interfaceTable"));
         *.routingTableModule = default(routingTableType != "" ? absPath(".routingTable") : "");
+
+		//For Queue
+        int capacity = default(-1);    // negative capacity means unlimited queue
+        bool fifo = default(true);     // whether the module works as a queue (fifo=true) or a stack (fifo=false)
+        volatile double serviceTime @unit(s) = default(0.001s);
+
+        volatile double interArrivalTime @unit(s) = default(0.001s);
 
     gates:
 
@@ -75,7 +82,7 @@ module VirtualisationInfrastructure
         //#
         networkLayer: <networkLayerType> like INetworkLayer {
             parameters:
-                @display("p=252,343;q=queue");
+                @display("p=252,319;q=queue");
         }
 
         //#
@@ -87,7 +94,7 @@ module VirtualisationInfrastructure
         }
 
         udp: UDP {
-            @display("p=252,231");
+            @display("p=252,229");
         }
 
         //#
@@ -96,11 +103,21 @@ module VirtualisationInfrastructure
         resourceManager: ResourceManager {
             @display("p=430,124,row");
         }
-        pingApp[numPingApps]: <default("PingApp")> like IPingApp {
+        extSource: Source {
             parameters:
-                @display("p=639,231,row,60");
+                @display("p=108,229");
+                interArrivalTime = uniform(3ms,10ms);
         }
-
+        extSink: Sink {
+            @display("p=108,330");
+        }
+        procQ: Queue {
+            parameters:
+                @display("p=180,274");
+                serviceTime = 0.001s;
+                fifo = default(true); //whether the module works as a queue (fifo=true) or a stack (fifo=false)
+                capacity = default(-1); //negative capacity means unlimited queue             
+        }
     connections allowunconnected:
 
         //#
@@ -116,18 +133,23 @@ module VirtualisationInfrastructure
         //# Transport layer to network layer connections
         //#
 
-        //udp.ipOut --> procDelay.in++;
-        //procDelay.out --> procQ.in++;
-        //procDelay.out --> networkLayer.transportIn++;
-        //procQ.out --> networkLayer.transportIn++;
         udp.ipOut --> networkLayer.transportIn++;
+        //udp.ipIn <-- networkLayer.transportOut++;
+        procQ.in++ <-- networkLayer.transportOut++;
+        procQ.out++ --> udp.ipIn;
 
-        udp.ipIn <-- networkLayer.transportOut++;
+        extSource.out --> procQ.in++;
+
+        extSink.in++ <-- procQ.out++;
 
         //# 
         //# VirtualisationManager to transport layer connections
         //#
         virtualisationManager.udpIn <-- udp.appOut++;
+
+        //virtualisationManager.udpIn <-- procQ.out++;
+        //udp.appOut++ --> procQ.in++;
+
         virtualisationManager.udpOut --> udp.appIn++;
 
         //# 
@@ -136,13 +158,4 @@ module VirtualisationInfrastructure
         virtualisationManager.resourceManagerIn <-- resourceManager.virtualisationManagerOut;
         virtualisationManager.resourceManagerOut --> resourceManager.virtualisationManagerIn;
 
-        //# 
-        //# Internal connections: meAppIn & meAppOut gates to virtualisationManager.meAppIn & virtualisationManager.meAppOut
-        //#
-        //	IN VirtualisationManager initialize()
-        for i=0..numPingApps-1 {
-            networkLayer.pingOut++ --> pingApp[i].pingIn;
-            //pingApp[i].pingOut --> procDelay.in++;
-            networkLayer.pingIn++ <-- pingApp[i].pingOut;
-        }
 }

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-(( cutOffTime = $1-10 ))
+(( cutOffTime = $1-$3 ))
 LOG_FILE="MecPlatoonLog"
 dLambda=$2
 d_oga=$(awk -v cOff=$cutOffTime -v dL=$dLambda 'BEGIN{counta=0}$1>=cOff && $7>=0{if($7>(1.05*dL)){counta++}}END{print counta}' $LOG_FILE) 

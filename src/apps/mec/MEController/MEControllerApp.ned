@@ -23,7 +23,7 @@ simple MEControllerApp like IMEApp
                
         string ueSimbolicAddress; 		// i.e. UE[x] or car[x]
         string meHostSimbolicAddress;	// i.e meHost.virtualisationInfrastructure        
-        volatile double MecHostDelay @unit("s") = default(0s); // Added for MEC-Host enabled platooning
+        
         volatile double MigrationDelay @unit("s") = default(uniform(0s, 0s)); // Added for MEC-Host enabled platooning            
         int packetSize = default(10);        
         string interfaceTableModule = default("");

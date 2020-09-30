@@ -34,17 +34,20 @@ if len(sys.argv) >1:
 gamma = 0.8
 alpha = 0.2
 
-SERVERS = {'meHost1.virtualisationInfrastructure':'192.168.0.77','meHost2.virtualisationInfrastructure':'192.168.0.81','meHost3.virtualisationInfrastructure':'192.168.0.85'}
+#SERVERS = {'meHost1.virtualisationInfrastructure':'192.168.0.77','meHost2.virtualisationInfrastructure':'192.168.0.81','meHost3.virtualisationInfrastructure':'192.168.0.85'}
+SERVERS = {'meHost1.virtualisationInfrastructure':'192.168.0.53','meHost2.virtualisationInfrastructure':'192.168.0.57'}
 Max_VM = len(SERVERS)
 
 Max_Range = 26 #Action space
-action_arr=range(-int(math.floor(Max_Range/2.0)),int(math.ceil(Max_Range/2.0)))
+rvWindow = 5
+
+
 visit_Lim = Max_Range*10;
 epsilon_min = 0.0
 epsilon = 1.0
 
-T_Lim=0.09 #max average proc delay in Seconds
-T_Tol = 1.0 #Max tolerable communication delay
+T_Lim=0.005 #max average proc delay in Seconds
+T_Tol = 0.05 #Max tolerable communication delay
 
 d_lambda=5
 d_tol=0.05*d_lambda
@@ -71,7 +74,7 @@ else:
 	df_QDF = pd.DataFrame(data=list_all)
 
 
-if os.path.isfile("MecMigrateLog") or os.path.isfile("MecPlatoonLog") :
+if os.path.isfile("MecQueueLog") or os.path.isfile("MecPlatoonLog") :
 	call("./startLog.sh",shell=True)
 	print('Rewriting history...')
 	
@@ -116,7 +119,7 @@ while True:
 		if (currTime-LastSim) == 0:
 			timeOutCounter+=1
 			time.sleep(0.1)			
-		elif (currTime-LastSim) >= 10:
+		elif (currTime-LastSim) >= rvWindow:
 			LastSim=currTime		
 			break
 		else:
@@ -130,8 +133,10 @@ while True:
 	Tavg_list=[]
 	T_ref_list=[]
 	
-	for mecHost in check_output(['./getPlacementOptions.sh',str(LastSim)]).strip().split('\n'):
-		if float(mecHost.split()[1]) < T_Tol:
+	
+	strMecHostAddress=SERVERS[check_output(['./getServingMEC.sh']).strip()]
+	for mecHost in check_output(['./getPlacementOptions.sh',str(LastSim),str(rvWindow)]).strip().split('\n'):
+		if float(mecHost.split()[1]) < T_Tol or (mecHost.split()[0]==strMecHostAddress):
 			mec_list.append(mecHost.split()[0])
 			Tavg_list.append(float(mecHost.split()[1]))
 			T_ref_list.append(float(mecHost.split()[2]))
@@ -156,7 +161,7 @@ while True:
 			T_ref = 4
 		
 	print("LastSim: " + str(LastSim) + " d_lambda: " + str(d_lambda))
-	Gammas=check_output(['./getGammas.sh',str(LastSim),str(d_lambda)]).strip().split()
+	Gammas=check_output(['./getGammas.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()
 	
 	GammaN = int(math.floor((round(float(Gammas[0]),3)*1000)/100))
 	GammaP = int(math.floor((round(float(Gammas[1]),3)*1000)/100))
@@ -171,11 +176,11 @@ while True:
 	
 	if K_Count > intStartAt:
 		#REWARD PROCESS
-		R_eps=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda)]).strip().split()[0])*w_eps
-		R_oga=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda)]).strip().split()[1])*w_oga
-		R_0=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda)]).strip().split()[2])*w_0
+		R_eps=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[0])*w_eps
+		R_oga=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[1])*w_oga
+		R_0=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[2])*w_0
 		
-		R_net=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda)]).strip().split()[3])		
+		R_net=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[3])		
 		r_x=R_eps+R_oga+R_0+R_net
 		
 		nCount = float(df_QDF.loc[PosRef_b4][ComD_b4][1][T_ref_b4_b4][T_ref_b4])
@@ -217,12 +222,13 @@ while True:
 		if K_Count > 1:
 			max_reward=-1000.00
 			intIndex=0
-			for x in SUN_DOWNERS:		
-				y = get_Card(float(SUN_DOWNERS[x]))
-				if df_QDF.loc[PosRef][y][0][T_ref_b4][T_ref] > max_reward:
-					pickAct = intIndex
-					max_reward = df_QDF.loc[PosRef][y][0][T_ref_b4][T_ref] 
-				intIndex=intIndex+1
+			for x in SUN_DOWNERS:
+				if float(SUN_DOWNERS[x]) < T_Tol:
+					y = get_Card(float(SUN_DOWNERS[x]))
+					if df_QDF.loc[PosRef][y][0][T_ref_b4][T_ref] > max_reward:
+						pickAct = intIndex
+						max_reward = df_QDF.loc[PosRef][y][0][T_ref_b4][T_ref] 
+				intIndex=intIndex+1			
 			print("Acting GREEDILY pickAct = " + str(pickAct))
 			#call("echo " + currTime + " " + str(GammaN) + " " + str(GammaP) + " " + str(T_ref) + " " + str(act_now[pickAct]) + " >> " + str(datetime.datetime.now().strftime ("%Y%m%d")) + "_MANOQ_PolMon",shell=True)
 	else:
@@ -236,11 +242,11 @@ while True:
 
 		intIndex=0
 		if x_sum  > 0:
-			for x in SUN_DOWNERS:		
-				y = get_Card(float(SUN_DOWNERS[x]))
-				x_act[intIndex] = (1-np.tanh((df_QDF.loc[PosRef][y][1][T_ref_b4][T_ref]/x_sum)))*((df_QDF.loc[PosRef][y][0][T_ref_b4][T_ref])+abs_sum)				
-				intIndex=intIndex+1
-
+			for x in SUN_DOWNERS:
+				if float(SUN_DOWNERS[x]) < T_Tol:
+					y = get_Card(float(SUN_DOWNERS[x]))
+					x_act[intIndex] = (1-np.tanh((df_QDF.loc[PosRef][y][1][T_ref_b4][T_ref]/x_sum)))*((df_QDF.loc[PosRef][y][0][T_ref_b4][T_ref])+abs_sum)				
+				intIndex=intIndex+1			
 			print str(x_act)
 		if sum(x_act) > 0:
 			arr_Consider = np.concatenate([np.ones(int(round((x/sum(x_act)),3)*1000))*(i-1) for i,x in enumerate(x_act,1)])
@@ -258,7 +264,7 @@ while True:
 	#Commit Change to OMNET Simulation
 	call("echo " + Elegi_MEC_Host + " > quo_MecHost.tmp; ./writeBack.sh ",shell=True)
 	if strMecHostAddress != Elegi_MEC_Address:
-		call("echo " + str(currTime) + " " + Elegi_MEC_Host + " " + str(ComD)  + " " + str(T_ref_b4)  + " " + str(T_ref)  + " " + str(eps_act) + " " + str(epsilon) + " >> MovedMecHosts",shell=True)
+		call("echo " + str(currTime) + " " + Elegi_MEC_Host + " " +  str(PosRef) + " " + str(ComD)  + " " + str(T_ref_b4)  + " " + str(T_ref)  + " " + str(eps_act) + " " + str(epsilon) + " >> MovedMecHosts",shell=True)
 
 	#print(strDamper+"callAct = " + str(callAct))
 	sys.stdout.flush()

@@ -108,6 +108,7 @@ void ControllerService::initialize(int stage)
         EV << "ControllerService::initialize - ERROR getting mePlatform cModule!" << endl;
         throw cRuntimeError("ControllerService::initialize - \tFATAL! Error when getting getParentModule()");
     }
+
 }
 void ControllerService::initContext(){
     if(!blnFirstRun){
@@ -165,6 +166,7 @@ void ControllerService::handleMessage(cMessage *msg){
         }
     }
 }
+
 void ControllerService::handleIncomingReport(cMessage *msg){
     UEcarPacket* carPktTmp = check_and_cast<UEcarPacket*>(msg);
     EV << "ControllerService::handleIncomingReport - for Car[" << carPktTmp->getCarID() << "] Frame-ID = " << carPktTmp->getIDframe() << " @ " << simTime().dbl() << endl;

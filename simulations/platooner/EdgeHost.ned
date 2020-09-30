@@ -30,6 +30,9 @@ import inet.node.ethernet.Eth10G;
 //
 //
 
+import lte.apps.mec.meQ.Delay;
+import lte.apps.mec.meQ.Queue;
+
 module MEHost
 {
     parameters:
@@ -73,7 +76,7 @@ module MEHost
                 nodeType = "GTPENDPOINT";
                 @display("p=150,400;is=l");
         }
-
+		
     connections allowunconnected:
 
         //ppp++ <--> virtualisationInfrastructure.ppp++;

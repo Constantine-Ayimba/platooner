@@ -12,7 +12,8 @@
 
 #include "QueueingDefs.h"
 #include "MsgJob_m.h"
-
+#include <queue>
+#include "inet/networklayer/common/L3AddressResolver.h"
 class MsgJob;
 
 /**
@@ -29,12 +30,24 @@ class QUEUEING_API Queue : public cSimpleModule
 		MsgJob *jobServiced;
         cMessage *msgServiced;
         cMessage *endServiceMsg;
+        cMessage *MsgHolding;
+        cMessage *LoopDeVega;
         cQueue queue;
+        cQueue HoldingQ;
+
+        int pNgapi=0;
+        double avgQ=0;
+        double howLong=0;
+
+        simtime_t looper_t;
+
+        std::queue<int> GateIndices;
+        int rightIndex;
         int capacity;
         bool fifo;
 
         MsgJob *getFromQueue();
-
+        const char *statLog_; // Added for MEC Host platooning
     public:
         Queue();
         virtual ~Queue();
@@ -50,6 +63,7 @@ class QUEUEING_API Queue : public cSimpleModule
         virtual void arrival(MsgJob *job);
         virtual simtime_t startService(MsgJob *job);
         virtual void endService(MsgJob *job);
+        virtual void writeLog(const std::string strLog);
 };
 
 #endif

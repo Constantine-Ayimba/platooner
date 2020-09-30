@@ -29,6 +29,8 @@ import lte.simulations.platooner.*;
 import lte.corenetwork.nodes.eNodeB;
 import lte.apps.mec.MEController.Migrator;
 
+import inet.common.scenario.ScenarioManager;
+
 //mec
 import lte.corenetwork.nodes.mec.MEHost;
 import lte.corenetwork.nodes.mec.VirtualisationInfrastructure.VirtualisationInfrastructure;
@@ -56,6 +58,11 @@ network Autopista_2nodes
             parameters:
                 @display("p=811.10376,593.295");
         }
+        scenarioManager: ScenarioManager{
+        	script = xmldoc("scenario.xml");
+        }
+        
+        
         //manager: TraCIScenarioManagerForker {
         //   parameters:
         //        @display("p=512,128");
@@ -70,10 +77,6 @@ network Autopista_2nodes
                 playgroundSizeY = playgroundSizeY;
                 playgroundSizeZ = playgroundSizeZ;
                 @display("p=972.79,594.6312;i=misc/globe");
-        }
-
-        IlikeItMovinMovin: Migrator {
-            @display("p=380.83124,593.295");
         }
 
         //# LTE modules

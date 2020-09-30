@@ -17,8 +17,11 @@ simple ControllerService like IMEService
         int PacketSize = default(40);        
         double startTime @unit("s") = default(0s);
         
-        
-		//volatile double MecHostDelay @unit("s") = default(0s); // Added for MEC-Host enabled platooning
+        //For QT
+        int capacity = default(-1);    // negative capacity means unlimited queue
+        bool fifo = default(true);     // whether the module works as a queue (fifo=true) or a stack (fifo=false)
+        volatile double serviceTime @unit(s) = default(0.001s);
+
 		string platoonLogFile = default("MecPlatoonLog");
 		double c1=default(0.5);
 		double eta=default(1.0);//damping ratio
