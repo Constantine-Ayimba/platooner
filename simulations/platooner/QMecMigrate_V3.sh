@@ -199,12 +199,29 @@ while True:
 	print("This is Sundowners...") 
 	print SUN_DOWNERS
 	x_sum = 0
-	for x in SUN_DOWNERS:		
-		y = get_Card(float(SUN_DOWNERS[x]))		
-		x_sum += df_QDF.loc[PosRef][y][1][T_ref_b4][T_ref]
+	strAll=""
+	blnEnough=True
+	realCount =0
+	for x in SUN_DOWNERS:
+		y = get_Card(float(SUN_DOWNERS[x])/T_Tol)	
+		
+		if df_QDF.loc[PosRef][y][1][T_ref_b4][T_ref] < 10:
+			blnEnough = False
+		
+		strNowThis= "{" + str(PosRef) + "}," + str(y) + "," + str(T_ref_b4) + "," + str(T_ref) + " # "
+		if strAll.find(strNowThis) == -1:
+			x_sum += df_QDF.loc[PosRef][y][1][T_ref_b4][T_ref]		
+			strAll += strNowThis
+			realCount+=1
+			print("{" + str(PosRef) + "}," + str(y) + "," + str(T_ref_b4) + "," + str(T_ref) + " = " + str(df_QDF.loc[PosRef][y][1][T_ref_b4][T_ref]))
+		else:
+			print( "Card already counted : " + strNowThis )
+		
 	
-	prev_epsilon = epsilon
-	epsilon = 1-(x_sum/(visit_Lim+0.0))
+	if blnEnough:
+		epsilon = 1-(x_sum/(realCount*10.0))
+	else:	
+		epsilon = 1-(x_sum/(visit_Lim+0.0))
 
 	if round(epsilon,1) <= 0.0:
 		epsilon = epsilon_min #0.001
@@ -224,7 +241,7 @@ while True:
 			intIndex=0
 			for x in SUN_DOWNERS:
 				if float(SUN_DOWNERS[x]) < T_Tol:
-					y = get_Card(float(SUN_DOWNERS[x]))
+					y = get_Card(float(SUN_DOWNERS[x])/T_Tol)
 					if df_QDF.loc[PosRef][y][0][T_ref_b4][T_ref] > max_reward:
 						pickAct = intIndex
 						max_reward = df_QDF.loc[PosRef][y][0][T_ref_b4][T_ref] 
@@ -237,14 +254,14 @@ while True:
 		#WEIGHTED FAIR EXPLORATION
 		abs_sum = 0.0
 		for x in SUN_DOWNERS:		
-			y = get_Card(float(SUN_DOWNERS[x]))
+			y = get_Card(float(SUN_DOWNERS[x])/T_Tol)
 			abs_sum += abs(df_QDF.loc[PosRef][y][0][T_ref_b4][T_ref])
 
 		intIndex=0
 		if x_sum  > 0:
 			for x in SUN_DOWNERS:
 				if float(SUN_DOWNERS[x]) < T_Tol:
-					y = get_Card(float(SUN_DOWNERS[x]))
+					y = get_Card(float(SUN_DOWNERS[x])/T_Tol)
 					x_act[intIndex] = (1-np.tanh((df_QDF.loc[PosRef][y][1][T_ref_b4][T_ref]/x_sum)))*((df_QDF.loc[PosRef][y][0][T_ref_b4][T_ref])+abs_sum)				
 				intIndex=intIndex+1			
 			print str(x_act)

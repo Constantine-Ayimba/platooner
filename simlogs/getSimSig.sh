@@ -1,11 +1,11 @@
 #!/bin/bash
 
 
-pArr=( $(grep -R "$1" | grep "vec:vec" | awk '{print $2}') )
+pArr=( $(grep "$2" $1 | grep "vector" | awk '{print $2}') )
 
-cat /dev/null > "$1_results"
+cat /dev/null > "$2_results"
 for i in "${pArr[@]}"
 do
 	echo "working through ID $i"
-	awk -v checker=$i '$1==checker{print}' General-numUEs\=10-#0.vec >> "$1_results"
+	awk -v checker=$i '$1==checker{print}' $1 >> "$2_results"
 done

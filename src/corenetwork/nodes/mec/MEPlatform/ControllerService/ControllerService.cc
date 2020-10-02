@@ -185,11 +185,11 @@ void ControllerService::handleControlDirectives(cMessage *msg){
     if(cPackQ.empty()) return;//in case there's no new vehicle report since last update don't bother
 
     double acc_ahead = 0.00;double speed_ahead = 0.00;double timeDiff = 0.00;double accAT;double speed_ahead_1=0.0;
-    double dist_ahead=0.0;double dist_moved=0.0;double dist_moved_1=0.0;double PL_Vel_Up;
+    double dist_ahead=0.0;double dist_moved=0.0;double dist_moved_1=0.0;
 
-    int breakAT;bool blnCoalese=true;int currentCarID;int waitCounter=0;int urLLCs=0;
+    bool blnCoalese=true;int currentCarID;
     double carSpace;double carSpeed;simtime_t runAT = simTime();double TransAvg=0;char * strDelivery;
-    double now_U,alpha1,alpha2,alpha5,alpha4,alpha3;int VehicleCount=0;
+    double now_U,alpha1,alpha2,alpha5,alpha4,alpha3;
 
     UEcarPacket* carPack;
 
@@ -227,8 +227,8 @@ void ControllerService::handleControlDirectives(cMessage *msg){
         if(MapaccCalcTime[i]==0.0 && MapTmpActivePackets[i]==nullptr) continue;
 
         EV << " ControllerService::handleControlDirectives Calculating values for Car [" << i << "]" << endl;
-        VehicleCount++;//FOR Scheduling uRLLC directives, to be subtracted from runAT variable
 
+        blnCoalese=true;
         if(MapTmpActivePackets[i]==nullptr){
             currentCarID = i;
 
@@ -264,8 +264,6 @@ void ControllerService::handleControlDirectives(cMessage *msg){
             carSpace = carPack->getHowFar();
             carSpeed = carPack->getCarSpeed();
             lastGateIndex=carPack->getArrivalGate()->getIndex();
-
-            //TODO For safety service, if there's a break in contiguity, from that point on apply exponential decelerations instead of calculating now_U
 
             if(currentCarID==0){ // Platoon Leader
                 //int speedCounter= carPack->getIDframe()%100;
@@ -322,9 +320,10 @@ void ControllerService::handleControlDirectives(cMessage *msg){
 
         if(currentCarID>0){
             now_U = (alpha1*acc_ahead)+(alpha2*PL_Acc)+(alpha3*(carSpeed-speed_ahead))+(alpha4*(carSpeed-PL_Vel))+(alpha5*(platoon_gap-carSpace));
+            //check if the trend is such that the spacing has reduced in two consecutive updates and the current speed is higher than that of preceding vehicle
             if((carSpace <= platoon_gap) && (carSpeed > speed_ahead) && (MapspaceParams[currentCarID] < platoon_gap) && (MapspaceParams[currentCarID] > carSpace)){
                 EV << "ControllerService::handleControlDirectives (carSpeed-speed_ahead), Carspace, RTT  = " << (carSpeed-speed_ahead) << ", " << carSpace << ", " << TransAvg << endl;
-                blnCoalese = false;
+                //blnCoalese = false;
                 if(((carSpeed+0.5*(now_U*TransAvg))*TransAvg)>=carSpace){
                     blnCoalese = false;
                 }
@@ -358,7 +357,7 @@ void ControllerService::handleControlDirectives(cMessage *msg){
 
         if(!(MapTmpActivePackets[i]==nullptr && currentCarID==0)){//Don't use estimates for lead vehicle
             if(!blnCoalese){
-                scheduleAt(runAT, ctrlD);//Schedule uRLLC deliveries in shorter spurts
+                scheduleAt(runAT, ctrlD);//run immediately then schedule shorter spurts
                 runAT = runAT + SimTime(50, SIMTIME_US);
                 strDelivery=(char*)"1";
                 EV << simTime() << " ControllerService::handleControlDirectives Car[" << currentCarID << "] URLLC delivery \n";
