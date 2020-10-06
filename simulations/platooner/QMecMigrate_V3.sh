@@ -176,22 +176,21 @@ while True:
 	
 	if K_Count > intStartAt:
 		#REWARD PROCESS
-		R_eps=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[0])*w_eps
-		R_oga=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[1])*w_oga
-		R_0=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[2])*w_0
-		
-		R_net=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[3])		
-		r_x=R_eps+R_oga+R_0+R_net
-		
-		nCount = float(df_QDF.loc[PosRef_b4][ComD_b4][1][T_ref_b4_b4][T_ref_b4])
-		
 		if epsilon != epsilon_min:  # Avoid unnecessary increase in visitation count
+			R_eps=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[0])*w_eps
+			R_oga=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[1])*w_oga
+			R_0=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[2])*w_0
+			
+			R_net=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[3])		
+			r_x=R_eps+R_oga+R_0+R_net
+			
+			nCount = float(df_QDF.loc[PosRef_b4][ComD_b4][1][T_ref_b4_b4][T_ref_b4])		
 			df_QDF.loc[PosRef_b4][ComD_b4][1][T_ref_b4_b4][T_ref_b4] = (nCount+1.0)
 
-		r_prime = r_x + gamma*(df_QDF.loc[PosRef][ComD][0][T_ref_b4][T_ref])
+			r_prime = r_x + gamma*(df_QDF.loc[PosRef][ComD][0][T_ref_b4][T_ref])
 
-		#UPDATE the right card in the correct box
-		df_QDF.loc[PosRef_b4][ComD_b4][0][T_ref_b4_b4][T_ref_b4]= round(((r_prime-df_QDF.loc[PosRef_b4][ComD_b4][0][T_ref_b4_b4][T_ref_b4])/(nCount+1.0))+((nCount/(nCount+1.0))*(df_QDF.loc[PosRef_b4][ComD_b4][0][T_ref_b4_b4][T_ref_b4] )),4)
+			#UPDATE the right card in the correct box
+			df_QDF.loc[PosRef_b4][ComD_b4][0][T_ref_b4_b4][T_ref_b4]= round(((r_prime-df_QDF.loc[PosRef_b4][ComD_b4][0][T_ref_b4_b4][T_ref_b4])/(nCount+1.0))+((nCount/(nCount+1.0))*(df_QDF.loc[PosRef_b4][ComD_b4][0][T_ref_b4_b4][T_ref_b4] )),4)
 		
 		print("df_QDF.loc["+str(PosRef_b4)+"]["+str(ComD_b4)+"][1]["+str(T_ref_b4_b4)+"]["+str(T_ref_b4) +"] = " + str(df_QDF.loc[PosRef_b4][ComD_b4][1][T_ref_b4_b4][T_ref_b4]))
 		print("{PosRef},ComD,T_ref_b4,T_ref = {" + str(PosRef) + "}," + str(ComD) + "," + str(T_ref_b4) + "," + str(T_ref))
@@ -256,20 +255,25 @@ while True:
 		for x in SUN_DOWNERS:		
 			y = get_Card(float(SUN_DOWNERS[x])/T_Tol)
 			abs_sum += abs(df_QDF.loc[PosRef][y][0][T_ref_b4][T_ref])
-
+		
 		intIndex=0
+		
+		strChecker=""
 		if x_sum  > 0:
 			for x in SUN_DOWNERS:
 				if float(SUN_DOWNERS[x]) < T_Tol:
 					y = get_Card(float(SUN_DOWNERS[x])/T_Tol)
-					x_act[intIndex] = (1-np.tanh((df_QDF.loc[PosRef][y][1][T_ref_b4][T_ref]/x_sum)))*((df_QDF.loc[PosRef][y][0][T_ref_b4][T_ref])+abs_sum)				
-				intIndex=intIndex+1			
-			print str(x_act)
+					visitCount=df_QDF.loc[PosRef][y][1][T_ref_b4][T_ref]
+					x_act[intIndex] = (1-np.tanh((visitCount/x_sum)))*((x_sum-visitCount)/x_sum) #*((df_QDF.loc[PosRef][y][0][T_ref_b4][T_ref])+abs_sum)				
+					strChecker+=str(x_act[intIndex] ) + " "
+				intIndex=intIndex+1
+			print("x_act = "+strChecker)
 		if sum(x_act) > 0:
 			arr_Consider = np.concatenate([np.ones(int(round((x/sum(x_act)),3)*1000))*(i-1) for i,x in enumerate(x_act,1)])
 		else:
 			arr_Consider = range(0,len(x_act))
-
+		#arr_Consider = range(0,len(x_act))
+		
 		pickAct = int(arr_Consider[np.random.randint(len(arr_Consider), size=1)[0]])
 		print("Acting RANDOMLY pickAct = " + str(pickAct))
 	
