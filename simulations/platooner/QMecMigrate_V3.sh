@@ -66,7 +66,7 @@ if os.path.isfile("QMecMigrate_V3_Policy"):
 	fleIn.close()
 else:
 	list_all = []
-	for k in range(0,(10*10)): #Number of GammaN, GammaP coordinates [Bubble]
+	for k in range(0,(5*5)): #Number of GammaN, GammaP coordinates [Bubble]
 		lista = []
 		for x in range(0,Max_Range): #Tolerable communication delay ratios [Card in Bubble]
 			lista.append([np.zeros((5,5)),np.zeros((5,5))]) # Ping App delay ratios [Cell in Card]

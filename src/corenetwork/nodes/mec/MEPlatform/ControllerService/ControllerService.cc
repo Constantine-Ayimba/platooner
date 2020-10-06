@@ -321,13 +321,13 @@ void ControllerService::handleControlDirectives(cMessage *msg){
         if(currentCarID>0){
             now_U = (alpha1*acc_ahead)+(alpha2*PL_Acc)+(alpha3*(carSpeed-speed_ahead))+(alpha4*(carSpeed-PL_Vel))+(alpha5*(platoon_gap-carSpace));
             //check if the trend is such that the spacing has reduced in two consecutive updates and the current speed is higher than that of preceding vehicle
-            //if((carSpace <= platoon_gap) && (carSpeed > speed_ahead) && (MapspaceParams[currentCarID] < platoon_gap) && (MapspaceParams[currentCarID] > carSpace)){
-            //    EV << "ControllerService::handleControlDirectives (carSpeed-speed_ahead), Carspace, RTT  = " << (carSpeed-speed_ahead) << ", " << carSpace << ", " << TransAvg << endl;
-                //blnCoalese = false;
-                if(((carSpeed+0.5*(now_U*TransAvg))*TransAvg)>=carSpace){
-                    blnCoalese = false;
-                }
-            //}
+            if((carSpace <= platoon_gap) && (carSpeed > speed_ahead) && (MapspaceParams[currentCarID] < platoon_gap) && (MapspaceParams[currentCarID] > carSpace)){
+                EV << "ControllerService::handleControlDirectives (carSpeed-speed_ahead), Carspace, RTT  = " << (carSpeed-speed_ahead) << ", " << carSpace << ", " << TransAvg << endl;
+                blnCoalese = false;
+                //if(((carSpeed+0.5*(now_U*TransAvg))*TransAvg)>=carSpace){
+                //    blnCoalese = false;
+                //}
+            }
             if(now_U>par("maxAcceleration").doubleValue()){ //Ensure acceleration is not higher than max acceleration for vehicle type
                 now_U = par("maxAcceleration").doubleValue();
             }else if(now_U < (0-(par("maxDecceleration").doubleValue()))){ //Ensure deceleration is not higher than max deceleration for vehicle type
@@ -357,8 +357,8 @@ void ControllerService::handleControlDirectives(cMessage *msg){
 
         if(!(MapTmpActivePackets[i]==nullptr && currentCarID==0)){//Don't use estimates for lead vehicle
             if(!blnCoalese){
-                scheduleAt(runAT, ctrlD);//run immediately then schedule shorter spurts
                 runAT = runAT + SimTime(50, SIMTIME_US);
+                scheduleAt(runAT, ctrlD);//run at shorter spurts
                 strDelivery=(char*)"1";
                 EV << simTime() << " ControllerService::handleControlDirectives Car[" << currentCarID << "] URLLC delivery \n";
             }else{
