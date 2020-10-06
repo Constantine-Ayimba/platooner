@@ -163,16 +163,16 @@ while True:
 	print("LastSim: " + str(LastSim) + " d_lambda: " + str(d_lambda))
 	Gammas=check_output(['./getGammas.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()
 	
-	GammaN = int(math.floor((round(float(Gammas[0]),3)*1000)/100))
-	GammaP = int(math.floor((round(float(Gammas[1]),3)*1000)/100))
+	GammaN = int(math.floor((round(float(Gammas[0]),3)*1000)/200))
+	GammaP = int(math.floor((round(float(Gammas[1]),3)*1000)/200))
 	
-	if GammaN == 10: 
-		GammaN=9
+	if GammaN == 5: 
+		GammaN=4
 		
-	if GammaP == 10: 
-		GammaP=9
+	if GammaP == 5: 
+		GammaP=4
 	
-	PosRef=GammaN+((1000/100)*GammaP)  # Get Bubble
+	PosRef=GammaN+((1000/200)*GammaP)  # Get Bubble
 	
 	if K_Count > intStartAt:
 		#REWARD PROCESS
