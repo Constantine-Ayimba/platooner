@@ -5,19 +5,19 @@
 	    <set-param module="meHost1.virtualisationInfrastructure.procQ" par="serviceTime" value="uniform(300us,1.2ms)"/>
 	    <set-param module="meHost2.virtualisationInfrastructure.procQ" par="serviceTime" value="uniform(1ms,2ms)"/>	    
     </at>    
-    <at t="250">
+    <at t="500">
 	    <set-param module="meHost2.virtualisationInfrastructure.extSource" par="interArrivalTime" value="uniform(10ms,30ms)"/>
 	    <set-param module="meHost1.virtualisationInfrastructure.extSource" par="interArrivalTime" value="uniform(3ms,10ms)"/>
 	    <set-param module="meHost2.virtualisationInfrastructure.procQ" par="serviceTime" value="uniform(300us,1.2ms)"/>
 	    <set-param module="meHost1.virtualisationInfrastructure.procQ" par="serviceTime" value="uniform(1ms,2ms)"/>
     </at>    
-    <at t="500">
+    <at t="1000">
 	    <set-param module="meHost1.virtualisationInfrastructure.extSource" par="interArrivalTime" value="uniform(10ms,30ms)"/>
 	    <set-param module="meHost2.virtualisationInfrastructure.extSource" par="interArrivalTime" value="uniform(3ms,10ms)"/>
 	    <set-param module="meHost1.virtualisationInfrastructure.procQ" par="serviceTime" value="uniform(300us,1.2ms)"/>
 	    <set-param module="meHost2.virtualisationInfrastructure.procQ" par="serviceTime" value="uniform(1ms,2ms)"/>
     </at>
-    <at t="750">
+    <at t="1500">
 	    <set-param module="meHost2.virtualisationInfrastructure.extSource" par="interArrivalTime" value="uniform(10ms,30ms)"/>
 	    <set-param module="meHost1.virtualisationInfrastructure.extSource" par="interArrivalTime" value="uniform(3ms,10ms)"/>
 	    <set-param module="meHost2.virtualisationInfrastructure.procQ" par="serviceTime" value="uniform(300us,1.2ms)"/>
