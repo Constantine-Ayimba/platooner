@@ -39,10 +39,10 @@ SERVERS = {'meHost1.virtualisationInfrastructure':'192.168.0.53','meHost2.virtua
 Max_VM = len(SERVERS)
 
 Max_Range = 26 #Action space
-rvWindow = 5
+rvWindowIntent = 10
+rvWindow = rvWindowIntent
 
-
-visit_Lim = Max_Range*10;
+visit_Lim = Max_Range*30;
 epsilon_min = 0.0
 epsilon = 1.0
 
@@ -78,7 +78,7 @@ if os.path.isfile("MecQueueLog") or os.path.isfile("MecPlatoonLog") :
 	call("./startLog.sh",shell=True)
 	print('Rewriting history...')
 	
-LastSim = 0.0
+LastSim = 0
 
 T_ref=0
 T_ref_b4 = 0
@@ -119,7 +119,8 @@ while True:
 		if (currTime-LastSim) == 0:
 			timeOutCounter+=1
 			time.sleep(0.1)			
-		elif (currTime-LastSim) >= rvWindow:
+		elif (currTime-LastSim) >= rvWindowIntent:
+			rvWindow=currTime-LastSim
 			LastSim=currTime		
 			break
 		else:
@@ -135,7 +136,7 @@ while True:
 	
 	
 	strMecHostAddress=SERVERS[check_output(['./getServingMEC.sh']).strip()]
-	for mecHost in check_output(['./getPlacementOptions.sh',str(LastSim),str(rvWindow)]).strip().split('\n'):
+	for mecHost in check_output(['./getPlacementOptions.sh',str(LastSim),str(rvWindow*3)]).strip().split('\n'): #Carry out implicit moving average by extending lookback by several widows to accentuate differences in mecHost traffic+processing capabilities
 		if float(mecHost.split()[1]) < T_Tol or (mecHost.split()[0]==strMecHostAddress):
 			mec_list.append(mecHost.split()[0])
 			Tavg_list.append(float(mecHost.split()[1]))
@@ -145,6 +146,9 @@ while True:
 	
 	SUN_UP = dict(zip(mec_list,T_ref_list))
 	SUN_UP = OrderedDict(sorted(SUN_UP.items(), key=lambda x: x[1]))
+	
+	
+	visit_Lim=len(SUN_DOWNERS)*30 #Limit randomness to available options
 	
 	sys.stdout.flush()
 	
@@ -176,7 +180,8 @@ while True:
 	
 	if K_Count > intStartAt:
 		#REWARD PROCESS
-		if epsilon != epsilon_min:  # Avoid unnecessary increase in visitation count
+		nCount = float(df_QDF.loc[PosRef_b4][ComD_b4][1][T_ref_b4_b4][T_ref_b4])
+		if nCount<30:  # Avoid unnecessary increase in visitation count
 			R_eps=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[0])*w_eps
 			R_oga=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[1])*w_oga
 			R_0=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[2])*w_0
@@ -184,7 +189,7 @@ while True:
 			R_net=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[3])		
 			r_x=R_eps+R_oga+R_0+R_net
 			
-			nCount = float(df_QDF.loc[PosRef_b4][ComD_b4][1][T_ref_b4_b4][T_ref_b4])		
+					
 			df_QDF.loc[PosRef_b4][ComD_b4][1][T_ref_b4_b4][T_ref_b4] = (nCount+1.0)
 
 			r_prime = r_x + gamma*(df_QDF.loc[PosRef][ComD][0][T_ref_b4][T_ref])
@@ -264,7 +269,7 @@ while True:
 				if float(SUN_DOWNERS[x]) < T_Tol:
 					y = get_Card(float(SUN_DOWNERS[x])/T_Tol)
 					visitCount=df_QDF.loc[PosRef][y][1][T_ref_b4][T_ref]
-					x_act[intIndex] = (1-np.tanh((visitCount/x_sum)))*((x_sum-visitCount)/x_sum) #*((df_QDF.loc[PosRef][y][0][T_ref_b4][T_ref])+abs_sum)				
+					x_act[intIndex] = ((x_sum-visitCount)/x_sum) *((df_QDF.loc[PosRef][y][0][T_ref_b4][T_ref])+abs_sum) #(1-np.tanh((visitCount/x_sum)))*	
 					strChecker+=str(x_act[intIndex] ) + " "
 				intIndex=intIndex+1
 			print("x_act = "+strChecker)

@@ -5,7 +5,12 @@ PLATOON_LOG="MecPlatoonLog"
 MIGRATE_LOG="MecQueueLog"
 MEC_HOST_FILE="quo_MecHost.conf"
 
-(( cutOffTime = $1-$2 ))
+if [ "$1" -gt "$2" ] ; then
+	(( cutOffTime = $1-$2 ))
+else
+	(( cutOffTime = 0 ))
+fi
+
 declare pArr=( $(awk -v cOff=$cutOffTime '$1>=cOff{print $2}' $MIGRATE_LOG | awk '!seen[$1]++') )
 MecNow=$(cat $MEC_HOST_FILE)
 
