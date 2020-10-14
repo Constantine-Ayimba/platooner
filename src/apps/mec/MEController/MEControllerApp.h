@@ -26,6 +26,7 @@ class MEControllerApp : public cSimpleModule{
     simtime_t timeSinceLastMsg_;
 
     bool blnFirstRun_=false;
+    const char * MigrationLog_;
     //Stats
     simsignal_t upLatency_;
   protected:
@@ -36,6 +37,8 @@ class MEControllerApp : public cSimpleModule{
     void handleMEAppINFO(MEcontrolPacket* pkt);
     void handleUEAppINFO(UEcarPacket* pkt);
     void handleProcDelay(cMessage *msg);
+    void writeLog(const std::string strLog);
+    char* readMecHost();
 };
 
 

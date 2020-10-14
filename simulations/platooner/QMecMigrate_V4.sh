@@ -139,19 +139,19 @@ while True:
 			exit()	
 	
 	mec_list=[]
-	Tavg_list=[]
+	#Tavg_list=[]
 	T_ref_list=[]
 	
 	
 	strMecHostAddress=SERVERS[check_output(['./getServingMEC.sh']).strip()]
 	for mecHost in check_output(['./getPlacementOptions.sh',str(LastSim),str(rvWindow*1)]).strip().split('\n'): #Carry out implicit moving average by extending lookback by several widows to accentuate differences in mecHost traffic+processing capabilities
-		if (float(mecHost.split()[1]) + T_Mig) < T_Tol or (mecHost.split()[0]==strMecHostAddress):
+		if (float(mecHost.split()[2]) + T_Mig) < T_Tol or (mecHost.split()[0]==strMecHostAddress):
 			mec_list.append(mecHost.split()[0])
-			Tavg_list.append(float(mecHost.split()[1]))
+			#Tavg_list.append(float(mecHost.split()[1]))
 			T_ref_list.append(float(mecHost.split()[2]))
 			
-	SUN_DOWNERS = dict(zip(mec_list,Tavg_list))
-	SUN_DOWNERS = OrderedDict(sorted(SUN_DOWNERS.items(), key=lambda x: x[1]))
+	#SUN_DOWNERS = dict(zip(mec_list,Tavg_list))
+	#SUN_DOWNERS = OrderedDict(sorted(SUN_DOWNERS.items(), key=lambda x: x[1]))
 	
 	SUN_UP = dict(zip(mec_list,T_ref_list))
 	SUN_UP = OrderedDict(sorted(SUN_UP.items(), key=lambda x: x[1]))
@@ -237,10 +237,10 @@ while True:
 			print( "Card already counted : " + strNowThis )
 		
 	
-	if blnEnough:
-		epsilon = 1-(x_sum/(realCount*10.0))
-	else:	
-		epsilon = 1-(x_sum/(visit_Lim+0.0))
+	#if blnEnough:
+	#	epsilon = 1-(x_sum/(realCount*10.0))
+	#else:	
+	epsilon = 1-(x_sum/(visit_Lim+0.0))
 
 	if round(epsilon,1) <= 0.0:
 		epsilon = epsilon_min #0.001
@@ -355,4 +355,4 @@ while True:
 	PosRef_b4=PosRef
 	
 	sys.stdout.flush()
-	time.sleep(1.0)
+	time.sleep(0.5)

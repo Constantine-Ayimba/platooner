@@ -24,6 +24,7 @@ simple MEControllerApp like IMEApp
         string ueSimbolicAddress; 		// i.e. UE[x] or car[x]
         string meHostSimbolicAddress;	// i.e meHost.virtualisationInfrastructure        
         
+        string meHostMigrationLog = default("HostSwitchLog");
         volatile double MigrationDelay @unit("s") = default(uniform(0s, 0s)); // Added for MEC-Host enabled platooning            
         int packetSize = default(10);        
         string interfaceTableModule = default("");
