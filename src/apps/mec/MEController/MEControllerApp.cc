@@ -89,14 +89,13 @@ void MEControllerApp::handleProcDelay(cMessage *msg){
         std::stringstream ss;
         ss << getParentModule()->getName() << ".virtualisationInfrastructure";
         try{
-            char * currentHost=readMecHost();
+            inet::L3Address currentHost=inet::L3AddressResolver().resolve(readMecHost());
+            inet::L3Address targetAddress = inet::L3AddressResolver().resolve(ss.str().c_str());
+            ss.str("");
+            ss << round(simTime().dbl()) << "\t" << currentHost << "\t" << targetAddress << "\t" << dblDelay;
+            writeLog(ss.str());
+            EV << simTime() << " MEControllerApp::StartApp Module = " << getParentModule()->getName() << endl;
 
-            if(strcmp(currentHost,ss.str().c_str())){//Migration occurred
-                ss.str("");
-                ss << round(simTime().dbl()) << "\t" << readMecHost() << "\t" << getParentModule()->getName() << ".virtualisationInfrastructure" << "\t" << dblDelay;
-                writeLog(ss.str());
-                EV << simTime() << " MEControllerApp::StartApp Module = " << getParentModule()->getName() << endl;
-            }
         }catch(...){
             EV << simTime() << " Switching Log error" << endl;
         }

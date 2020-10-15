@@ -83,7 +83,6 @@ void Queue::handleMessage(cMessage *msg)
             }else{
 
             }
-            EV << "To File: " << ss.str();
             pNgapi=0;avgQ=0;
             writeLog(ss.str());
             scheduleAt(simTime()+looper_t,LoopDeVega);

@@ -19,16 +19,10 @@ import pickle
 #SERVERS = {'meHost1.virtualisationInfrastructure':'192.168.0.77','meHost2.virtualisationInfrastructure':'192.168.0.81','meHost3.virtualisationInfrastructure':'192.168.0.85'}
 SERVERS = {'meHost1.virtualisationInfrastructure':'192.168.0.53','meHost2.virtualisationInfrastructure':'192.168.0.57'}
 
-lstCAP=[]
-lstCAP.append({'meHost1.virtualisationInfrastructure': 4,'meHost2.virtualisationInfrastructure':2}) #in FLOPS
-lstCAP.append({'meHost1.virtualisationInfrastructure': 2,'meHost2.virtualisationInfrastructure':4})
-
-MIGCOST = {'meHost1.virtualisationInfrastructure': 0.010,'meHost2.virtualisationInfrastructure':0.010} #in seconds
-
 Max_VM = len(SERVERS)
 
 Max_Range = 25 #Action space
-rvWindowIntent = 10
+rvWindowIntent = 30
 rvWindow = rvWindowIntent
 
 visit_Lim = Max_Range*20;
@@ -42,15 +36,16 @@ T_Tol = 0.05 #Max tolerable communication delay
 def get_AlphaBeta(strAddress,MigTime):
 	global T_All	
 	global T_Tol
-	global SUN_UP
-	global Curr_CAP
-	global SERVERS
-	global lstCAP
+	global SUN_UP	
+	global SERVERS	
 	global LastSim
 	global strMecHostAddress
+	global rvWindow
+	global blnSameHost
 	
+	blnSameHost=False
 	if strAddress==strMecHostAddress:
-		return 0
+		blnSameHost=True
 		
 	T_All = float(SUN_UP[strAddress])+MigTime
 	if T_All >= T_Tol:
@@ -59,9 +54,13 @@ def get_AlphaBeta(strAddress,MigTime):
 		alpha_this = int(round((T_All/T_Tol)/0.25,0)) # Time taken to migrate and wait for the completion of pending jobs on candidate MEC normalised by maximum tolerated delay
 		if alpha_this >4:
 			alpha_this=4
-				
-		Candi_CAP=lstCAP[int(math.floor(LastSim/500))%2][SERVERS.keys()[list(SERVERS.values()).index(strAddress)]]
-		Beta_this=int(math.floor(np.tanh(Curr_CAP/Candi_CAP)/0.25)) #Relative to current processing power					
+		
+		PerfRatio = MEC_CAP[strAddress] #float(check_output(['./getHostCap.sh',str(LastSim),str(rvWindow),strAddress,strMecHostAddress])) #Relative to current processing power	
+		
+		if PerfRatio<0:
+			return -1
+		
+		Beta_this=int(math.floor(np.tanh(PerfRatio)/0.25)) 				
 		y = Beta_this*5+alpha_this #Base 5, quantization into 4 levels from 0 to 1 (steps of 0.25)
 		
 	return y				
@@ -89,7 +88,7 @@ alpha = 0.2
 d_lambda=5
 d_tol=0.05*d_lambda
 w_eps=-0.5
-w_oga=-0.25
+w_oga=-0.1
 w_0=0.25
 
 FNULL = open(os.devnull, 'w')
@@ -103,11 +102,14 @@ if os.path.isfile("QMecMigrate_V5_Policy"):
 	fleIn.close()
 else:
 	list_all = []
-	for k in range(0,(5*5)): #Number of GammaN, GammaP coordinates [Bubble]	
-		G=np.zeros((Max_Range,5)),np.zeros((Max_Range,5))
-		list_all.append(G)
+	for k in range(0,(5*5)): #Number of GammaN, GammaP coordinates [Bubble]
+		lista = []
+		for counta in range(0,2): #For No Migrate option checks at Call Act=0			            
+			lista.append([np.zeros((Max_Range,5)),np.zeros((Max_Range,5))])
+		list_all.append(lista)  
 
 	df_QDF = pd.DataFrame(data=list_all)
+
 
 
 if os.path.isfile("MecQueueLog") or os.path.isfile("MecPlatoonLog") :
@@ -122,7 +124,7 @@ T_cc_b4 = 0
 ComD=0
 r_x = 0
 
-
+blnSameHost=False
 SwitchGracePeriod=30
 N_Cars=15
 while True:
@@ -174,10 +176,11 @@ while True:
 	#Tavg_list=[]
 	T_ref_list=[]
 	T_MigList=[]
+	T_Perf_Ratio=[]
 	
 	strMecHostAddress=SERVERS[check_output(['./getServingMEC.sh']).strip()]
 	for mecHost in check_output(['./getPlacementOptions.sh',str(LastSim),str(rvWindow*1)]).strip().split('\n'): #Carry out implicit moving average by extending lookback by several widows to accentuate differences in mecHost traffic+processing capabilities		
-		T_Mig=float(check_output(['./getMigTime.sh',SERVERS.keys()[list(SERVERS.values()).index(strMecHostAddress)],SERVERS.keys()[list(SERVERS.values()).index(mecHost.split()[0])],str(N_Cars*1)]))
+		T_Mig=float(check_output(['./getMigTime.sh',strMecHostAddress,mecHost.split()[0],str(N_Cars*1)]))
 		T_Mig=0.01 if T_Mig<0.0 else T_Mig 
 		T_Mig=0.0 if mecHost.split()[0]==strMecHostAddress else T_Mig
 		if (float(mecHost.split()[2]) + T_Mig) < T_Tol or (mecHost.split()[0]==strMecHostAddress):
@@ -185,6 +188,7 @@ while True:
 			#Tavg_list.append(float(mecHost.split()[1]))
 			T_ref_list.append(float(mecHost.split()[2]))
 			T_MigList.append(T_Mig)
+			T_Perf_Ratio.append(float(check_output(['./getHostCap.sh',str(LastSim),str(rvWindow),mecHost.split()[0],strMecHostAddress])))
 			
 	#SUN_DOWNERS = dict(zip(mec_list,Tavg_list))
 	#SUN_DOWNERS = OrderedDict(sorted(SUN_DOWNERS.items(), key=lambda x: x[1]))
@@ -194,12 +198,15 @@ while True:
 	
 	MIG_DICT = dict(zip(mec_list,T_MigList))
 	MIG_DICT = OrderedDict(sorted(MIG_DICT.items(), key=lambda x: x[1]))
-			
+	
+	MEC_CAP = dict(zip(mec_list,T_Perf_Ratio))
+	MEC_CAP = OrderedDict(sorted(MEC_CAP.items(), key=lambda x: x[1]))
+	
 	sys.stdout.flush()
 	
 	strMecHostAddress=SERVERS[check_output(['./getServingMEC.sh']).strip()]
 	
-	visit_Lim=len(SUN_UP)*20 #Limit randomness to available options
+	visit_Lim=len(SUN_UP)*20 
 		
 	print("LastSim: " + str(LastSim) + " d_lambda: " + str(d_lambda))
 	Gammas=check_output(['./getGammas.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()
@@ -215,34 +222,39 @@ while True:
 	
 	PosRef=GammaN+((1000/200)*GammaP) # Get Bubble
 	ComD= get_AlphaBeta(strMecHostAddress,0)
-	T_cc=get_Tcc(strMecHostAddress)
-	Curr_CAP= lstCAP[int(LastSim/500)%2][SERVERS.keys()[list(SERVERS.values()).index(strMecHostAddress)]]
+	T_cc=get_Tcc(strMecHostAddress)	
 	
 	if K_Count > intStartAt:
 		#REWARD PROCESS
-		nCount = float(df_QDF.loc[PosRef_b4][1][callAct][T_cc_b4])
-		
 		R_eps=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[0])*w_eps
 		R_oga=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[1])*w_oga
 		R_0=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[2])*w_0
 		
 		R_net=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[3])		
 		r_x=R_eps+R_oga+R_0+R_net
-		
-				
-		df_QDF.loc[PosRef_b4][1][callAct][T_cc_b4] = (nCount+1.0)
+		if callAct !=0:		
+			nCount = float(df_QDF.loc[PosRef_b4][1][1][callAct][T_cc_b4])					
+			df_QDF.loc[PosRef_b4][1][1][callAct][T_cc_b4] = (nCount+1.0)
+			r_prime = r_x + gamma*(df_QDF.loc[PosRef][1][0][ComD][T_cc]) 
 
-		r_prime = r_x + gamma*(df_QDF.loc[PosRef][0][ComD][T_cc]) 
+			#UPDATE the right card in the correct box
+			df_QDF.loc[PosRef_b4][1][0][callAct][T_cc_b4]= round(((r_prime-df_QDF.loc[PosRef_b4][1][0][callAct][T_cc_b4])/(nCount+1.0))+((nCount/(nCount+1.0))*(df_QDF.loc[PosRef_b4][1][0][callAct][T_cc_b4])),4)
+			
+			print("df_QDF.loc["+str(PosRef_b4)+"][1][1]["+str(callAct)+"]["+str(T_cc_b4) +"] = " + str(df_QDF.loc[PosRef_b4][1][1][callAct][T_cc_b4]))			
+		else:
+			nCount = float(df_QDF.loc[PosRef_b4][0][1][ComD_b4][T_cc_b4])					
+			df_QDF.loc[PosRef_b4][0][1][ComD_b4][T_cc_b4] = (nCount+1.0)
+			r_prime = r_x + gamma*(df_QDF.loc[PosRef][0][0][ComD][T_cc]) 
 
-		#UPDATE the right card in the correct box
-		df_QDF.loc[PosRef_b4][0][callAct][T_cc_b4]= round(((r_prime-df_QDF.loc[PosRef_b4][0][callAct][T_cc_b4])/(nCount+1.0))+((nCount/(nCount+1.0))*(df_QDF.loc[PosRef_b4][0][callAct][T_cc_b4])),4)
+			#UPDATE the right card in the correct box
+			df_QDF.loc[PosRef_b4][0][0][ComD_b4][T_cc_b4]= round(((r_prime-df_QDF.loc[PosRef_b4][0][0][ComD_b4][T_cc_b4])/(nCount+1.0))+((nCount/(nCount+1.0))*(df_QDF.loc[PosRef_b4][0][0][ComD_b4][T_cc_b4])),4)
+			
+			print("df_QDF.loc["+str(PosRef_b4)+"][0][1]["+str(ComD_b4)+"]["+str(T_cc_b4) +"] = " + str(df_QDF.loc[PosRef_b4][0][1][ComD_b4][T_cc_b4]))
 		
-		print("df_QDF.loc["+str(PosRef_b4)+"][1]["+str(callAct)+"]["+str(T_cc_b4) +"] = " + str(df_QDF.loc[PosRef_b4][1][callAct][T_cc_b4]))
 		print("{PosRef},ComD,T_cc = {" + str(PosRef) + "}," + str(ComD) + "," + str(T_cc))
-	
+			
 	
 	#PICK CARD
-	
 	
 	print("This is SUN_UP...") 
 	print SUN_UP
@@ -253,22 +265,29 @@ while True:
 	
 	cells_checked=0
 	for x in SUN_UP:				
-		y= get_AlphaBeta(x,MIG_DICT[x])
+		y= get_AlphaBeta(x,MIG_DICT[x])		
 		strNowThis= "{" + str(PosRef) + "}," + str(y) + "," + str(T_cc) + " # "		
 		if strAll.find(strNowThis) == -1:
 			# Ensure that excess visitations to a state don't prematurely show convergence
-			if df_QDF.loc[PosRef][1][y][T_cc] < 20.0: 
-				x_sum += df_QDF.loc[PosRef][1][y][T_cc]
+			if blnSameHost==False:
+				if df_QDF.loc[PosRef][1][1][y][T_cc] < 20.0: 
+					x_sum += df_QDF.loc[PosRef][1][1][y][T_cc]
+				else:
+					x_sum += 20.0
+				print("{" + str(PosRef) + "}," + str(y) + "," + str(T_cc) +" = " + str(df_QDF.loc[PosRef][1][1][y][T_cc]))
 			else:
-				x_sum += 20.0
-								
+				if df_QDF.loc[PosRef][0][1][y][T_cc] < 20.0: 
+					x_sum += df_QDF.loc[PosRef][0][1][y][T_cc]
+				else:
+					x_sum += 20.0
+				print("{" + str(PosRef) + "}," + str(y) + "," + str(T_cc) +" = " + str(df_QDF.loc[PosRef][0][1][y][T_cc]))				
 			strAll += strNowThis
 			cells_checked+=1
-			print("{" + str(PosRef) + "}," + str(y) + "," + str(T_cc) +" = " + str(df_QDF.loc[PosRef][1][y][T_cc]))
+			
 		else:
 			print( "Card already counted : " + strNowThis )
 				
-	epsilon = 1-(x_sum/(visit_Lim))
+	epsilon = 1-(x_sum/(cells_checked*20)) #Limit randomness to available options
 
 	if round(epsilon,1) <= 0.0:
 		epsilon = epsilon_min #0.001
@@ -288,10 +307,16 @@ while True:
 			intIndex=0			
 			for x in SUN_UP:
 				y= get_AlphaBeta(x,MIG_DICT[x])
-				if y>-1:					
-					if df_QDF.loc[PosRef][0][y][T_cc] > max_reward:
-						pickAct = intIndex
-						max_reward = df_QDF.loc[PosRef][0][y][T_cc] 					
+				if y>-1:
+					if blnSameHost==False:
+						if df_QDF.loc[PosRef][1][0][y][T_cc] > max_reward: # First check with Migration options
+							pickAct = intIndex
+							max_reward = df_QDF.loc[PosRef][1][0][y][T_cc] 
+					else:
+						if df_QDF.loc[PosRef][0][0][y][T_cc] > max_reward: # No migrate option at this utilisation
+							pickAct = intIndex
+							max_reward = df_QDF.loc[PosRef][0][0][y][T_cc] 
+					
 				intIndex=intIndex+1			
 			print("Acting GREEDILY pickAct = " + str(pickAct)) 			
 	else:
@@ -301,8 +326,11 @@ while True:
 		abs_sum = 0.0
 		for x in SUN_UP:
 			y= get_AlphaBeta(x,MIG_DICT[x])
-			if y>-1:				
-				abs_sum += df_QDF.loc[PosRef][0][y][T_cc] 		
+			if y>-1:
+				if blnSameHost==False:
+					abs_sum += abs(df_QDF.loc[PosRef][1][0][y][T_cc])
+				else:
+					abs_sum += abs(df_QDF.loc[PosRef][0][0][y][T_cc])
 						
 		intIndex=0		
 		strChecker=""
@@ -310,9 +338,14 @@ while True:
 			for x in SUN_UP:
 				y= get_AlphaBeta(x,MIG_DICT[x])
 				if y>-1:
-					visitCount = 20 if df_QDF.loc[PosRef][1][y][T_cc]  > 20 else df_QDF.loc[PosRef][1][y][T_cc] 
-					x_act[intIndex] = ((x_sum-visitCount)/x_sum) # *((df_QDF.loc[PosRef][0][y][T_cc])+abs_sum) #(1-np.tanh((visitCount/x_sum)))*						
-					strChecker+=str(x_act[intIndex] ) + " "
+					if blnSameHost==False:
+						visitCount = 20 if df_QDF.loc[PosRef][1][1][y][T_cc]  > 20 else df_QDF.loc[PosRef][1][1][y][T_cc] 
+						x_act[intIndex] = (1-np.tanh((visitCount/x_sum)))*((df_QDF.loc[PosRef][1][0][y][T_cc])+abs_sum) #*						
+						strChecker+=str(x_act[intIndex] ) + " "
+					else:
+						visitCount = 20 if df_QDF.loc[PosRef][0][1][y][T_cc]  > 20 else df_QDF.loc[PosRef][0][1][y][T_cc] 
+						x_act[intIndex] = (1-np.tanh((visitCount/x_sum)))*((df_QDF.loc[PosRef][0][0][y][T_cc])+abs_sum) #*						
+						strChecker+=str(x_act[intIndex] ) + " "
 				intIndex=intIndex+1
 			print("x_act = "+strChecker)
 		if sum(x_act) > 0:
@@ -335,12 +368,14 @@ while True:
 	if strMecHostAddress != Elegi_MEC_Address:
 		callAct = get_AlphaBeta(Elegi_MEC_Address,MIG_DICT[Elegi_MEC_Address])
 		call("echo " + str(currTime) + " " + Elegi_MEC_Host + " " +  str(PosRef) + " " + str(callAct)  + " " + str(T_cc)  + " " + str(eps_act) + " " + str(epsilon) + " >> MovedMecHosts",shell=True)
-
+	else:
+		ComD_b4=get_AlphaBeta(strMecHostAddress,MIG_DICT[strMecHostAddress])
 	sys.stdout.flush()
 
 	#Save priors, form coordinates of Q(S,A)	
 	T_cc_b4 = T_cc	
 	PosRef_b4=PosRef
+	
 	
 	sys.stdout.flush()
 	time.sleep(0.5)

@@ -18,7 +18,7 @@
 #include "apps/mec/UEPlatooner/UEcarPacket_m.h"
 #include "inet/networklayer/ipv4/IPv4Datagram.h"
 #include "corenetwork/nodes/mec/MEPlatform/MEAppPacket_Types.h"
-
+#include "inet/networklayer/common/L3AddressResolver.h"
 
 class MEControllerApp : public cSimpleModule{
 
