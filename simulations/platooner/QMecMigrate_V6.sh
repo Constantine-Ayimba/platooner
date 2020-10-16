@@ -241,7 +241,7 @@ while True:
 		#UPDATE the right card in the correct box
 		df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4]= round(((r_prime-df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4])/(nCount+1.0))+((nCount/(nCount+1.0))*(df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4])),4)
 		
-		print("df_QDF.loc["+str(PosRef_b4)+"][Card_Chosen][1]["+str(Post_Chosen)+"]["+str(T_cc_b4) +"] = " + str(df_QDF.loc[PosRef_b4][Card_Chosen][1][Post_Chosen][T_cc_b4]))
+		print("df_QDF.loc["+str(PosRef_b4)+"]["+Card_Chosen+"][1]["+str(Post_Chosen)+"]["+str(T_cc_b4) +"] = " + str(df_QDF.loc[PosRef_b4][Card_Chosen][1][Post_Chosen][T_cc_b4]))
 		print("{PosRef},ComD,T_cc = {" + str(PosRef) + "}," + str(ComD) + "," + str(T_cc))
 			
 	
