@@ -1,2 +1,2 @@
 #!/bin/bash
-rm Error_log.txt MovedMecHosts QMecMigrate_V5_Policy QMigrateLog MecQueueLog MecPlatoonLog HostSwitchLog
+rm Error_log.txt MovedMecHosts QMecMigrate_V6_Policy QMigrateLog MecQueueLog MecPlatoonLog HostSwitchLog
