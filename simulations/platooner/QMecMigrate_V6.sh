@@ -93,8 +93,8 @@ FNULL = open(os.devnull, 'w')
 K_Count = 0
 
 
-if os.path.isfile("QMecMigrate_V7_Policy"):
-	fleNme = 'QMecMigrate_V7_Policy'
+if os.path.isfile("QMecMigrate_V6_Policy"):
+	fleNme = 'QMecMigrate_V6_Policy'
 	fleIn = open(r''+fleNme+'', 'rb')
 	df_QDF = pickle.load(fleIn)
 	fleIn.close()
@@ -130,7 +130,7 @@ SwitchGracePeriod=30
 N_Cars=15
 while True:
 	if K_Count%10 == 0:
-		fleNme = 'QMecMigrate_V7_Policy'
+		fleNme = 'QMecMigrate_V6_Policy'
 		fleOut = open(r''+fleNme+'', 'wb')
 		pickle.dump(df_QDF, fleOut)
 		fleOut.close()
@@ -171,10 +171,11 @@ while True:
 			
 		if timeOutCounter>100:
 			print('LastSim =' + str(LastSim))
-			fleNme = 'QMecMigrate_V7_Policy'
+			fleNme = 'QMecMigrate_V6_Policy'
 			fleOut = open(r''+fleNme+'', 'wb')
 			pickle.dump(df_QDF, fleOut)
 			fleOut.close()
+			check_output(['./kill_Idle.sh'])
 			exit()	
 	
 	mec_list=[]
@@ -240,7 +241,7 @@ while True:
 		
 		nCount = float(df_QDF.loc[PosRef_b4][Card_Chosen][1][Post_Chosen][T_cc_b4])					
 		df_QDF.loc[PosRef_b4][Card_Chosen][1][Post_Chosen][T_cc_b4] = (nCount+1.0)
-		r_prime = r_x + gamma*(df_QDF.loc[PosRef][1][0][ComD][T_cc])  # Assume no migrate [PosRef][1] decision for next state  
+		r_prime = r_x + gamma*(df_QDF.loc[PosRef][Card_Chosen][0][ComD][T_cc]) 
 
 		#UPDATE the right card in the correct box
 		df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4]= round(((r_prime-df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4])/(nCount+1.0))+((nCount/(nCount+1.0))*(df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4])),4)
@@ -338,7 +339,6 @@ while True:
 	
 	Post_Chosen=get_AlphaBeta(Elegi_MEC_Address,MIG_DICT[Elegi_MEC_Address])
 	Card_Chosen=SwitchCardPos
-	call("echo " + str(currTime) + " " + Elegi_MEC_Host + " " +  str(PosRef) + " " + str(Card_Chosen)  + " " + str(Post_Chosen)  + " " + str(T_cc) + " " + str(epsilon) + " >> MigEpsilons",shell=True)
 	if strMecHostAddress != Elegi_MEC_Address: # ONLY communicate to OMNET if change is made otherwise let it be
 		#Commit Change to OMNET Simulation
 		call("echo " + Elegi_MEC_Host + " > quo_MecHost.tmp; ./writeBack.sh ",shell=True)
@@ -352,3 +352,4 @@ while True:
 	
 	sys.stdout.flush()
 	time.sleep(0.5)
+	
