@@ -22,14 +22,14 @@ SERVERS = {'meHost1.virtualisationInfrastructure':'192.168.0.53','meHost2.virtua
 Max_VM = len(SERVERS)
 
 Max_Range = 25 #Action space
-rvWindowIntent = 30
+rvWindowIntent = 20
 rvWindow = rvWindowIntent
 
 visit_Lim = Max_Range*20;
 epsilon_min = 0.01
 epsilon = 1.0
 
-T_Lim=0.005 #max average proc delay in Seconds
+T_Lim=0.01 #max average proc delay in Seconds
 T_Tol = 0.05 #Max tolerable communication delay
 
 
@@ -93,8 +93,8 @@ FNULL = open(os.devnull, 'w')
 K_Count = 0
 
 
-if os.path.isfile("QMecMigrate_V6_Policy"):
-	fleNme = 'QMecMigrate_V6_Policy'
+if os.path.isfile("QMecMigrate_V7_Policy"):
+	fleNme = 'QMecMigrate_V7_Policy'
 	fleIn = open(r''+fleNme+'', 'rb')
 	df_QDF = pickle.load(fleIn)
 	fleIn.close()
@@ -130,7 +130,7 @@ SwitchGracePeriod=30
 N_Cars=15
 while True:
 	if K_Count%10 == 0:
-		fleNme = 'QMecMigrate_V6_Policy'
+		fleNme = 'QMecMigrate_V7_Policy'
 		fleOut = open(r''+fleNme+'', 'wb')
 		pickle.dump(df_QDF, fleOut)
 		fleOut.close()
@@ -171,6 +171,10 @@ while True:
 			
 		if timeOutCounter>100:
 			print('LastSim =' + str(LastSim))
+			fleNme = 'QMecMigrate_V7_Policy'
+			fleOut = open(r''+fleNme+'', 'wb')
+			pickle.dump(df_QDF, fleOut)
+			fleOut.close()
 			exit()	
 	
 	mec_list=[]
@@ -236,12 +240,12 @@ while True:
 		
 		nCount = float(df_QDF.loc[PosRef_b4][Card_Chosen][1][Post_Chosen][T_cc_b4])					
 		df_QDF.loc[PosRef_b4][Card_Chosen][1][Post_Chosen][T_cc_b4] = (nCount+1.0)
-		r_prime = r_x + gamma*(df_QDF.loc[PosRef][Card_Chosen][0][ComD][T_cc]) 
+		r_prime = r_x + gamma*(df_QDF.loc[PosRef][1][0][ComD][T_cc])  # Assume no migrate [PosRef][1] decision for next state  
 
 		#UPDATE the right card in the correct box
 		df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4]= round(((r_prime-df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4])/(nCount+1.0))+((nCount/(nCount+1.0))*(df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4])),4)
 		
-		print("df_QDF.loc["+str(PosRef_b4)+"]["+Card_Chosen+"][1]["+str(Post_Chosen)+"]["+str(T_cc_b4) +"] = " + str(df_QDF.loc[PosRef_b4][Card_Chosen][1][Post_Chosen][T_cc_b4]))
+		print("df_QDF.loc["+str(PosRef_b4)+"]["+str(Card_Chosen)+"][1]["+str(Post_Chosen)+"]["+str(T_cc_b4) +"] = " + str(df_QDF.loc[PosRef_b4][Card_Chosen][1][Post_Chosen][T_cc_b4]))
 		print("{PosRef},ComD,T_cc = {" + str(PosRef) + "}," + str(ComD) + "," + str(T_cc))
 			
 	
@@ -334,6 +338,7 @@ while True:
 	
 	Post_Chosen=get_AlphaBeta(Elegi_MEC_Address,MIG_DICT[Elegi_MEC_Address])
 	Card_Chosen=SwitchCardPos
+	call("echo " + str(currTime) + " " + Elegi_MEC_Host + " " +  str(PosRef) + " " + str(Card_Chosen)  + " " + str(Post_Chosen)  + " " + str(T_cc) + " " + str(epsilon) + " >> MigEpsilons",shell=True)
 	if strMecHostAddress != Elegi_MEC_Address: # ONLY communicate to OMNET if change is made otherwise let it be
 		#Commit Change to OMNET Simulation
 		call("echo " + Elegi_MEC_Host + " > quo_MecHost.tmp; ./writeBack.sh ",shell=True)
@@ -347,4 +352,3 @@ while True:
 	
 	sys.stdout.flush()
 	time.sleep(0.5)
-	
