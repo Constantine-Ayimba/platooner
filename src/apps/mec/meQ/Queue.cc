@@ -80,11 +80,9 @@ void Queue::handleMessage(cMessage *msg)
             ss.str("");
             if(pNgapi>0){
                 ss << LiveAddress << "\t" << howLong << "\t" << avgQ;
-            }else{
-
+                writeLog(ss.str());
             }
             pNgapi=0;avgQ=0;
-            writeLog(ss.str());
             scheduleAt(simTime()+looper_t,LoopDeVega);
         }
     }else{
