@@ -1,9 +1,9 @@
 <scenario>
 	<at t="0">
 	    <set-param module="meHost1.virtualisationInfrastructure.extSource" par="interArrivalTime" value="uniform(uniform(10ms,20ms),uniform(20ms,30ms))"/>
-	    <set-param module="meHost2.virtualisationInfrastructure.extSource" par="interArrivalTime" value="uniform(uniform(5ms,10ms),uniform(10ms,15ms))"/>
+	    <set-param module="meHost2.virtualisationInfrastructure.extSource" par="interArrivalTime" value="uniform(uniform(1ms,3ms),uniform(3ms,5ms))"/>
 	    <set-param module="meHost1.virtualisationInfrastructure.procQ" par="serviceTime" value="exponential(300us)"/>
-	    <set-param module="meHost2.virtualisationInfrastructure.procQ" par="serviceTime" value="exponential(1.0ms)"/>	    
+	    <set-param module="meHost2.virtualisationInfrastructure.procQ" par="serviceTime" value="exponential(2.0ms)"/>	    
     </at>   
     <at t="1000">
 	    <set-param module="meHost2.virtualisationInfrastructure.extSource" par="interArrivalTime" value="uniform(uniform(10ms,20ms),uniform(20ms,30ms))"/>

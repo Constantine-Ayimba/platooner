@@ -59,7 +59,7 @@ network Autopista_2nodes
                 @display("p=811.10376,593.295");
         }
         scenarioManager: ScenarioManager{
-        	script = xmldoc("scenario.xml");
+        	script = xmldoc("scenario2.xml");
         }
         
         
