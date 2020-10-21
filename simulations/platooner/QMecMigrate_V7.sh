@@ -22,7 +22,7 @@ SERVERS = {'meHost1.virtualisationInfrastructure':'192.168.0.53','meHost2.virtua
 Max_VM = len(SERVERS)
 
 Max_Range = 25 #Action space
-rvWindowIntent = 20
+rvWindowIntent = 10
 rvWindow = rvWindowIntent
 
 visit_Lim = Max_Range*20;
@@ -126,7 +126,7 @@ blnSameHost=False
 
 SwitchCardPos=0
 
-SwitchGracePeriod=30
+SwitchGracePeriod=20
 N_Cars=15
 while True:
 	if K_Count%10 == 0:
@@ -323,10 +323,18 @@ while True:
 					strChecker+=str(x_act[intIndex] ) + " "					
 				intIndex=intIndex+1
 			print("x_act = "+strChecker)
+		else:
+			arr_Consider=[]
+			if len(SUN_UP)>1:
+				for x in SUN_UP:
+					y= get_AlphaBeta(x,MIG_DICT[x])
+					if y>-1:
+						arr_Consider.append(intIndex)
+					intIndex=intIndex+1
+			else:
+				arr_Consider = range(0,len(x_act))
 		if sum(x_act) > 0:
 			arr_Consider = np.concatenate([np.ones(int(round((x/sum(x_act)),3)*1000))*(i-1) for i,x in enumerate(x_act,1)])
-		else:
-			arr_Consider = range(0,len(x_act))
 		
 		pickAct = int(arr_Consider[np.random.randint(len(arr_Consider), size=1)[0]])
 		print("Acting RANDOMLY pickAct = " + str(pickAct)) 
