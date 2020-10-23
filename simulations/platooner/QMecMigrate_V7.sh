@@ -74,6 +74,39 @@ def get_Tcc(strAddress):
 		y = 4	
 	return y
 
+def postReward(RefQA):
+	global d_lambda
+	global rvWindow
+	global LastSim
+	global Card_Chosen
+	global PosRef_b4
+	global T_cc_b4	
+	global df_QDF
+	global gamma
+	global Post_Chosen
+	
+	
+	#REWARD PROCESS
+	R_eps=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[0])*w_eps
+	R_oga=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[1])*w_oga
+	R_0=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[2])*w_0
+	
+	R_net=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[3])
+	Col_penalty = float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[4])
+	
+	if Col_penalty>0:
+		Col_Alert=True
+	else:
+		Col_Alert=False
+	
+	r_x=R_eps+R_oga+R_0+R_net-Col_penalty
+	
+	nCount = float(df_QDF.loc[PosRef_b4][Card_Chosen][1][Post_Chosen][T_cc_b4])					
+	df_QDF.loc[PosRef_b4][Card_Chosen][1][Post_Chosen][T_cc_b4] = (nCount+1.0)
+	r_prime = r_x + gamma*RefQA  
+
+	#UPDATE the right card in the correct box
+	df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4]= round(((r_prime-df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4])/(nCount+1.0))+((nCount/(nCount+1.0))*(df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4])),4)
 
 intStartAt = 2
 if len(sys.argv) >1:
@@ -92,6 +125,7 @@ w_0=0.25
 FNULL = open(os.devnull, 'w')
 K_Count = 0
 
+Col_Alert=False
 
 if os.path.isfile("QMecMigrate_V7_Policy"):
 	fleNme = 'QMecMigrate_V7_Policy'
@@ -107,7 +141,6 @@ else:
 		list_all.append(lista)  
 
 	df_QDF = pd.DataFrame(data=list_all)
-
 
 
 if os.path.isfile("MecQueueLog") or os.path.isfile("MecPlatoonLog") :
@@ -126,7 +159,7 @@ blnSameHost=False
 
 SwitchCardPos=0
 
-SwitchGracePeriod=20
+SwitchGracePeriod=100
 N_Cars=15
 while True:
 	if K_Count%10 == 0:
@@ -171,6 +204,10 @@ while True:
 			
 		if timeOutCounter>100:
 			print('LastSim =' + str(LastSim))
+			
+			if Col_Alert and (LastSim>SwitchGracePeriod):
+				postReward(-10)			
+			
 			fleNme = 'QMecMigrate_V7_Policy'
 			fleOut = open(r''+fleNme+'', 'wb')
 			pickle.dump(df_QDF, fleOut)
@@ -219,11 +256,11 @@ while True:
 	GammaN = int(math.floor((round(float(Gammas[0]),3)*1000)/200))
 	GammaP = int(math.floor((round(float(Gammas[1]),3)*1000)/200))
 	
-	if GammaN == 5: 
-		GammaN=4
+	if GammaN > 4: 
+		GammaN = 4
 		
-	if GammaP == 5: 
-		GammaP=4
+	if GammaP > 4: 
+		GammaP = 4
 	
 	PosRef=GammaN+((1000/200)*GammaP) # Get Bubble
 	ComD= get_AlphaBeta(strMecHostAddress,0)
@@ -231,19 +268,21 @@ while True:
 	
 	if K_Count > intStartAt:
 		#REWARD PROCESS
-		R_eps=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[0])*w_eps
-		R_oga=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[1])*w_oga
-		R_0=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[2])*w_0
-		
-		R_net=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[3])		
-		r_x=R_eps+R_oga+R_0+R_net
-		
-		nCount = float(df_QDF.loc[PosRef_b4][Card_Chosen][1][Post_Chosen][T_cc_b4])					
-		df_QDF.loc[PosRef_b4][Card_Chosen][1][Post_Chosen][T_cc_b4] = (nCount+1.0)
-		r_prime = r_x + gamma*(df_QDF.loc[PosRef][1][0][ComD][T_cc])  # Assume no migrate [PosRef][1] decision for next state  
+		#R_eps=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[0])*w_eps
+		#R_oga=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[1])*w_oga
+		#R_0=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[2])*w_0
+		#
+		#R_net=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[3])		
+		#r_x=R_eps+R_oga+R_0+R_net
+		#
+		#nCount = float(df_QDF.loc[PosRef_b4][Card_Chosen][1][Post_Chosen][T_cc_b4])					
+		#df_QDF.loc[PosRef_b4][Card_Chosen][1][Post_Chosen][T_cc_b4] = (nCount+1.0)
+		#r_prime = r_x + gamma*(df_QDF.loc[PosRef][1][0][ComD][T_cc])  # Assume no migrate [PosRef][1] decision for next state  
 
 		#UPDATE the right card in the correct box
-		df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4]= round(((r_prime-df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4])/(nCount+1.0))+((nCount/(nCount+1.0))*(df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4])),4)
+		#df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4]= round(((r_prime-df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4])/(nCount+1.0))+((nCount/(nCount+1.0))*(df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4])),4)
+		
+		postReward(df_QDF.loc[PosRef][1][0][ComD][T_cc])
 		
 		print("df_QDF.loc["+str(PosRef_b4)+"]["+str(Card_Chosen)+"][1]["+str(Post_Chosen)+"]["+str(T_cc_b4) +"] = " + str(df_QDF.loc[PosRef_b4][Card_Chosen][1][Post_Chosen][T_cc_b4]))
 		print("{PosRef},ComD,T_cc = {" + str(PosRef) + "}," + str(ComD) + "," + str(T_cc))

@@ -15,8 +15,9 @@ d_0=$(awk -v cOff=$cutOffTime -v dL=$dLambda '$1>=cOff && $7>=0 && $7<=(1.05*dL)
 
 #d_0=$(awk -v cOff=$cutOffTime -v dL=$dLambda 'BEGIN{counta=0}$1>=cOff && $7>=0{if($7<=(1.05*dL) && $7>=(1.05*dL)){counta++}}END{print counta}' $LOG_FILE) 
 
+d_collision=$(awk -v cOff=$cutOffTime -v dL=$dLambda '$1>=cOff && $7>-1 && $7<(0.2*dL){print}' $LOG_FILE | wc -l | awk '{if($1>0){print "1"}else{print "0"}}')
 
 R_com=$(awk -v cOff=$cutOffTime 'BEGIN{counta=0}$1>=cOff && $7>=0{if($8==0){counta++}}END{print counta}' $LOG_FILE) 
 d_all=$(awk -v cOff=$cutOffTime 'BEGIN{counta=0}$1>=cOff && $7>=0{counta++}END{print counta}' $LOG_FILE)
 
-echo "$d_eps $d_oga $d_0 $d_all $R_com" | awk '{printf "%.2f %.2f %.2f %.2f\n",$1,$2,$3,($5/$4)}'
+echo "$d_eps $d_oga $d_0 $d_all $R_com $d_collision" | awk '{printf "%.2f %.2f %.2f %.2f %.0f\n",$1,$2,$3,($5/$4),$6}'
