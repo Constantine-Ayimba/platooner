@@ -22,7 +22,7 @@ SERVERS = {'meHost1.virtualisationInfrastructure':'192.168.0.53','meHost2.virtua
 Max_VM = len(SERVERS)
 
 Max_Range = 25 #Action space
-rvWindowIntent = 10
+rvWindowIntent = 30
 rvWindow = rvWindowIntent
 
 visit_Lim = Max_Range*20;
@@ -96,6 +96,7 @@ def postReward(RefQA):
 	
 	if Col_penalty>0:
 		Col_Alert=True
+		print("Closer than close, penalising likelihood of collision")
 	else:
 		Col_Alert=False
 	
@@ -266,22 +267,7 @@ while True:
 	ComD= get_AlphaBeta(strMecHostAddress,0)
 	T_cc=get_Tcc(strMecHostAddress)	
 	
-	if K_Count > intStartAt:
-		#REWARD PROCESS
-		#R_eps=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[0])*w_eps
-		#R_oga=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[1])*w_oga
-		#R_0=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[2])*w_0
-		#
-		#R_net=float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[3])		
-		#r_x=R_eps+R_oga+R_0+R_net
-		#
-		#nCount = float(df_QDF.loc[PosRef_b4][Card_Chosen][1][Post_Chosen][T_cc_b4])					
-		#df_QDF.loc[PosRef_b4][Card_Chosen][1][Post_Chosen][T_cc_b4] = (nCount+1.0)
-		#r_prime = r_x + gamma*(df_QDF.loc[PosRef][1][0][ComD][T_cc])  # Assume no migrate [PosRef][1] decision for next state  
-
-		#UPDATE the right card in the correct box
-		#df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4]= round(((r_prime-df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4])/(nCount+1.0))+((nCount/(nCount+1.0))*(df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4])),4)
-		
+	if K_Count > intStartAt:		
 		postReward(df_QDF.loc[PosRef][1][0][ComD][T_cc])
 		
 		print("df_QDF.loc["+str(PosRef_b4)+"]["+str(Card_Chosen)+"][1]["+str(Post_Chosen)+"]["+str(T_cc_b4) +"] = " + str(df_QDF.loc[PosRef_b4][Card_Chosen][1][Post_Chosen][T_cc_b4]))
