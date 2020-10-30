@@ -285,23 +285,33 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                 emit(LeadAcc_,PL_Acc);
 
             }else{
+
                 if(currentCarID==1){
                     acc_ahead = MapaccHistVal[currentCarID-1]; // Platoon leader, use actual acceleration
                 }else{
                     acc_ahead = MapaccParams[currentCarID-1]; // Use controller assigned acceleration
                 }
                 speed_ahead = MapvelHistVal[currentCarID-1];
-                double x_head,v_estimate,x_estimate;
-                timeDiff = simTime().dbl()-carPack->getReadTime();
 
-                carSpeed = carSpeed + (timeDiff*carPack->getCarAcc());
-                speed_ahead_1 = (carPack->getRelVel()+carPack->getCarSpeed());
-                speed_ahead = speed_ahead+(acc_ahead*(simTime().dbl()-MapaccCalcTime[currentCarID-1]));
+                if(carPack->getReadTime()< MapaccCalcTime[currentCarID]){ //Ground truth data has been superceded by estimates
+                    timeDiff = simTime().dbl()-MapaccCalcTime[currentCarID];
+                    carSpeed = MapvelHistVal[currentCarID] + (timeDiff*MapaccParams[currentCarID]);
+                    speed_ahead_1 = speed_ahead;
+                    speed_ahead = speed_ahead+(acc_ahead*(simTime().dbl()-MapaccCalcTime[currentCarID-1]));
 
-                dist_ahead= ((speed_ahead_1+speed_ahead)/2)*timeDiff; // trapezoidal area, integration of speed with time to get distance
-                carSpace = carSpace+dist_ahead;
-                carSpace = carSpace-(((carSpeed+carPack->getCarSpeed())/2)*timeDiff);// initial spacing from radar less trapezoidal area, distance traveled since measurement was made
+                    dist_ahead= ((speed_ahead_1+speed_ahead)/2)*timeDiff; // trapezoidal area, integration of speed with time to get distance
+                    carSpace = MapspaceParams[currentCarID]+dist_ahead;
+                    carSpace = carSpace-(((carSpeed+MapvelHistVal[currentCarID])/2)*timeDiff);
+                }else{
+                    timeDiff = simTime().dbl()-carPack->getReadTime();
+                    carSpeed = carSpeed + (timeDiff*carPack->getCarAcc());
+                    speed_ahead_1 = (carPack->getRelVel()+carPack->getCarSpeed());
+                    speed_ahead = speed_ahead+(acc_ahead*(simTime().dbl()-MapaccCalcTime[currentCarID-1]));
 
+                    dist_ahead= ((speed_ahead_1+speed_ahead)/2)*timeDiff; // trapezoidal area, integration of speed with time to get distance
+                    carSpace = carSpace+dist_ahead;
+                    carSpace = carSpace-(((carSpeed+carPack->getCarSpeed())/2)*timeDiff);// initial spacing from radar less trapezoidal area, distance traveled since measurement was made
+                }
                 if(currentCarID==1){
                     emit(FFSpeed_,carSpeed);
                     emit(FFSpace_,carSpace);
