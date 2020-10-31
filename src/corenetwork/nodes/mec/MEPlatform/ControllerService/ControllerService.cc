@@ -211,18 +211,21 @@ void ControllerService::handleControlDirectives(cMessage *msg){
     for(int i=0;i<par("num_vehicles").intValue();i++){
         MapTmpActivePackets[i]=nullptr;
     }
-
+    bool blnContinue=false;
     for(std::map<ControllerService::CarPacKey,UEcarPacket*>::iterator it=cPackQ.begin(); it!=cPackQ.end();++it){
         UEcarPacket* carPack = it->second;
-        MapTmpActivePackets[carPack->getCarID()]=carPack;
-        lastGateIndex=carPack->getArrivalGate()->getIndex();
-        sumRTT_=sumRTT_ + simTime().dbl()-carPack->getReadTime();
-        RTT_counter_++;
+        if(carPack->getReadTime()> MapaccCalcTime[carPack->getCarID()]){ //Ground truth data has not been superceded by estimates
+            MapTmpActivePackets[carPack->getCarID()]=carPack;
+            lastGateIndex=carPack->getArrivalGate()->getIndex();
+            sumRTT_=sumRTT_ + simTime().dbl()-carPack->getReadTime();
+            RTT_counter_++;
+            blnContinue=true;
+        }
     }
     TransAvg=sumRTT_/RTT_counter_;//Empirical avg. RTT
     emit(eRTT_, TransAvg);
     //for(std::map<ControllerService::CarPacKey,UEcarPacket*>::iterator it=cPackQ.begin(); it!=cPackQ.end();++it){
-    for(int i=0;i<par("num_vehicles").intValue();i++){
+    for(int i=0;i<par("num_vehicles").intValue() && blnContinue;i++){
         EV << " ControllerService::handleControlDirectives Checking Creds for Car [" << i << "]" << endl;
         if(MapaccCalcTime[i]==0.0 && MapTmpActivePackets[i]==nullptr) continue;
 
@@ -293,25 +296,15 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                 }
                 speed_ahead = MapvelHistVal[currentCarID-1];
 
-                if(carPack->getReadTime()< MapaccCalcTime[currentCarID]){ //Ground truth data has been superceded by estimates
-                    timeDiff = simTime().dbl()-MapaccCalcTime[currentCarID];
-                    carSpeed = MapvelHistVal[currentCarID] + (timeDiff*MapaccParams[currentCarID]);
-                    speed_ahead_1 = speed_ahead;
-                    speed_ahead = speed_ahead+(acc_ahead*(simTime().dbl()-MapaccCalcTime[currentCarID-1]));
+                timeDiff = simTime().dbl()-carPack->getReadTime();
+                carSpeed = carSpeed + (timeDiff*carPack->getCarAcc());
+                speed_ahead_1 = (carPack->getRelVel()+carPack->getCarSpeed());
+                speed_ahead = speed_ahead+(acc_ahead*(simTime().dbl()-MapaccCalcTime[currentCarID-1]));
 
-                    dist_ahead= ((speed_ahead_1+speed_ahead)/2)*timeDiff; // trapezoidal area, integration of speed with time to get distance
-                    carSpace = MapspaceParams[currentCarID]+dist_ahead;
-                    carSpace = carSpace-(((carSpeed+MapvelHistVal[currentCarID])/2)*timeDiff);
-                }else{
-                    timeDiff = simTime().dbl()-carPack->getReadTime();
-                    carSpeed = carSpeed + (timeDiff*carPack->getCarAcc());
-                    speed_ahead_1 = (carPack->getRelVel()+carPack->getCarSpeed());
-                    speed_ahead = speed_ahead+(acc_ahead*(simTime().dbl()-MapaccCalcTime[currentCarID-1]));
+                dist_ahead= ((speed_ahead_1+speed_ahead)/2)*timeDiff; // trapezoidal area, integration of speed with time to get distance
+                carSpace = carSpace+dist_ahead;
+                carSpace = carSpace-(((carSpeed+carPack->getCarSpeed())/2)*timeDiff);// initial spacing from radar less trapezoidal area, distance traveled since measurement was made
 
-                    dist_ahead= ((speed_ahead_1+speed_ahead)/2)*timeDiff; // trapezoidal area, integration of speed with time to get distance
-                    carSpace = carSpace+dist_ahead;
-                    carSpace = carSpace-(((carSpeed+carPack->getCarSpeed())/2)*timeDiff);// initial spacing from radar less trapezoidal area, distance traveled since measurement was made
-                }
                 if(currentCarID==1){
                     emit(FFSpeed_,carSpeed);
                     emit(FFSpace_,carSpace);
