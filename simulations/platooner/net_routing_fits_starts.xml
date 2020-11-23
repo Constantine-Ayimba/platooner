@@ -1,0 +1,108 @@
+<config>
+    <!-- Assign to the wlan interface of all eNodeBs and UEs one address of type 10.x.x.x, since dynamic-created UEs will be assigned one such address -->
+    <interface hosts="car*" names="wlan" address="10.x.x.x" netmask="255.0.0.0"/> 
+	
+    
+    <!--<interface hosts="eNodeB*" names="wlan" address="10.x.x.x" netmask="255.0.0.0"/>-->
+    <interface hosts="router7" towards="router" address="192.168.0.10"/>	
+	
+	<interface hosts="eNodeB2" names="wlan" address="10.0.0.2"/>
+	<interface hosts="eNodeB3" names="wlan" address="10.0.0.3"/>
+	<interface hosts="eNodeB4" names="wlan" address="10.0.0.4"/>
+	<interface hosts="eNodeB5" names="wlan" address="10.0.0.5"/>
+	<interface hosts="eNodeB6" names="wlan" address="10.0.0.6"/>
+	
+    <interface hosts="pgw" towards="eNodeB1" address="192.168.0.17"/>
+    <interface hosts="pgw" towards="eNodeB2" address="192.168.0.21"/>
+	<interface hosts="pgw" towards="eNodeB3" address="192.168.0.25"/>
+	<interface hosts="pgw" towards="eNodeB4" address="192.168.0.29"/>
+	<interface hosts="pgw" towards="eNodeB5" address="192.168.0.33"/>
+	<interface hosts="pgw" towards="eNodeB6" address="192.168.0.37"/>
+    
+    
+    <interface hosts="eNodeB1" towards="pgw" address="192.168.0.18"/>
+    <interface hosts="eNodeB2" towards="pgw" address="192.168.0.22"/>
+	<interface hosts="eNodeB3" towards="pgw" address="192.168.0.26"/>
+	<interface hosts="eNodeB4" towards="pgw" address="192.168.0.30"/>
+	<interface hosts="eNodeB5" towards="pgw" address="192.168.0.34"/>
+	<interface hosts="eNodeB6" towards="pgw" address="192.168.0.38"/>
+	
+    
+	<interface hosts="eNodeB1" towards="meHost1.virtualisationInfrastructure" address="192.168.0.73"/>
+    <interface hosts="eNodeB2" towards="meHost2.virtualisationInfrastructure" address="192.168.0.93"/>
+	<interface hosts="eNodeB3" towards="meHost3.virtualisationInfrastructure" address="192.168.0.121"/>
+	<interface hosts="eNodeB4" towards="meHost4.virtualisationInfrastructure" address="192.168.0.137"/>
+	<interface hosts="eNodeB5" towards="meHost5.virtualisationInfrastructure" address="192.168.0.149"/>
+	<interface hosts="eNodeB6" towards="meHost6.virtualisationInfrastructure" address="192.168.0.161"/>
+    
+      
+    <interface hosts="meHost1.virtualisationInfrastructure" towards="eNodeB1" address="192.168.0.181"/>
+    <interface hosts="meHost2.virtualisationInfrastructure" towards="eNodeB2" address="192.168.0.185"/>
+	<interface hosts="meHost3.virtualisationInfrastructure" towards="eNodeB3" address="192.168.0.189"/>
+	<interface hosts="meHost4.virtualisationInfrastructure" towards="eNodeB4" address="192.168.0.193"/>
+	<interface hosts="meHost5.virtualisationInfrastructure" towards="eNodeB5" address="192.168.0.197"/>
+	<interface hosts="meHost6.virtualisationInfrastructure" towards="eNodeB6" address="192.168.0.201"/>
+    
+    
+    <!--Assign 192.168.x.x addresses to all other interfaces -->      
+    <interface hosts="**" address="192.168.x.x" netmask="255.255.x.x"/>
+	    
+    <!-- Send incoming MEC Hosts traffic received on core router to 2nd core router (192.168.0.10) without GTP label  -->
+    
+	<route hosts="router" destination="192.168.0.181" netmask="255.255.255.255" gateway="192.168.0.10" interface="ppp2" metric="0"/>
+	<route hosts="router" destination="192.168.0.185" netmask="255.255.255.255" gateway="192.168.0.10" interface="ppp2" metric="0"/>
+	<route hosts="router" destination="192.168.0.189" netmask="255.255.255.255" gateway="192.168.0.10" interface="ppp2" metric="0"/>
+	<route hosts="router" destination="192.168.0.193" netmask="255.255.255.255" gateway="192.168.0.10" interface="ppp2" metric="0"/>
+	<route hosts="router" destination="192.168.0.197" netmask="255.255.255.255" gateway="192.168.0.10" interface="ppp2" metric="0"/>
+	<route hosts="router" destination="192.168.0.201" netmask="255.255.255.255" gateway="192.168.0.10" interface="ppp2" metric="0"/>
+	
+     	
+	<!--Send incoming PPFrame MEC Host traffic as plain PPP traffic to EnodeB (As opposed to labelled GTP)  -->
+	<route hosts="pgw" destination="192.168.0.181" netmask="255.255.255.255" gateway="192.168.0.18" interface="ppp1" metric="0"/>
+	<route hosts="pgw" destination="192.168.0.185" netmask="255.255.255.255" gateway="192.168.0.22" interface="ppp2" metric="0"/>
+	<route hosts="pgw" destination="192.168.0.189" netmask="255.255.255.255" gateway="192.168.0.26" interface="ppp3" metric="0"/>
+	<route hosts="pgw" destination="192.168.0.193" netmask="255.255.255.255" gateway="192.168.0.30" interface="ppp4" metric="0"/>
+	<route hosts="pgw" destination="192.168.0.197" netmask="255.255.255.255" gateway="192.168.0.34" interface="ppp5" metric="0"/>
+	<route hosts="pgw" destination="192.168.0.201" netmask="255.255.255.255" gateway="192.168.0.38" interface="ppp6" metric="0"/>
+	
+	
+	 <!--- Forwarding MEC Host packets through intermediary X2 connections of adjacent eNodeBs -->
+	<route hosts="eNodeB2" destination="10.0.0.5" netmask="255.255.255.255" gateway="192.168.0.90" interface="ethr0" metric="0"/>	
+	<route hosts="eNodeB2" destination="10.0.0.3" netmask="255.255.255.255" gateway="192.168.0.90" interface="ethr0" metric="0"/>
+		
+	<route hosts="eNodeB3" destination="10.0.0.4" netmask="255.255.255.255" gateway="192.168.0.90" interface="ethr0" metric="0"/>
+	<route hosts="eNodeB3" destination="10.0.0.2" netmask="255.255.255.255" gateway="192.168.0.90" interface="ethr0" metric="0"/>
+	
+	<route hosts="eNodeB4" destination="10.0.0.6" netmask="255.255.255.255" gateway="192.168.0.90" interface="ethr0" metric="0"/>
+	<route hosts="eNodeB4" destination="10.0.0.3" netmask="255.255.255.255" gateway="192.168.0.90" interface="ethr0" metric="0"/>
+	
+	<route hosts="eNodeB5" destination="10.0.0.2" netmask="255.255.255.255" gateway="192.168.0.90" interface="ethr0" metric="0"/>
+	<route hosts="eNodeB5" destination="10.0.0.6" netmask="255.255.255.255" gateway="192.168.0.90" interface="ethr0" metric="0"/>
+	
+	<route hosts="eNodeB6" destination="10.0.0.4" netmask="255.255.255.255" gateway="192.168.0.90" interface="ethr0" metric="0"/>
+	<route hosts="eNodeB6" destination="10.0.0.5" netmask="255.255.255.255" gateway="192.168.0.90" interface="ethr0" metric="0"/>
+		
+	<route hosts="meHost1.virtualisationInfrastructure" destination="10.0.0.0" netmask="255.0.0.0" gateway="192.168.0.73" interface="pppIf0" metric="0"/>
+	<route hosts="meHost2.virtualisationInfrastructure" destination="10.0.0.0" netmask="255.0.0.0" gateway="192.168.0.93" interface="pppIf0" metric="0"/>
+	<route hosts="meHost3.virtualisationInfrastructure" destination="10.0.0.0" netmask="255.0.0.0" gateway="192.168.0.121" interface="pppIf0" metric="0"/>
+	<route hosts="meHost4.virtualisationInfrastructure" destination="10.0.0.0" netmask="255.0.0.0" gateway="192.168.0.137" interface="pppIf0" metric="0"/>
+	<route hosts="meHost5.virtualisationInfrastructure" destination="10.0.0.0" netmask="255.0.0.0" gateway="192.168.0.149" interface="pppIf0" metric="0"/>
+	<route hosts="meHost6.virtualisationInfrastructure" destination="10.0.0.0" netmask="255.0.0.0" gateway="192.168.0.161" interface="pppIf0" metric="0"/>
+	 <!--- -->           
+     <!--- Restore default routes for return path -->
+	<route hosts="meHost1.virtualisationInfrastructure" destination="*" gateway="192.168.0.73" interface="pppIf0" metric="0"/>
+	<route hosts="meHost2.virtualisationInfrastructure" destination="*" gateway="192.168.0.93" interface="pppIf0" metric="0"/>
+	<route hosts="meHost3.virtualisationInfrastructure" destination="*" gateway="192.168.0.121" interface="pppIf0" metric="0"/>
+	<route hosts="meHost4.virtualisationInfrastructure" destination="*" gateway="192.168.0.137" interface="pppIf0" metric="0"/>
+	<route hosts="meHost5.virtualisationInfrastructure" destination="*" gateway="192.168.0.149" interface="pppIf0" metric="0"/>
+	<route hosts="meHost6.virtualisationInfrastructure" destination="*" gateway="192.168.0.161" interface="pppIf0" metric="0"/>
+	
+		
+	<route hosts="eNodeB1" destination="*" gateway="192.168.0.17" interface="pppIf" metric="0"/>
+	<route hosts="eNodeB2" destination="*" gateway="192.168.0.21" interface="pppIf" metric="0"/>
+	<route hosts="eNodeB3" destination="*" gateway="192.168.0.25" interface="pppIf" metric="0"/>
+	<route hosts="eNodeB4" destination="*" gateway="192.168.0.29" interface="pppIf" metric="0"/>
+	<route hosts="eNodeB5" destination="*" gateway="192.168.0.33" interface="pppIf" metric="0"/>
+	<route hosts="eNodeB6" destination="*" gateway="192.168.0.37" interface="pppIf" metric="0"/>
+    <!---->
+</config>

@@ -40,8 +40,8 @@ void Delay::handleMessage(cMessage *msg)
 
         // if it was a self message (ie. we have already delayed) so we send it out
         currentlyStored--;
-        send(msg, "out");
-        send(job, "out");
+        send(msg, "ifOut");
+        send(job, "ifOut");
         /*
         cMessage *Moab=job->getPayload().dup();
         if(Moab->isPacket()){

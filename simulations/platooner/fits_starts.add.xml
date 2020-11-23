@@ -1,0 +1,20 @@
+<additional>
+	<rerouter id="begin_again" edges="-ult2gen" probability="1">
+		<interval begin="0" end="7000">
+			<destProbReroute id="-genesis"/>
+		</interval>
+	</rerouter>
+	
+	<rerouter id="begin_again" edges="-genesis" probability="1">
+		<interval begin="0" end="7000">
+			<destProbReroute id="-loop2RP"/>
+		</interval>
+	</rerouter>
+	
+	<rerouter id="begin_again" edges="-loop2RP" probability="1">
+		<interval begin="0" end="7000">
+			<destProbReroute id="-ult2gen"/>
+		</interval>
+	</rerouter>
+	<!---->
+</additional>

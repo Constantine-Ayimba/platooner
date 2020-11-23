@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<!-- debug config -->
+<launch>
+    <!--<basedir path="examples/platooning/sumocfg" />-->
+    <copy file="fits_starts.net.xml" />
+    <copy file="fits_starts.rou.xml" />
+    <copy file="fits_starts.sumo.cfg" type="config" />
+</launch>

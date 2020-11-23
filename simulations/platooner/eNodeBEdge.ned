@@ -11,6 +11,7 @@
 package lte.simulations.platooner;
 
 import inet.linklayer.ppp.PPPInterface;
+import inet.linklayer.ethernet.EthernetInterface;
 import inet.mobility.static.StationaryMobility;
 import inet.networklayer.common.InterfaceTable;
 import inet.networklayer.ipv4.IPv4RoutingTable;
@@ -30,6 +31,8 @@ import lte.epc.TrafficFlowFilterSimplified;
 import lte.epc.gtp.GtpUserX2;
 
 import inet.applications.contract.IPingApp;
+import lte.apps.mec.meQ.Delay;
+
 // 
 // eNodeB Module
 //
@@ -56,7 +59,7 @@ module eNodeBEdge
         int numTcpApps = default(0);  // no of TCP apps. Specify the app types in INI file with tcpApp[0..1].typename="TCPEchoApp" syntax
         int numUdpApps = default(0);  // no of UDP apps. Specify the app types in INI file with udpApp[0..1].typename="UDPVideoStreamCli" syntax
         int numX2Apps = default(0);   // no of X2 apps. Specify the app types in INI file with x2App[0..1].typename="X2AppClient" syntax
-        
+
         //#mec	
         //@author Angelo Buono
         string meHost = default("");		// symbolic name of the connected MEHost in the Network
@@ -66,10 +69,11 @@ module eNodeBEdge
         input radioIn @directIn;  // connection to the radio interface
         inout x2[];               // connection to the X2 interface
 
+
         //#mec
         //@author Angelo Buono
         inout pppMEHost @loose;		// connection to the GtpEndpoint module inside MEHost
-
+        inout eth_reroute[];
     submodules:
 
         interfaceTable: InterfaceTable {
@@ -88,6 +92,8 @@ module eNodeBEdge
             @display("p=50,225;is=s");
         }
 
+
+
         //#
         //# lteNic modules
         //#
@@ -102,9 +108,12 @@ module eNodeBEdge
         }
 
         x2ppp[sizeof(x2)]: PPPInterface {
-            @display("p=683,363");
+            @display("p=700.41254,362.98752");
         }
 
+        eth_r[sizeof(eth_reroute)]: PPPInterface {
+            @display("p=586.915,355.83002");
+        }
         //#
         //#mec	
         //#
@@ -196,7 +205,12 @@ module eNodeBEdge
             x2ppp[i].upperLayerOut --> networkLayer.ifIn++;
             x2ppp[i].upperLayerIn <-- networkLayer.ifOut++;
         }
-
+		for i=0..sizeof(eth_reroute)-1 {            
+            eth_r[i].phys <--> eth_reroute[i];
+            eth_r[i].upperLayerOut --> networkLayer.ifIn++;
+            eth_r[i].upperLayerIn <-- networkLayer.ifOut++;
+        }
+		
 		//# 
 		//# Apps to transport layer connections
 		//#

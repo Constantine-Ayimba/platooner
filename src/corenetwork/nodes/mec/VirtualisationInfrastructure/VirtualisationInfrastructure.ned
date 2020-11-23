@@ -47,8 +47,7 @@ module VirtualisationInfrastructure
 		//For Queue
         int capacity = default(-1);    // negative capacity means unlimited queue
         bool fifo = default(true);     // whether the module works as a queue (fifo=true) or a stack (fifo=false)
-        volatile double serviceTime @unit(s) = default(0.001s);
-
+        volatile double serviceTime @unit(s) = default(exponential(1ms));
         volatile double interArrivalTime @unit(s) = default(0.001s);
 
     gates:
@@ -106,7 +105,7 @@ module VirtualisationInfrastructure
         extSource: Source {
             parameters:
                 @display("p=108,229");
-                interArrivalTime = uniform(3ms,10ms);
+                interArrivalTime = default(uniform(3ms,10ms));
         }
         extSink: Sink {
             @display("p=108,330");
@@ -114,7 +113,7 @@ module VirtualisationInfrastructure
         procQ: Queue {
             parameters:
                 @display("p=180,274");
-                serviceTime = 0.001s;
+                serviceTime = default(0.001s);
                 fifo = default(true); //whether the module works as a queue (fifo=true) or a stack (fifo=false)
                 capacity = default(-1); //negative capacity means unlimited queue             
         }

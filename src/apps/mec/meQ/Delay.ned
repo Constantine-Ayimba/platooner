@@ -25,6 +25,6 @@ simple Delay
         @display("i=block/delay");
         volatile double delay @unit(s); // the requested delay time (can be a distribution)
     gates:
-        input in[];                     // the incoming message gates
-        output out;                     // outgoing message gate
+        input ifIn[] @labels(INetworkDatagram/up); // the incoming message gates
+        output ifOut @labels(INetworkDatagram/down);
 }
