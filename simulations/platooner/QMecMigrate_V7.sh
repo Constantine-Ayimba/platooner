@@ -225,15 +225,20 @@ while True:
 	
 	strMecHostAddress=SERVERS[check_output(['./getServingMEC.sh']).strip()]
 	for mecHost in check_output(['./getPlacementOptions.sh',str(LastSim),str(rvWindow*1)]).strip().split('\n'): #Carry out implicit moving average by extending lookback by several widows to accentuate differences in mecHost traffic+processing capabilities		
-		#T_Mig=float(check_output(['./getMigTime.sh',strMecHostAddress,mecHost.split()[0],str(N_Cars*1)]))
-		#T_Mig=0.01 if T_Mig<0.0 else T_Mig 
+		T_Mig=float(check_output(['./getMigTime.sh',strMecHostAddress,mecHost.split()[0],str(N_Cars*1)]))
+		T_Mig=0.01 if T_Mig<0.0 else T_Mig 
 		#T_Mig=0.0 if mecHost.split()[0]==strMecHostAddress else T_Mig
+		
+		if mecHost.split()[0]==strMecHostAddress:
+			T_Mig=0.0
+		
 		T_MigArr=check_output(['./getRouTime.sh',str(LastSim),str(rvWindow),E_LIST[strMecHostAddress],str(N_Cars*1)]).strip().split()
-		T_Mig = float(T_MigArr[0])+float(T_MigArr[1])
+		T_MigRou = float(T_MigArr[0])+float(T_MigArr[1])
+		
 		if (float(mecHost.split()[2]) + T_Mig) < T_Tol or (mecHost.split()[0]==strMecHostAddress):
 			mec_list.append(mecHost.split()[0])
 			#Tavg_list.append(float(mecHost.split()[1]))
-			T_ref_list.append(float(mecHost.split()[2]))
+			T_ref_list.append(float(mecHost.split()[2])+T_MigRou)
 			T_MigList.append(T_Mig)
 			T_Perf_Ratio.append(check_output(['./getHostPower.sh',str(LastSim),str(rvWindow),mecHost.split()[0],strMecHostAddress]).split())
 			

@@ -6,5 +6,5 @@ mv MecPlatoonLog "../../simlogs/$(date +'%s')_MecPlatoonLog"
 mv MovedMecHosts "../../simlogs/$(date +'%s')_MovedMecHosts"
 mv MigEpsilons "../../simlogs/$(date +'%s')_MigEpsilons"
 mv HostSwitchLog "../../simlogs/$(date +'%s')_HostSwitchLog"
-
-cp QMecMigrate_V7_Policy "../../simlogs/$(date +'%s')_QMecMigrate_V7_Policy"
+#mv platoon_run "../../simlogs/$(date +'%s')_platoon_run"
+cp QMecMigrate_V8_Policy "../../simlogs/$(date +'%s')_QMecMigrate_V8_Policy"
