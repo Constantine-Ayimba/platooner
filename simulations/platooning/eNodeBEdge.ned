@@ -8,7 +8,7 @@
 // 
 
 
-package lte.simulations.platooner;
+package lte.simulations.platooning;
 
 import inet.linklayer.ppp.PPPInterface;
 import inet.linklayer.ethernet.EthernetInterface;

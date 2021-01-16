@@ -34,6 +34,7 @@ epsilon = 1.0
 T_Lim=0.01 #max average proc delay in Seconds
 T_Tol = 0.05 #Max tolerable communication delay
 
+strPreviousMEC=""
 
 def get_AlphaBeta(strAddress,MigTime):
 	global T_All	
@@ -67,9 +68,16 @@ def get_AlphaBeta(strAddress,MigTime):
 
 def get_Tcc(strAddress):	
 	global SUN_UP
+	global SUN_RISE
 	global T_Lim
+	global strPreviousMEC
 	
-	T_avg=float(SUN_UP[strAddress])
+	T_MigRou=0.0
+	if strAddress==strMecHostAddress:
+		T_MigArr=check_output(['./getRouTime.sh',str(LastSim),str(rvWindow),E_LIST[strAddress],str(N_Cars*1)]).strip().split()
+		T_MigRou = float(T_MigArr[0])+float(T_MigArr[1])
+	
+	T_avg=float(SUN_UP[strAddress]) #+T_MigRou
 	y=int(math.floor((T_avg/T_Lim)/0.2)) #	
 
 	T_avg=float(SUN_RISE[strAddress])
@@ -240,9 +248,6 @@ while True:
 		if mecHost.split()[0]==strMecHostAddress:
 			T_Mig=0.0
 		
-		T_MigArr=check_output(['./getRouTime.sh',str(LastSim),str(rvWindow),E_LIST[strMecHostAddress],str(N_Cars*1)]).strip().split()
-		T_MigRou = float(T_MigArr[0])+float(T_MigArr[1])
-		
 		if (float(mecHost.split()[2]) + T_Mig) < T_Tol or (mecHost.split()[0]==strMecHostAddress):
 			mec_list.append(mecHost.split()[0])
 			#Tavg_list.append(float(mecHost.split()[1]))
@@ -287,7 +292,7 @@ while True:
 	
 	PosRef=GammaN+((1000/200)*GammaP) # Get Bubble
 	ComD= get_AlphaBeta(strMecHostAddress,0)
-	T_cc=get_Tcc(strMecHostAddress)	
+	T_cc=get_Tcc(strMecHostAddress)
 	
 	if K_Count > intStartAt:		
 		postReward(df_QDF.loc[PosRef][1][0][ComD][T_cc])
@@ -296,6 +301,8 @@ while True:
 		print("{PosRef},ComD,T_cc = {" + str(PosRef) + "}," + str(ComD) + "," + str(T_cc))			
 	
 	#PICK CARD
+	print("This is SUN_RISE...") 
+	print SUN_RISE
 	
 	print("This is SUN_UP...") 
 	print SUN_UP
@@ -338,8 +345,10 @@ while True:
 	if eps_act == 1:		
 		if K_Count > 1:
 			max_reward=-1000.00
-			intIndex=0			
-			for x in SUN_UP:
+			intIndex=0	
+			keys = SUN_UP.keys()
+			random.shuffle(keys)
+			for x in keys:
 				y= get_AlphaBeta(x,MIG_DICT[x])
 				if y>-1:					
 					if df_QDF.loc[PosRef][SwitchCardPos][0][y][get_Tcc(x)] > max_reward: # First check with Migration options
@@ -390,6 +399,8 @@ while True:
 	
 	print("Current MEC Host =" + strMecHostAddress +", Elected MEC Host = " + str(Elegi_MEC_Address) +"\n")
 	
+	
+	
 	Post_Chosen=get_AlphaBeta(Elegi_MEC_Address,MIG_DICT[Elegi_MEC_Address])
 	Card_Chosen=SwitchCardPos
 	call("echo " + str(currTime) + " " + Elegi_MEC_Host + " " +  str(PosRef) + " " + str(Card_Chosen)  + " " + str(Post_Chosen)  + " " + str(T_cc) + " " + str(epsilon) + " >> MigEpsilons",shell=True)
@@ -403,6 +414,8 @@ while True:
 	#Save priors, form coordinates of Q(S,A)	
 	T_cc_b4 = T_cc
 	PosRef_b4=PosRef
+	
+	strPreviousMEC=strMecHostAddress
 	
 	sys.stdout.flush()
 	time.sleep(0.5)

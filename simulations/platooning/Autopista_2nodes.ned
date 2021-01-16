@@ -6,7 +6,7 @@
 // The above file and the present reference are part of the software itself, 
 // and cannot be removed from it.
 //
-package lte.simulations.platooner;
+package lte.simulations.platooning;
 
 import inet.networklayer.configurator.ipv4.IPv4NetworkConfigurator;
 import inet.networklayer.ipv4.RoutingTableRecorder;
@@ -19,16 +19,24 @@ import org.car2x.veins.base.modules.BaseWorldUtility;
 import org.car2x.veins.subprojects.veins_inet.VeinsInetManager;
 import org.car2x.veins.base.connectionManager.ConnectionManager;
 
+
 import lte.platooner.PlexeManager;
 import lte.world.radio.LteChannelControl;
 import lte.epc.PgwStandardSimplified;
 import lte.corenetwork.binder.LteBinder;
-import lte.corenetwork.nodes.eNodeB;
 import lte.corenetwork.nodes.Ue;
-import lte.simulations.platooner.*;
+import lte.simulations.platooning.*;
+import lte.corenetwork.nodes.eNodeB;
+import lte.apps.mec.MEController.Migrator;
 
+import inet.common.scenario.ScenarioManager;
 
-network Autopista_no_mec
+//mec
+import lte.corenetwork.nodes.mec.MEHost;
+import lte.corenetwork.nodes.mec.VirtualisationInfrastructure.VirtualisationInfrastructure;
+import lte.corenetwork.nodes.mec.MEPlatform.MEPlatform;
+
+network Autopista_2nodes
 {
     parameters:
         double playgroundSizeX @unit(m); // x size of the area the nodes are in (in meters)
@@ -43,13 +51,26 @@ network Autopista_no_mec
         }
         configurator: IPv4NetworkConfigurator {
             @display("p=669.46124,593.295");
-            config = xmldoc("demo.xml");
+            config = xmldoc("net_routing_2nodes.xml");
         }
         //# Veins manager module
         veinsManager: VeinsInetManager {
             parameters:
                 @display("p=811.10376,593.295");
         }
+        scenarioManager: ScenarioManager{
+        	script = xmldoc("scenario2.xml");
+        }
+        
+        
+        //manager: TraCIScenarioManagerForker {
+        //   parameters:
+        //        @display("p=512,128");
+        //}
+        //connectionManager: ConnectionManager {
+        //   parameters:
+        //        @display("p=150,0;i=abstract/multicast");
+        //}
         world: BaseWorldUtility {
             parameters:
                 playgroundSizeX = playgroundSizeX;
@@ -66,56 +87,62 @@ network Autopista_no_mec
             @display("p=740.2825,593.295;is=s");
         }
         server: StandardHost {
-            @display("p=583.9412,228.49875;is=s;i=device/server");
+            @display("p=502.43,259.2325;is=s;i=device/server");
         }
         router: Router {
-            @display("p=522.47375,228.49875;i=device/smallrouter;is=s");
-        }
-        pgw: PgwStandardSimplified {
-            nodeType = "PGW";
-            @display("p=427.73126,228.49875");
-        }
-        eNodeB1: eNodeB {
-            @display("p=427.73126,37.415;is=l");
-        }
-        eNodeB2: eNodeB {
-            @display("p=121.73,94.87375;is=l");
+            @display("p=502.43,292.63876;i=device/smallrouter;is=vs");
         }
 
-        eNodeB3: eNodeB {
-            @display("p=121.73,322.03625;is=l");
+        router2: Router {
+            @display("p=350.0975,292.63876;i=device/smallrouter;is=vs");
         }
-        eNodeB4: eNodeB {
-            @display("p=427.73126,400.875;is=l");
+
+        pgw: PgwStandardSimplified {
+            nodeType = "PGW";
+            @display("p=419.5825,244.53375;is=s");
         }
+        eNodeB1: lte.simulations.platooning.eNodeBEdge {
+            @display("p=728.2562,169.70375;is=l");
+        }
+        eNodeB2: lte.simulations.platooning.eNodeBEdge {
+            @display("p=105.56375,169.70375;is=l");
+        }
+
         plexe: PlexeManager {
             @display("p=881.925,593.295");
         }
+		 //# MEC module
+        meHost1: MEHost {
+            @display("p=728.2562,90.865;is=vs");
+        }
+        meHost2: MEHost {
+            @display("p=105.56375,90.865;is=vs");
+        }
+        router3: Router {
+            @display("p=217.80875,90.865;i=device/smallrouter;is=vs");
+        }
 
-        eNodeB5: eNodeB {
-            @display("p=736.40497,322.03625;is=l");
+        router4: Router {
+            @display("p=641.4,90.865;i=device/smallrouter;is=vs");
         }
-        
-        eNodeB6: eNodeB {
-            @display("p=736.40497,94.87375;is=l");
-        }
+
     connections allowunconnected:
 
         server.pppg++ <--> Eth10G <--> router.pppg++;
         router.pppg++ <--> Eth10G <--> pgw.filterGate;
+        router.pppg++ <--> Eth10G <--> router2.pppg++;
+        router2.pppg++ <--> Eth10G <--> pgw.pppg++;
 
-        pgw.pppg++ <--> Eth10G <--> eNodeB1.ppp;
-        pgw.pppg++ <--> Eth10G <--> eNodeB2.ppp;
-        pgw.pppg++ <--> Eth10G <--> eNodeB3.ppp;
-        pgw.pppg++ <--> Eth10G <--> eNodeB4.ppp;
-        pgw.pppg++ <--> Eth10G <--> eNodeB5.ppp;
-        pgw.pppg++ <--> Eth10G <--> eNodeB6.ppp;
+        eNodeB1.ppp <--> Eth10G <--> pgw.pppg++;
+        eNodeB2.ppp <--> Eth10G <--> pgw.pppg++;
         //# X2 connections
         eNodeB1.x2++ <--> Eth10G <--> eNodeB2.x2++;
-        eNodeB2.x2++ <--> Eth10G <--> eNodeB3.x2++;
-        eNodeB3.x2++ <--> Eth10G <--> eNodeB4.x2++;
-        eNodeB4.x2++ <--> Eth10G <--> eNodeB5.x2++;
-        eNodeB5.x2++ <--> Eth10G <--> eNodeB6.x2++;
-        eNodeB6.x2++ <--> Eth10G <--> eNodeB1.x2++;
-}
+        router3.pppg++ <--> Eth10G <--> meHost2.ppp++;
+        router3.pppg++ <--> Eth10G <--> eNodeB2.x2++;
 
+        router4.pppg++ <--> Eth10G <--> meHost1.ppp++;
+        router4.pppg++ <--> Eth10G <--> eNodeB1.x2++;
+
+        meHost1.pppENB++ <--> Eth10G <--> eNodeB1.pppMEHost;
+        meHost2.pppENB++ <--> Eth10G <--> eNodeB2.pppMEHost;
+}

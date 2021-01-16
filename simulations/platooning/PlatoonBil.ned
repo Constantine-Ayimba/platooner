@@ -8,7 +8,7 @@
 // 
 
 
-package lte.simulations.platooner;
+package lte.simulations.platooning;
 
 import inet.applications.contract.ITCPApp;
 import inet.applications.contract.IUDPApp;

@@ -38,5 +38,5 @@
 	<vehicle id="28" type="vtypeauto" route="2" depart="0" departSpeed="25" />
 	<vehicle id="29" type="vtypeauto" route="2" depart="0" departSpeed="25" />
 	<!--<vehicle id="30" type="vtypeauto" route="2" depart="0" departSpeed="25" />
-	departSpeed="0"-->    
+	departSpeed="25"-->    
  </routes>
