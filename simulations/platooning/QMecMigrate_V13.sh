@@ -241,7 +241,7 @@ gamma = 0.8
 alpha = 0.2
 
 
-d_lambda=100
+d_lambda=5
 d_tol=0.05*d_lambda
 w_eps=-0.5
 w_oga=-0.1

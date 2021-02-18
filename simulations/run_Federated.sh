@@ -22,7 +22,8 @@ do
 	nohup ./run_Ambas.sh &
 
 	cd ..;
-	sleep $(awk -v min=1 -v max=3 'BEGIN{srand(); print min+rand()*(max-min+1)}');
+	#sleep $(awk -v varSeeder=$(date +'%s%9N') -v min=1 -v max=3 'BEGIN{srand(int(substr(varSeeder,11))); print min+rand()*(max-min+1)}')
+	sleep 5
 done
 
 while [ "1" -gt "0" ]
