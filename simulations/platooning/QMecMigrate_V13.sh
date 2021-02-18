@@ -16,9 +16,9 @@ import os
 import os.path
 import subprocess
 import pickle
+import fcntl #file control module
 
 from uheprng import UHEPRNG
-
 uheprng = UHEPRNG()
 
 #SERVERS = {'meHost1.virtualisationInfrastructure':'192.168.0.192.168.0.157','meHost2.virtualisationInfrastructure':'192.168.0.81','meHost3.virtualisationInfrastructure':'192.168.0.161'}
@@ -32,7 +32,7 @@ Max_Range = 25 # Part state space, rows of Q-Table
 rvWindowIntent = 20
 rvWindow = rvWindowIntent
 
-visit_Lim = Max_Range*20;
+visit_Lim=30.0
 epsilon_min = 0.01
 epsilon = 1.0
 
@@ -41,11 +41,11 @@ T_Tol = 0.05 #Max tolerable communication delay
 
 strPreviousMEC=""
 
-def get_AlphaBeta(strAddress,MigTime):
-	global T_All	
+def get_AlphaBeta(strAddress,MigTime):	
 	global T_Tol
 	global SUN_UP	
-	global SERVERS	
+	global SERVERS
+	global MEC_CAP
 	global LastSim
 	global strMecHostAddress
 	global rvWindow
@@ -175,7 +175,7 @@ def postReward(RefQA):
 	#UPDATE the right card in the correct box
 	df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4b4]= round(((r_prime-df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4b4])/(nCount+1.0))+((nCount/(nCount+1.0))*(df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4b4])),4)
 
-def Pol_Sync(name):
+def Open_SaysMe():
 	global lstStateUpdates
 	global gamma
 	global df_QDF
@@ -183,11 +183,27 @@ def Pol_Sync(name):
 	global uheprng
 	
 	if os.path.isfile(fleNme):
-		fleIn = open(r''+fleNme+'', 'rb')
-		df_QDF = pickle.load(fleIn)
-		fleIn.close()
-		
-		print("Simulation started @ " + str(name) + " Reading Policy")
+		while True: 
+			try:    
+				with open(fleNme,"rb") as fleIn: 				
+					fcntl.flock(fleIn, fcntl.LOCK_EX | fcntl.LOCK_NB)				
+					df_QDF = pickle.load(fleIn)					
+					fcntl.flock(fleIn, fcntl.LOCK_UN)
+					break 
+			except:			
+				time.sleep((uheprng.random(1000)/1000.0 * uheprng.random(9)/10.0))
+
+def Pol_Sync(name):
+	global lstStateUpdates
+	global gamma
+	global df_QDF
+	global fleNme
+	global uheprng
+	
+	
+	print("Federated update for simulation started @ " + str(name) + "...")
+	Open_SaysMe()
+	print("Simulation started @ " + str(name) + " Reading Policy")
 	
 	for rowArr in lstStateUpdates:
 		nCount = float(df_QDF.loc[int(rowArr[0])][int(rowArr[1])][1][int(rowArr[2])][int(rowArr[3])])					
@@ -199,20 +215,23 @@ def Pol_Sync(name):
 		#UPDATE the right card in the correct box
 		df_QDF.loc[int(rowArr[0])][int(rowArr[1])][0][int(rowArr[2])][int(rowArr[3])]= round(((r_prime-old_Q)/(nCount+1.0))+((nCount/(nCount+1.0))*old_Q),4)
 	
-	time.sleep(uheprng.random(256)/1000.0)
-	fleOut = open(r''+fleNme+'', 'wb')
-	pickle.dump(df_QDF, fleOut)
-	fleOut.close()	
-	print("Simulation started @ " + str(name) + " Writing Policy")
+	while True: 
+		try:    
+			with open(fleNme, "wb") as fleOut: 
+				#lock the file   
+				fcntl.flock(fleOut, fcntl.LOCK_EX | fcntl.LOCK_NB)				
+				df_QDF.to_pickle(fleOut)
+				print("Simulation started @ " + str(name) + " Writing Policy")    
+				fcntl.flock(fleOut, fcntl.LOCK_UN)
+				break 
+		except:
+			#wait before retrying  
+			time.sleep((uheprng.random(1000)/1000.0 * uheprng.random(15)/10.0))
 	
-	if os.path.isfile(fleNme):
-		fleIn = open(r''+fleNme+'', 'rb')
-		df_QDF = pickle.load(fleIn)
-		fleIn.close()
+	Open_SaysMe()
+	print("Simulation started @ " + str(name) + " Updating Policy")
 		
-		print("Simulation started @ " + str(name) + " Updating data structure")
 	
-	print("Federated update for simulation started @ " + str(name))
 
 intStartAt = 1
 if len(sys.argv) >1:
@@ -222,7 +241,7 @@ gamma = 0.8
 alpha = 0.2
 
 
-d_lambda=5
+d_lambda=100
 d_tol=0.05*d_lambda
 w_eps=-0.5
 w_oga=-0.1
@@ -233,7 +252,7 @@ K_Count = 0
 
 Col_Alert=False
 
-script_dir = os.path.dirname(os.path.abspath( __file__ ))
+script_dir = os.path.dirname(os.path.abspath(__file__))
 rel_path = "../../policy/QMecMigrate_V13_Policy"
 fleNme = os.path.join(script_dir, rel_path)
 
@@ -241,10 +260,9 @@ lstStateUpdates=[]
 
 print("Path to policy File: " + str(fleNme))
 
-if os.path.isfile(fleNme):	
-	fleIn = open(r''+fleNme+'', 'rb')
-	df_QDF = pickle.load(fleIn)
-	fleIn.close()
+if os.path.isfile(fleNme):
+	Open_SaysMe()
+	print("Loading policies...")	
 else:
 	list_all = []
 	for k in range(0,(5*5)): #Number of GammaN, GammaP coordinates [Bubble]
@@ -256,21 +274,13 @@ else:
 	df_QDF = pd.DataFrame(data=list_all)
 
 
-if os.path.isfile("MecQueueLog") or os.path.isfile("MecPlatoonLog") :
-	call("./startLog.sh",shell=True)
-	print('Rewriting history...')
-	
 LastSim = 0
-
 T_cc_b4b4 = 0
-
 ComD=0
 r_x = 0
 
 blnSameHost=False
-
 SwitchCardPos=0
-
 SwitchGracePeriod=30
 N_Cars=30
 
@@ -336,8 +346,7 @@ while True:
 	T1=LastSim-rvWindow
 	if T1 < 0:
 		T1=0
-	
-	
+		
 	strMecHostAddress=SERVERS[check_output(['./getServingMEC.sh']).strip()]
 	
 	lstCurrBW=check_output(['./getFilterBounds.sh',strMecHostAddress,str(LastSim),str(T1)]).split('\n')
@@ -348,8 +357,7 @@ while True:
 	lstPenBW=check_output(['./getFilterBounds.sh',strMecHostAddress,str(T1),str(T2)]).split('\n')
 	
 	print "T1==" +str(T1) + ", T2==" +str(T2)
-	
-	
+		
 	lstCurrBW.pop(len(lstCurrBW)-1)
 	lstPenBW.pop(len(lstPenBW)-1)
 	
@@ -386,8 +394,7 @@ while True:
 	
 	strMecHostAddress=SERVERS[check_output(['./getServingMEC.sh']).strip()]
 	
-	visit_Lim=len(SUN_UP)*20 
-		
+			
 	print("LastSim: " + str(LastSim) + " d_lambda: " + str(d_lambda))
 	Gammas=check_output(['./getGammas.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()
 	
@@ -426,10 +433,10 @@ while True:
 		strNowThis= "{" + str(PosRef) + "}," + str(SwitchCardPos) + "," + str(y) + "," + str(get_TccB4(x)) + " # "		
 		if strAll.find(strNowThis) == -1:
 			# Ensure that excess visitations to a state don't prematurely show convergence
-			if df_QDF.loc[PosRef][SwitchCardPos][1][y][get_TccB4(x)] < 20.0: 
+			if df_QDF.loc[PosRef][SwitchCardPos][1][y][get_TccB4(x)] < visit_Lim: 
 				x_sum += df_QDF.loc[PosRef][SwitchCardPos][1][y][get_TccB4(x)]
 			else:
-				x_sum += 20.0
+				x_sum += visit_Lim
 			print("{" + str(PosRef) + "}," + str(SwitchCardPos) + "," + str(y) + "," + str(get_TccB4(x)) + " = " + str(df_QDF.loc[PosRef][SwitchCardPos][1][y][get_TccB4(x)]))
 				
 			strAll += strNowThis
@@ -437,7 +444,7 @@ while True:
 		else:
 			print( "Card already counted : " + strNowThis )
 				
-	epsilon = 1-(x_sum/(cells_checked*20)) #Limit randomness to available options
+	epsilon = 1-(x_sum/(cells_checked*visit_Lim)) #Limit randomness to available options
 
 	if round(epsilon,1) <= 0.0:
 		epsilon = epsilon_min #0.001
@@ -518,15 +525,13 @@ while True:
 	#Save priors, form coordinates of Q(S,A)	
 	T_cc_b4b4=get_TccB4(Elegi_MEC_Address) #Signature utilisation profile of traffic	
 	PosRef_b4=PosRef
-	
-	
+		
 	if strMecHostAddress != Elegi_MEC_Address: # ONLY communicate to OMNET if change is made otherwise let it be
 		#Commit Change to OMNET Simulation
 		call("echo " + Elegi_MEC_Host + " > quo_MecHost.tmp; ./writeBack.sh ",shell=True)
 		call("echo " + str(currTime) + " " + Elegi_MEC_Host + " " +  str(PosRef) + " " + str(Card_Chosen)  + " " + str(T_ccB4)  + " " + str(eps_act) + " " + str(epsilon) + " >> MovedMecHosts",shell=True)
 	
-	sys.stdout.flush()
-	
+	sys.stdout.flush()	
 	strPreviousMEC=strMecHostAddress
 	
 	sys.stdout.flush()

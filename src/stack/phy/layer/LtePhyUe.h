@@ -100,7 +100,7 @@ class LtePhyUe : public LtePhyBase
     virtual void finish() override;
 
     virtual void handleUpperMessage(cMessage* msg) override;
-    static void writeLog(const std::string strLog);
+    void writeLog(const std::string strLog);
     /**
      * Catches host failure due to battery depletion.
      *

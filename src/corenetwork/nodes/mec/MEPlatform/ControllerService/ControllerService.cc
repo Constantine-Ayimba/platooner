@@ -32,6 +32,14 @@ bool ControllerService::blnFirstRun=false;
 int ControllerService::SafetyCarIndex=0;
 int ControllerService::varSpeedCounter=0;
 
+int ControllerService::carSpaceCount=0;
+int ControllerService::carLowCount=0;
+int ControllerService::carLeast=0;
+double ControllerService::carSpaceMean=0.0;
+double ControllerService::SpaceForceMean=0.0;
+double ControllerService::carSquare=0.0;
+double ControllerService::platoon_gap=5.0;
+
 std::map<int,std::map<int,double>> ControllerService::MapTmpAccParams;
 std::map<int,double> ControllerService::MapaccParams;
 std::map<int,double> ControllerService::MapspaceParams;
@@ -89,6 +97,8 @@ void ControllerService::initialize(int stage)
 
     eRTT_ = registerSignal("eRTT");
     LeadAcc_ = registerSignal("LeadAcc");
+    spaceForce_ = registerSignal("spaceForce");
+    spaceMean_ = registerSignal("spaceMean");
     FFSpace_ = registerSignal("FFSpace");
     MidSpace_= registerSignal("MidSpace");
     FourSpace_ = registerSignal("FourSpace");
@@ -222,8 +232,18 @@ void ControllerService::handleControlDirectives(cMessage *msg){
             blnContinue=true;
         }
     }
-    TransAvg=sumRTT_/RTT_counter_;//Empirical avg. RTT
-    emit(eRTT_, TransAvg);
+    if(RTT_counter_>0){
+        TransAvg=sumRTT_/RTT_counter_;//Empirical avg. RTT
+        emit(eRTT_, TransAvg);
+    }
+    /*
+    if(simTime().dbl()<par("StartSafetyCheckAt").doubleValue()){
+        platoon_gap=5.0;
+    }else{
+        platoon_gap=par("platoon_gap").doubleValue();
+    }
+    //*/
+
     //for(std::map<ControllerService::CarPacKey,UEcarPacket*>::iterator it=cPackQ.begin(); it!=cPackQ.end();++it){
     for(int i=0;i<par("num_vehicles").intValue() && blnContinue;i++){
         EV << " ControllerService::handleControlDirectives Checking Creds for Car [" << i << "]" << endl;
@@ -349,6 +369,43 @@ void ControllerService::handleControlDirectives(cMessage *msg){
         MapaccCalcTime[currentCarID] = simTime().dbl();
         MapaccParams[currentCarID]= now_U;
 
+        ///**
+        if(carSpace>0){
+            carSpaceMean=((carSpaceMean*carSpaceCount)+carSpace)/(carSpaceCount+1);
+            carSquare=((carSquare*carSpaceCount)+(carSpace*carSpace))/(carSpaceCount+1);
+            carSpaceCount++;
+
+            double spaceForce= ((carSpace-carSpaceMean)/(sqrt(carSquare-(carSpaceMean*carSpaceMean))))/((carSpaceMean*carSpaceMean)/carSquare);
+
+            if(spaceForce<0){
+                emit(spaceForce_,(0-spaceForce));
+                SpaceForceMean=((carLowCount*SpaceForceMean)+(0-spaceForce))/(carLowCount+1);
+                carLowCount++;
+            }
+
+
+            //double spaceForce=(carLeast/carSpaceCount);
+            emit(spaceMean_,SpaceForceMean);
+            if(carSpaceCount>=(par("num_vehicles").intValue()*10)){
+                if(SpaceForceMean>2.5){
+                    platoon_gap=platoon_gap*1.1;
+                    if(platoon_gap>par("platoon_AltGap").doubleValue()){
+                        platoon_gap=par("platoon_AltGap").doubleValue();
+                    }
+                    EV << simTime() << " ControllerService::handleControlDirectives spaceForce = "<< spaceForce << " So just pull the trigger..." << "\n";
+                    //carSpaceCount=0;carSpaceMean=0.0;carSquare=0.0;
+                }else{
+                    if(SpaceForceMean<1 && platoon_gap>par("platoon_gap").doubleValue()){
+                        platoon_gap=platoon_gap*0.9;
+                    }
+                    if(platoon_gap<par("platoon_gap").doubleValue()){
+                        platoon_gap=par("platoon_gap").doubleValue();
+                    }
+                }
+                carSpaceCount=0;carLeast=0;carLowCount=0;
+            }
+        }
+        //**/
         EV << simTime() << " ControllerService::handleControlDirectives Car[" << currentCarID << "] @ simTime = " << MapvelHistTime[currentCarID] << "\n";
         EV << simTime() << " ControllerService::handleControlDirectives Car[" << currentCarID << "] acc_ahead = " << acc_ahead << ", speed_ahead = " << speed_ahead << ", carSpeed = " << carSpeed << ", PL_Vel = " << PL_Vel << ", carSpace = " << carSpace <<"\n";
         EV << simTime() << " ControllerService::handleControlDirectives Car[" << currentCarID << "] Now_U = " << now_U << "\n";

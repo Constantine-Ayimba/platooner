@@ -24,3 +24,9 @@ do
 	cd ..;
 	sleep $(awk -v min=1 -v max=3 'BEGIN{srand(); print min+rand()*(max-min+1)}');
 done
+
+while [ "1" -gt "0" ]
+do
+	cp ../policy/QMecMigrate_V13_Policy "../policy/$(date +'%s')_QMecMigrate_V13_Policy"	
+	sleep 600
+done

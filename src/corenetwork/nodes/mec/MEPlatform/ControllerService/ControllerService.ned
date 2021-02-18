@@ -27,6 +27,7 @@ simple ControllerService like IMEService
 		double eta=default(1.0);//damping ratio
 		double omega = default(0.2);//controller bandwidth
 		double platoon_gap = default(5.0);
+		double platoon_AltGap = default(10.0);
 		double head_Time = default(1.5);
 		int num_vehicles = default(10);
 		double lambda = default(0.1);
@@ -39,6 +40,12 @@ simple ControllerService like IMEService
         @statistic[LeadSpeed](title="Speed of leader"; unit="mps"; source="LeadSpeed"; record=timeavg,mean,vector,sum);
         @signal[eRTT];
         @statistic[eRTT](title="Empirical Round Trip Time"; unit="s"; source="eRTT"; record=timeavg,mean,vector,sum);
+        
+        @signal[spaceForce];
+        @statistic[spaceForce](title="Normalised spacing between cars"; unit="m"; source="spaceForce"; record=timeavg,mean,vector,sum);
+        @signal[spaceMean];
+        @statistic[spaceMean](title="Normalised spacing between cars"; unit="m"; source="spaceMean"; record=timeavg,mean,vector,sum);
+        
         @signal[LeadAcc];
         @statistic[LeadAcc](title="Leader Acceleration"; unit="mpss"; source="LeadAcc"; record=timeavg,mean,vector,sum);
         @signal[FFSpeed];

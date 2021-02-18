@@ -98,6 +98,12 @@ class ControllerService : public cSimpleModule{
 
     static double sumRTT_;
     static int RTT_counter_;
+    static int carSpaceCount;
+    static int carLowCount;
+    static int carLeast;
+    static double carSpaceMean;
+    static double SpaceForceMean;
+    static double carSquare;
 
     static std::vector<inet::L3Address> SendTo;
     static std::vector<inet::L3Address> SendFrom;
@@ -132,7 +138,7 @@ class ControllerService : public cSimpleModule{
     double c1;
     double eta;//damping ratio
     double omega;//controller bandwidth
-    double platoon_gap;
+    static double platoon_gap;
     double head_Time;
     double lambda;
     double wanted_Speed;
@@ -145,6 +151,8 @@ class ControllerService : public cSimpleModule{
     simsignal_t FFSpeed_;
     simsignal_t eRTT_;
     simsignal_t LeadAcc_;
+    simsignal_t spaceForce_;
+    simsignal_t spaceMean_;
     simsignal_t FFSpace_;
     simsignal_t MidSpace_;
     simsignal_t FourSpace_;

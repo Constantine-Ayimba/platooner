@@ -16,6 +16,10 @@
 #include <thread>
 #include <chrono>
 
+#include <cmath>
+#include <fstream>
+#include <string.h>
+
 Define_Module(LtePhyUe);
 
 LtePhyUe::LtePhyUe()
@@ -275,35 +279,23 @@ void LtePhyUe::handoverHandler(LteAirFrame* frame, UserControlInfo* lteInfo)
             hysteresisTh_ = updateHysteresisTh(rssi);
         }
     }
-    /*********************************************************************************************************
-    //LOG RSSI Radio link based migration policy and Coord for geographic distance based migration policy
-    std::stringstream ss;
-    ss << simTime() << "\t" << nodeId_ << "\t" << lteInfo->getSourceId() << "\t" << lteInfo->getCoord().x << "\t" << lteInfo->getCoord().y << "\t" << lteInfo->getCoord().z << "\t" << rssi;
 
-    try{
-        std::thread t1(LtePhyUe::writeLog,ss.str());t1.detach();
-    }catch(int e){
-        EV << "Thread issues on writeLog " << endl;
-    }
-    **********************************************************************************************************/
     delete frame;
 }
 
 void LtePhyUe::writeLog(const std::string strLog){
-    char filename[] = "MigrateLog_UE";
+    char filename[strlen(par("strUbiNodeBLog").stringValue())];
+    std::strcpy(filename, (char*)par("strUbiNodeBLog").stringValue());
     std::fstream appendFileToWorkWith;
     appendFileToWorkWith.open(filename, std::fstream::in | std::fstream::out | std::fstream::app);
-
-    auto ms = std::chrono::duration_cast< std::chrono::milliseconds >(
-            std::chrono::system_clock::now().time_since_epoch()
-    );
+    EV << "Trying to Write This to file" << strLog << "\n";
     // If file does not exist, Create new file
     if(!appendFileToWorkWith){
         appendFileToWorkWith.open(filename,  std::fstream::in | std::fstream::out | std::fstream::trunc);
-        appendFileToWorkWith << ms.count() << "\t" << simTime() << "\t" << strLog << "\n";
+        appendFileToWorkWith << strLog << "\n";
         appendFileToWorkWith.close();
     }else{
-        appendFileToWorkWith << ms.count() << "\t" << simTime() << "\t" << strLog << "\n";
+        appendFileToWorkWith << strLog << "\n";
         appendFileToWorkWith.close();
     }
     return;
@@ -337,6 +329,17 @@ void LtePhyUe::triggerHandover()
 
     handoverLatency_ = par("handoverLatency").doubleValue();//Added to account for parameter being made volatile
     scheduleAt(simTime() + handoverLatency_, handoverTrigger_);
+
+    //For-FollowME implementation
+    if(par("strUbiNodeBLog").str().length()>0){
+        std::stringstream ss;
+        try{
+            ss << (int)(simTime().dbl()+0.5) << "\t" << getSimulation()->getModule(binder_->getOmnetId(nodeId_))->getFullName() << "\t" << getSimulation()->getModule(binder_->getOmnetId(candidateMasterId_))->getFullName();
+            writeLog(ss.str());
+        }catch(...){
+            EV << simTime() << " Error on FOLLOW ME Logger" << endl;
+        }
+    }
 }
 
 void LtePhyUe::doHandover()
