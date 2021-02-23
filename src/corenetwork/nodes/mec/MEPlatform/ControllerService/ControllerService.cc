@@ -39,6 +39,7 @@ double ControllerService::carSpaceMean=0.0;
 double ControllerService::SpaceForceMean=0.0;
 double ControllerService::carSquare=0.0;
 double ControllerService::platoon_gap=5.0;
+double ControllerService::wanted_Speed=5.0;
 
 std::map<int,std::map<int,double>> ControllerService::MapTmpAccParams;
 std::map<int,double> ControllerService::MapaccParams;
@@ -236,6 +237,8 @@ void ControllerService::handleControlDirectives(cMessage *msg){
         TransAvg=sumRTT_/RTT_counter_;//Empirical avg. RTT
         emit(eRTT_, TransAvg);
     }
+
+
     /*
     if(simTime().dbl()<par("StartSafetyCheckAt").doubleValue()){
         platoon_gap=5.0;
@@ -369,7 +372,7 @@ void ControllerService::handleControlDirectives(cMessage *msg){
         MapaccCalcTime[currentCarID] = simTime().dbl();
         MapaccParams[currentCarID]= now_U;
 
-        ///**
+        //**
         if(carSpace>0){
             carSpaceMean=((carSpaceMean*carSpaceCount)+carSpace)/(carSpaceCount+1);
             carSquare=((carSquare*carSpaceCount)+(carSpace*carSpace))/(carSpaceCount+1);
@@ -392,6 +395,7 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                     if(platoon_gap>par("platoon_AltGap").doubleValue()){
                         platoon_gap=par("platoon_AltGap").doubleValue();
                     }
+
                     EV << simTime() << " ControllerService::handleControlDirectives spaceForce = "<< spaceForce << " So just pull the trigger..." << "\n";
                     //carSpaceCount=0;carSpaceMean=0.0;carSquare=0.0;
                 }else{
@@ -450,6 +454,16 @@ void ControllerService::handleControlDirectives(cMessage *msg){
             cleanSendingMap(it);
         }
     }
+    /*
+    if((2*wanted_Speed*TransAvg)>platoon_gap){
+        wanted_Speed=wanted_Speed*0.9;
+    }else if((wanted_Speed*TransAvg)<platoon_gap){
+        wanted_Speed=wanted_Speed*1.1;
+        if(wanted_Speed>par("wanted_Speed").doubleValue()){
+            wanted_Speed=par("wanted_Speed").doubleValue();
+        }
+    }
+    //*/
     sumRTT_=0;
     RTT_counter_=0;
 }

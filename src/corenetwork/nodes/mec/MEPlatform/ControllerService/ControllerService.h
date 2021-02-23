@@ -141,7 +141,7 @@ class ControllerService : public cSimpleModule{
     static double platoon_gap;
     double head_Time;
     double lambda;
-    double wanted_Speed;
+    static double wanted_Speed;
 
     void initTraffic();
     void initContext();
