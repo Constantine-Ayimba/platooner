@@ -50,6 +50,8 @@ void UEPlatooner::initialize(int stage)
         return;
     downLatency_= registerSignal("downLatency");
     packetReady_= registerSignal("packetReady");
+    CarParketSentID_= registerSignal("CarParketSentID");
+    CarParketRcvdID_= registerSignal("CarParketRcvdID");
 
     iDframe_ = 0;
     timestamp_ = 0;
@@ -94,16 +96,16 @@ void UEPlatooner::refreshConnection(){
 }
 
 void UEPlatooner::writeLog(const char * strLog){
-    char filename[] = "Error_log.txt";
+    char filename[] = "PacketLogs";
     std::fstream appendFileToWorkWith;
     appendFileToWorkWith.open(filename, std::fstream::in | std::fstream::out | std::fstream::app);
     // If file does not exist, Create new file
     if(!appendFileToWorkWith){
         appendFileToWorkWith.open(filename,  std::fstream::in | std::fstream::out | std::fstream::trunc);
-        appendFileToWorkWith << strLog << "\n";
+        appendFileToWorkWith << simTime().dbl() << "\t" << strLog << "\n";
         appendFileToWorkWith.close();
     }else{
-        appendFileToWorkWith << strLog << "\n";
+        appendFileToWorkWith << simTime().dbl() << "\t" << strLog << "\n";
         appendFileToWorkWith.close();
     }
 }
@@ -120,7 +122,6 @@ char* UEPlatooner::readMecHost(){
             getline(is, strLineRead);
         }
     }catch(...){
-        writeLog((char*)"readMecHost:: Exception fired");
         strLineRead="";
     }
 
@@ -150,6 +151,8 @@ void UEPlatooner::handleMessage(cMessage *msg){
         emit(downLatency_,simTime().dbl()-ctrlPack->getTimestamp().dbl());
         if(ctrlPack->getCarID()==CarID){
             if(ctrlPack->getFrameID()!=-1){
+                std::string strPOST=std::to_string(CarID)+" "+std::to_string(ctrlPack->getFrameID());
+                writeLog(strPOST.c_str());
                 EV << simTime() << " UEPlatooner::handleCtrlMsg for Car[" << ctrlPack->getCarID() << "] Frame-ID = " << ctrlPack->getFrameID() << " Served @ " << ctrlPack->getTimestamp() << endl;
             }
             //SAFETY PROTOCOL: RESET reports before response counter
@@ -281,7 +284,7 @@ void UEPlatooner::sendStartMEControllerApp(){
         EV << simTime() << " UEPlatooner::sendStartMEControllerApp Host Changed, getting into gear \n";
         refreshConnection();
         if(selfStart_!= NULL) cancelEvent(selfStart_);
-        scheduleAt(simTime() + SimTime(1, SIMTIME_MS), selfStart_);
+        scheduleAt(simTime() + SimTime(0, SIMTIME_MS), selfStart_);
         return;
     }
     EV << simTime() << " UEPlatooner::sendStartMEControllerApp - Sending " << START_MEAPP << " type UEcarPacket\n";
@@ -356,8 +359,13 @@ void UEPlatooner::TaHandOmAckStartMEControllerApp(MEAppPacket* pkt){
     cancelEvent(selfStart_);
     //scheduling start
     if(!recordData_->isScheduled()){
-        scheduleAt(simTime() + SimTime(100, SIMTIME_MS), recordData_);
-        EV << "UEPlatooner::TaHandOmAckStartMEControllerApp - Starting traffic in 0.1 seconds " << endl;
+        if(simTime().dbl()<30){
+            scheduleAt(simTime() + SimTime(100, SIMTIME_MS), recordData_);
+            EV << "UEPlatooner::TaHandOmAckStartMEControllerApp - Starting traffic in 0.1 seconds " << endl;
+        }else{
+            scheduleAt(simTime() + SimTime(0, SIMTIME_MS), recordData_);
+            EV << "UEPlatooner::TaHandOmAckStartMEControllerApp - Starting traffic in 0.1 seconds " << endl;
+        }
     }
 }
 void UEPlatooner::TaHandOmAckStopMEControllerApp(MEAppPacket* pkt){
@@ -371,7 +379,6 @@ void UEPlatooner::TaHandOmAckStopMEControllerApp(MEAppPacket* pkt){
 void UEPlatooner::sendCarPacket(){
     strWhatsInStore=readMecHost();
     while(strlen(strWhatsInStore)==0){
-        writeLog((char*)"strWhatsInStore Empty");
         std::this_thread::sleep_for(std::chrono::milliseconds((rand() % 3) + 1));
         strWhatsInStore=readMecHost();
     }
@@ -383,9 +390,9 @@ void UEPlatooner::sendCarPacket(){
 
         pastDestSymbolicAddress=destSymbolicAddress;
         pastDestAddress_ = destAddress_;
-        scheduleAt(simTime() + SimTime(1, SIMTIME_MS), selfStop_);
-        scheduleAt(simTime() + SimTime(10, SIMTIME_MS), selfStart_);
-        scheduleAt(simTime() + SimTime(200, SIMTIME_MS), recordData_);
+        //scheduleAt(simTime() + SimTime(1, SIMTIME_MS), selfStop_);
+        scheduleAt(simTime() + SimTime(1, SIMTIME_MS), selfStart_);
+        scheduleAt(simTime() + SimTime(30, SIMTIME_MS), recordData_);
         return;
     }
 
@@ -417,6 +424,10 @@ void UEPlatooner::sendCarPacket(){
     EV << simTime() << " UEPlatooner::sendCarPacket for Car[" << CarID << "] Frame-ID = " << iDframe_ << " @ " << packet->getTimestamp() << endl;
 
     socket.sendTo(packet, destAddress_, destPort_);
+
+    std::string strPOST=std::to_string(CarID)+" "+std::to_string(iDframe_);
+    writeLog(strPOST.c_str());
+
     ++iDframe_;
     emit(packetReady_,1);
 

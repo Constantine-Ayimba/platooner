@@ -169,8 +169,8 @@ def postReward(RefQA):
 	r_prime = r_x + gamma*RefQA  
 
 	call("echo " + str(currTime) + " " + Elegi_MEC_Host + " " +  str(PosRef_b4) + " " + str(Card_Chosen)  + " " + str(Post_Chosen)  + " " + str(T_cc_b4b4)  + " " + str(epsilon) + " " + str(r_prime) + " >> MigEpsilons",shell=True)
-
-	lstStateUpdates.append([float(PosRef_b4) ,float(Card_Chosen) ,float(Post_Chosen),float(T_cc_b4b4),r_x])
+	
+	lstStateUpdates.append([float(PosRef_b4) ,float(Card_Chosen) ,float(Post_Chosen),float(T_cc_b4b4),r_prime])
 
 	#UPDATE the right card in the correct box
 	df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4b4]= round(((r_prime-df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4b4])/(nCount+1.0))+((nCount/(nCount+1.0))*(df_QDF.loc[PosRef_b4][Card_Chosen][0][Post_Chosen][T_cc_b4b4])),4)
@@ -210,7 +210,7 @@ def Pol_Sync(name):
 		df_QDF.loc[int(rowArr[0])][int(rowArr[1])][1][int(rowArr[2])][int(rowArr[3])]= (nCount+1.0)
 		
 		old_Q=df_QDF.loc[int(rowArr[0])][int(rowArr[1])][0][int(rowArr[2])][int(rowArr[3])] 
-		r_prime = float(rowArr[4]) + gamma*old_Q	
+		r_prime = float(rowArr[4])
 
 		#UPDATE the right card in the correct box
 		df_QDF.loc[int(rowArr[0])][int(rowArr[1])][0][int(rowArr[2])][int(rowArr[3])]= round(((r_prime-old_Q)/(nCount+1.0))+((nCount/(nCount+1.0))*old_Q),4)

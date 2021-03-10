@@ -130,7 +130,7 @@ void ControllerService::initContext(){
             MapvelHistTime[i]=0.0;
             MapvelHistVal[i]=0.0;
             MappktReceived[i]=0.0;
-            MaplastPacketID[i]=0;
+            MaplastPacketID[i]=-1;
             MapaccHistVal[i]=0.0;
             MapaccCalcTime[i]=0.0;
             for(int j=0;j<par("num_vehicles").intValue();j++){
@@ -372,7 +372,7 @@ void ControllerService::handleControlDirectives(cMessage *msg){
         MapaccCalcTime[currentCarID] = simTime().dbl();
         MapaccParams[currentCarID]= now_U;
 
-        //**
+        /**
         if(carSpace>0){
             carSpaceMean=((carSpaceMean*carSpaceCount)+carSpace)/(carSpaceCount+1);
             carSquare=((carSquare*carSpaceCount)+(carSpace*carSpace))/(carSpaceCount+1);
@@ -426,7 +426,7 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                 strDelivery=(char*)"1";
                 EV << simTime() << " ControllerService::handleControlDirectives Car[" << currentCarID << "] URLLC delivery \n";
             }else{
-                runAT = runAT + SimTime(2, SIMTIME_MS);
+                runAT = runAT + SimTime(1, SIMTIME_MS);
                 scheduleAt(runAT, ctrlD);
                 strDelivery=(char*)"0";
             }

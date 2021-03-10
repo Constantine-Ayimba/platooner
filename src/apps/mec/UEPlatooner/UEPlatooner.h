@@ -35,7 +35,7 @@ class UEPlatooner : public cSimpleModule
     cMessage *selfStop_;
     //sender
 
-    int iDframe_;
+    long iDframe_;
     int size_;
     simtime_t period_;
     int platoonID, CarID;
@@ -57,6 +57,9 @@ class UEPlatooner : public cSimpleModule
     //Stats
     simsignal_t downLatency_;
     simsignal_t packetReady_;
+    simsignal_t CarParketSentID_;
+    simsignal_t CarParketRcvdID_;
+
     char* sourceSymbolicAddress;            //Ue[x]
     char* destSymbolicAddress;              //meHost.virtualisationInfrastructure
     char* pastDestSymbolicAddress;

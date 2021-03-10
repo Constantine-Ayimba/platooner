@@ -28,7 +28,7 @@ simple UEPlatooner like IUDPApp
         
         //autoscheduling infos
         double period @unit("s") = default(0.1s);
-        volatile double startTime @unit("ms") = uniform(0us,5us); 
+        volatile double startTime @unit("s") = uniform(0us,5us); 
         double stopTime @unit("s") = default(120s);
         
         double maxAcceleration = default(2.5);
@@ -37,6 +37,10 @@ simple UEPlatooner like IUDPApp
         @statistic[downLatency](title="Latency in downstream packets"; unit="s"; source="downLatency"; record=timeavg,mean,vector,sum);
         @signal[packetReady];
         @statistic[packetReady](title="Flag indicating packet ready to transmit"; unit="s"; source="packetReady"; record=timeavg,mean,vector,sum);
+        @signal[CarParketSentID];
+        @statistic[CarParketSentID](title="ID of packet containing vehicle params"; unit="s"; source="CarParketSentID"; record=timeavg,mean,vector,sum);
+        @signal[CarParketRcvdID];
+        @statistic[CarParketRcvdID](title="Echo of carpacket from controller"; unit="s"; source="CarParketRcvdID"; record=timeavg,mean,vector,sum);
         string interfaceTableModule;
         @display("i=block/source");
     gates:
