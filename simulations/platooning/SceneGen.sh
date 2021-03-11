@@ -9,10 +9,10 @@ for z in range(0,2):
 		
 		print '<set-param t="'+ str(x+addendum)+'" module="meHost2.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(5+x*0.1) +'ms)"/>'
 		
-		print '<set-param t="'+ str(x+addendum)+'" module="meHost3.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(5+20*(1-1/(1+np.exp(-x/50.0)))) +'ms)"/>'
-		#print '<set-param t="'+ str(x+addendum)+'" module="meHost3.virtualisationInfrastructure.extSource" par="interArrivalTime" value="30ms"/>'
+		print '<set-param t="'+ str(x+addendum)+'" module="meHost4.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(5+20*(1-1/(1+np.exp(-x/50.0)))) +'ms)"/>'
+		#print '<set-param t="'+ str(x+addendum)+'" module="meHost4.virtualisationInfrastructure.extSource" par="interArrivalTime" value="30ms"/>'
 		
-		print '<set-param t="'+ str(x+addendum)+'" module="meHost4.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(5+0.5*np.exp(x/50.0)) +'ms)"/>'
+		print '<set-param t="'+ str(x+addendum)+'" module="meHost3.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(5+0.5*np.exp(x/50.0)) +'ms)"/>'
 		print '<set-param t="'+ str(x+addendum)+'" module="meHost5.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential(10ms)"/>'
 		print '<set-param t="'+ str(x+addendum)+'" module="meHost6.virtualisationInfrastructure.extSource" par="interArrivalTime" value="uniform(11ms,15ms)"/>'
 		#print '<set-param t="'+ str(x+addendum)+'" module="meHost6.virtualisationInfrastructure.extSource" par="interArrivalTime" value="30ms"/>'
@@ -25,10 +25,10 @@ for z in range(0,2):
 		
 		print '<set-param t="'+ str(x+addendum)+'" module="meHost2.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(25-x*0.1) +'ms)"/>'
 		
-		print '<set-param t="'+ str(x+addendum)+'" module="meHost3.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(5+20*(1-1/(1+np.exp(-x/50.0)))) +'ms)"/>'
-		#print '<set-param t="'+ str(x+addendum)+'" module="meHost3.virtualisationInfrastructure.extSource" par="interArrivalTime" value="30ms"/>'
+		print '<set-param t="'+ str(x+addendum)+'" module="meHost4.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(5+20*(1-1/(1+np.exp(-x/50.0)))) +'ms)"/>'
+		#print '<set-param t="'+ str(x+addendum)+'" module="meHost4.virtualisationInfrastructure.extSource" par="interArrivalTime" value="30ms"/>'
 		
-		print '<set-param t="'+ str(x+addendum)+'" module="meHost4.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(5+0.5*np.exp(x/50.0)) +'ms)"/>'
+		print '<set-param t="'+ str(x+addendum)+'" module="meHost3.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(5+0.5*np.exp(x/50.0)) +'ms)"/>'
 		print '<set-param t="'+ str(x+addendum)+'" module="meHost5.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential(10ms)"/>'
 		print '<set-param t="'+ str(x+addendum)+'" module="meHost6.virtualisationInfrastructure.extSource" par="interArrivalTime" value="uniform(11ms,15ms)"/>'
 		#print '<set-param t="'+ str(x+addendum)+'" module="meHost6.virtualisationInfrastructure.extSource" par="interArrivalTime" value="30ms"/>'
@@ -41,10 +41,10 @@ for z in range(0,2):
 		
 		print '<set-param t="'+ str(x+addendum)+'" module="meHost2.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(5+y*0.1) +'ms)"/>'
 		
-		print '<set-param t="'+ str(x+addendum)+'" module="meHost3.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(5+20*(1/(1+np.exp((200-y)/50.0)))) +'ms)"/>'
-		#print '<set-param t="'+ str(x+addendum)+'" module="meHost3.virtualisationInfrastructure.extSource" par="interArrivalTime" value="30ms"/>'
+		print '<set-param t="'+ str(x+addendum)+'" module="meHost4.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(5+20*(1/(1+np.exp((200-y)/50.0)))) +'ms)"/>'
+		#print '<set-param t="'+ str(x+addendum)+'" module="meHost4.virtualisationInfrastructure.extSource" par="interArrivalTime" value="30ms"/>'
 		
-		print '<set-param t="'+ str(x+addendum)+'" module="meHost4.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(5+0.5*np.exp((200-y)/50.0)) +'ms)"/>'
+		print '<set-param t="'+ str(x+addendum)+'" module="meHost3.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(5+0.5*np.exp((200-y)/50.0)) +'ms)"/>'
 		print '<set-param t="'+ str(x+addendum)+'" module="meHost5.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential(10ms)"/>'
 		print '<set-param t="'+ str(x+addendum)+'" module="meHost6.virtualisationInfrastructure.extSource" par="interArrivalTime" value="uniform(11ms,15ms)"/>'
 		#print '<set-param t="'+ str(x+addendum)+'" module="meHost6.virtualisationInfrastructure.extSource" par="interArrivalTime" value="30ms"/>'
@@ -57,10 +57,10 @@ for z in range(0,2):
 		
 		print '<set-param t="'+ str(x+addendum)+'" module="meHost2.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(25-y*0.1) +'ms)"/>'
 		
-		print '<set-param t="'+ str(x+addendum)+'" module="meHost3.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(5+20*(1/(1+np.exp((200-y)/50.0)))) +'ms)"/>'
-		#print '<set-param t="'+ str(x+addendum)+'" module="meHost3.virtualisationInfrastructure.extSource" par="interArrivalTime" value="30ms"/>'
+		print '<set-param t="'+ str(x+addendum)+'" module="meHost4.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(5+20*(1/(1+np.exp((200-y)/50.0)))) +'ms)"/>'
+		#print '<set-param t="'+ str(x+addendum)+'" module="meHost4.virtualisationInfrastructure.extSource" par="interArrivalTime" value="30ms"/>'
 		
-		print '<set-param t="'+ str(x+addendum)+'" module="meHost4.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(5+0.5*np.exp((200-y)/50.0)) +'ms)"/>'
+		print '<set-param t="'+ str(x+addendum)+'" module="meHost3.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(5+0.5*np.exp((200-y)/50.0)) +'ms)"/>'
 		
 		print '<set-param t="'+ str(x+addendum)+'" module="meHost5.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential(10ms)"/>'
 		print '<set-param t="'+ str(x+addendum)+'" module="meHost6.virtualisationInfrastructure.extSource" par="interArrivalTime" value="uniform(11ms,15ms)"/>'

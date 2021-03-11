@@ -151,14 +151,19 @@ void UEPlatooner::handleMessage(cMessage *msg){
         emit(downLatency_,simTime().dbl()-ctrlPack->getTimestamp().dbl());
         if(ctrlPack->getCarID()==CarID){
             if(ctrlPack->getFrameID()!=-1){
-                std::string strPOST=std::to_string(CarID)+" "+std::to_string(ctrlPack->getFrameID());
-                writeLog(strPOST.c_str());
-                EV << simTime() << " UEPlatooner::handleCtrlMsg for Car[" << ctrlPack->getCarID() << "] Frame-ID = " << ctrlPack->getFrameID() << " Served @ " << ctrlPack->getTimestamp() << endl;
+                if(lastPacketiD==ctrlPack->getFrameID() && (simTime().dbl()-ctrlPack->getCreatedTime())<0.1){
+                    std::string strPOST=std::to_string(CarID)+" "+std::to_string(ctrlPack->getFrameID());
+                    writeLog(strPOST.c_str());
+                    EV << simTime() << " UEPlatooner::handleCtrlMsg for Car[" << ctrlPack->getCarID() << "] Frame-ID = " << ctrlPack->getFrameID() << " Served @ " << ctrlPack->getTimestamp() << endl;
+                    //SAFETY PROTOCOL: RESET reports before response counter
+                    reportCount=0;
+                    setAccelerationDirective(ctrlPack->getCtrlAcc());
+                }
+            }else{
+                setAccelerationDirective(ctrlPack->getCtrlAcc());
+                EV << simTime() << " UEPlatooner::handleCtrlMsg for Car[" << ctrlPack->getCarID() << "] working with Estimates, Served @ " << ctrlPack->getTimestamp() << endl;
             }
-            //SAFETY PROTOCOL: RESET reports before response counter
-            reportCount=0;
 
-            setAccelerationDirective(ctrlPack->getCtrlAcc());
         }
     }else{
         MEAppPacket* mePkt = check_and_cast<MEAppPacket*>(msg);
@@ -418,6 +423,8 @@ void UEPlatooner::sendCarPacket(){
     packet->setRelVel(RelVel);
     packet->setReadTime(readTime);
     packet->setPosX(PosX);packet->setPosY(PosY);
+
+    lastPacketiD=iDframe_;
 
     EV << "UEPlatooner::sendCarPacket - for Car[" << CarID << "] clearance from front vehicle" <<  packet->getHowFar() << "\n";
 

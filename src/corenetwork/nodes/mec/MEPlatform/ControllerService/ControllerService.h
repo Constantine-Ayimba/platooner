@@ -121,6 +121,8 @@ class ControllerService : public cSimpleModule{
     static std::map<int,double> MapaccHistVal;
     static std::map<int,double> MapaccCalcTime;
 
+    static std::map<int,double> MapTmpCreatedTime;
+
     static std::map<int,double> MapspeedAheadEstimate;
     static std::map<int,double> MapaccAheadEstimate;
     static std::map<int,double> MapaccAheadEstimateTime;

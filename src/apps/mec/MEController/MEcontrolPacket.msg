@@ -21,6 +21,7 @@ packet MEcontrolPacket extends MEAppPacket
     unsigned int CarID;
     long FrameID;    
     double CtrlAcc;
+    double CreatedTime;
     double ReadTime;
     bool Coalese;
 }

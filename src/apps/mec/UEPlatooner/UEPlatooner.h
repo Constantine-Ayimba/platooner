@@ -36,6 +36,7 @@ class UEPlatooner : public cSimpleModule
     //sender
 
     long iDframe_;
+    long lastPacketiD;
     int size_;
     simtime_t period_;
     int platoonID, CarID;

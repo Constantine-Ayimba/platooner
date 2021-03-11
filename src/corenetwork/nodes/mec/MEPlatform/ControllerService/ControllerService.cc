@@ -27,6 +27,8 @@ std::map<ControllerService::CarPacKey,UEcarPacket*> ControllerService::cPackQ;
 std::map<ControllerService::CarPacKey,simtime_t> ControllerService::arrivedAt;
 std::map<int,std::map<int,double>> ControllerService::MapTmpAccCalcTime;
 
+std::map<int,double> ControllerService::MapTmpCreatedTime;
+
 bool ControllerService::blnFirstRun=false;
 
 int ControllerService::SafetyCarIndex=0;
@@ -133,6 +135,7 @@ void ControllerService::initContext(){
             MaplastPacketID[i]=-1;
             MapaccHistVal[i]=0.0;
             MapaccCalcTime[i]=0.0;
+            MapTmpCreatedTime[i]=0.0;
             for(int j=0;j<par("num_vehicles").intValue();j++){
                 MapTmpAccCalcTime[i][j]=0.0;
                 MapTmpAccParams[i][j]=0.0;
@@ -180,16 +183,20 @@ void ControllerService::handleMessage(cMessage *msg){
 
 void ControllerService::handleIncomingReport(cMessage *msg){
     UEcarPacket* carPktTmp = check_and_cast<UEcarPacket*>(msg);
-    EV << "ControllerService::handleIncomingReport - for Car[" << carPktTmp->getCarID() << "] Frame-ID = " << carPktTmp->getIDframe() << " @ " << simTime().dbl() << endl;
-    ControllerService::CarPacKey cpkt = {static_cast<int>(carPktTmp->getCarID()),carPktTmp->getReadTime()};
-    MaplastPacketID[carPktTmp->getCarID()] = carPktTmp->getIDframe();
-    MappktReceived[carPktTmp->getCarID()] = simTime().dbl();
-    cPackQ[cpkt] = carPktTmp;
-    arrivedAt[cpkt] = simTime();
-    ControlData  = new cMessage("ControlData");
-    EV << simTime() << " ControllerService::handleIncomingReport carPktTmp.CarID = [" << carPktTmp->getCarID() << "] packetTime = [" << carPktTmp->getReadTime() << "] \n";
-    EV << simTime() << " ControllerService::handleIncomingReport cPackQ Size b4 Filter = [" << cPackQ.size() << "] \n";
-    scheduleAt(simTime() + SimTime(30, SIMTIME_MS), ControlData); // WAIT long enough for most if not ALL reports to come in
+    if(carPktTmp->getIDframe()>MaplastPacketID[carPktTmp->getCarID()]){
+        EV << "ControllerService::handleIncomingReport - for Car[" << carPktTmp->getCarID() << "] Frame-ID = " << carPktTmp->getIDframe() << " @ " << simTime().dbl() << endl;
+        ControllerService::CarPacKey cpkt = {static_cast<int>(carPktTmp->getCarID()),carPktTmp->getReadTime()};
+        MaplastPacketID[carPktTmp->getCarID()] = carPktTmp->getIDframe();
+        MappktReceived[carPktTmp->getCarID()] = simTime().dbl();
+        cPackQ[cpkt] = carPktTmp;
+        arrivedAt[cpkt] = simTime();
+        ControlData  = new cMessage("ControlData");
+        EV << simTime() << " ControllerService::handleIncomingReport carPktTmp.CarID = [" << carPktTmp->getCarID() << "] packetTime = [" << carPktTmp->getReadTime() << "] \n";
+        EV << simTime() << " ControllerService::handleIncomingReport cPackQ Size b4 Filter = [" << cPackQ.size() << "] \n";
+        if(!ControlData->isScheduled()){
+            scheduleAt(simTime() + SimTime(30, SIMTIME_MS), ControlData); // WAIT long enough for most if not ALL reports to come in
+        }
+    }
 }
 void ControllerService::handleControlDirectives(cMessage *msg){
 
@@ -257,7 +264,8 @@ void ControllerService::handleControlDirectives(cMessage *msg){
         blnCoalese=true;
         if(MapTmpActivePackets[i]==nullptr){
             currentCarID = i;
-
+            MaplastPacketID[i]=-1;
+            MapTmpCreatedTime[i]=0.0;
             EV << "ControllerService::handleControlDirectives using ESTIMATES for Car[" << i << "]" << endl;
             carSpeed=MapvelHistVal[currentCarID];
             timeDiff = simTime().dbl()-MapaccCalcTime[currentCarID];
@@ -290,7 +298,8 @@ void ControllerService::handleControlDirectives(cMessage *msg){
             carSpace = carPack->getHowFar();
             carSpeed = carPack->getCarSpeed();
             lastGateIndex=carPack->getArrivalGate()->getIndex();
-
+            MaplastPacketID[i]=carPack->getIDframe();
+            MapTmpCreatedTime[i]=carPack->getReadTime();
             if(currentCarID==0){ // Platoon Leader
                 //int speedCounter= carPack->getIDframe()%100;
                 //now_U = wanted_Speed + 5.0*sin((speedCounter*(4*acos(0.0)))/100);
@@ -548,6 +557,7 @@ void ControllerService::sendControlPacket(int CarPos,int sendIndex){
     packet->setType(INFO_MEAPP);
     packet->setCarID(CarPos);
     packet->setCtrlAcc(MapaccParams[CarPos]);
+    packet->setCreatedTime(MapTmpCreatedTime[CarPos]);
     packet->setReadTime(MappktReceived[CarPos]);
     packet->setFrameID(MaplastPacketID[CarPos]);
     EV << simTime() << " ControllerService::sendControlPacket sending acceleration for Car[" << CarPos << "] @ "<< SendTo[CarPos] << "  value = " << MapaccParams[CarPos] <<"\n";
