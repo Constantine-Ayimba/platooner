@@ -52,6 +52,7 @@ void UEPlatooner::initialize(int stage)
     packetReady_= registerSignal("packetReady");
     CarParketSentID_= registerSignal("CarParketSentID");
     CarParketRcvdID_= registerSignal("CarParketRcvdID");
+    RealRTT_= registerSignal("RealRTT");
 
     iDframe_ = 0;
     timestamp_ = 0;
@@ -151,15 +152,16 @@ void UEPlatooner::handleMessage(cMessage *msg){
         emit(downLatency_,simTime().dbl()-ctrlPack->getTimestamp().dbl());
         if(ctrlPack->getCarID()==CarID){
             if(ctrlPack->getFrameID()!=-1){
-                if(lastPacketiD==ctrlPack->getFrameID() && (simTime().dbl()-ctrlPack->getCreatedTime())<0.1){
-                    std::string strPOST=std::to_string(CarID)+" "+std::to_string(ctrlPack->getFrameID());
-                    writeLog(strPOST.c_str());
+                emit(RealRTT_,simTime().dbl()-ctrlPack->getCreatedTime());
+                std::string strPOST=std::to_string(CarID)+" "+std::to_string(ctrlPack->getFrameID());
+                writeLog(strPOST.c_str());
+                if((simTime().dbl()-ctrlPack->getCreatedTime())<0.2){
                     EV << simTime() << " UEPlatooner::handleCtrlMsg for Car[" << ctrlPack->getCarID() << "] Frame-ID = " << ctrlPack->getFrameID() << " Served @ " << ctrlPack->getTimestamp() << endl;
                     //SAFETY PROTOCOL: RESET reports before response counter
                     reportCount=0;
                     setAccelerationDirective(ctrlPack->getCtrlAcc());
                 }
-            }else{
+            }else if((simTime().dbl()-ctrlPack->getTimestamp().dbl())<0.1){
                 setAccelerationDirective(ctrlPack->getCtrlAcc());
                 EV << simTime() << " UEPlatooner::handleCtrlMsg for Car[" << ctrlPack->getCarID() << "] working with Estimates, Served @ " << ctrlPack->getTimestamp() << endl;
             }

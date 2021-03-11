@@ -41,6 +41,8 @@ simple UEPlatooner like IUDPApp
         @statistic[CarParketSentID](title="ID of packet containing vehicle params"; unit="s"; source="CarParketSentID"; record=timeavg,mean,vector,sum);
         @signal[CarParketRcvdID];
         @statistic[CarParketRcvdID](title="Echo of carpacket from controller"; unit="s"; source="CarParketRcvdID"; record=timeavg,mean,vector,sum);
+        @signal[RealRTT];
+        @statistic[RealRTT](title="RTT calculated straight from packet"; unit="s"; source="RealRTT"; record=timeavg,mean,vector,sum);
         string interfaceTableModule;
         @display("i=block/source");
     gates:

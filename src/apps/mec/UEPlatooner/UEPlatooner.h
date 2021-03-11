@@ -60,6 +60,7 @@ class UEPlatooner : public cSimpleModule
     simsignal_t packetReady_;
     simsignal_t CarParketSentID_;
     simsignal_t CarParketRcvdID_;
+    simsignal_t RealRTT_;
 
     char* sourceSymbolicAddress;            //Ue[x]
     char* destSymbolicAddress;              //meHost.virtualisationInfrastructure
