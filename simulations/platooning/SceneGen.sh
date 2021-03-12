@@ -2,9 +2,9 @@
 
 import numpy as np
 print '<scenario>'
-for z in range(0,2):
-	addendum=(z*400)
-	for x in range(0,100):		
+for z in range(0,1):
+	addendum=(z*500)
+	for x in range(0,125):		
 		print '<set-param t="'+ str(x+addendum)+'" module="meHost1.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(5+25*(1-1/(1+np.exp(-x/100.0)))) +'ms)"/>'
 		
 		print '<set-param t="'+ str(x+addendum)+'" module="meHost2.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(5+x*0.1) +'ms)"/>'
@@ -20,7 +20,7 @@ for z in range(0,2):
 		for k in range(1,7):
 			print '<set-param t="'+ str(x+addendum)+'" module="meHost'+str(k)+'.virtualisationInfrastructure.procQ" par="serviceTime" value="exponential(1.0ms)"/>'
 		
-	for x in range(100,200):		
+	for x in range(125,250):		
 		print '<set-param t="'+ str(x+addendum)+'" module="meHost1.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(5+25*(1-1/(1+np.exp(-x/100.0)))) +'ms)"/>'
 		
 		print '<set-param t="'+ str(x+addendum)+'" module="meHost2.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(25-x*0.1) +'ms)"/>'
@@ -35,8 +35,8 @@ for z in range(0,2):
 		for k in range(1,7):
 			print '<set-param t="'+ str(x+addendum)+'" module="meHost'+str(k)+'.virtualisationInfrastructure.procQ" par="serviceTime" value="exponential(1.0ms)"/>'
 		
-	for x in range(200,300):
-		y=x%200
+	for x in range(250,375):
+		y=x%250
 		print '<set-param t="'+ str(x+addendum)+'" module="meHost1.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(5+25*(1-1/(1+np.exp(-x/100.0)))) +'ms)"/>'
 		
 		print '<set-param t="'+ str(x+addendum)+'" module="meHost2.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(5+y*0.1) +'ms)"/>'
@@ -51,8 +51,8 @@ for z in range(0,2):
 		for k in range(1,7):
 			print '<set-param t="'+ str(x+addendum)+'" module="meHost'+str(k)+'.virtualisationInfrastructure.procQ" par="serviceTime" value="exponential(1.0ms)"/>'
 		
-	for x in range(300,400):
-		y=x%200
+	for x in range(375,500):
+		y=x%250
 		print '<set-param t="'+ str(x+addendum)+'" module="meHost1.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(5+25*(1-1/(1+np.exp(-x/100.0)))) +'ms)"/>'
 		
 		print '<set-param t="'+ str(x+addendum)+'" module="meHost2.virtualisationInfrastructure.extSource" par="interArrivalTime" value="exponential('+ str(25-y*0.1) +'ms)"/>'

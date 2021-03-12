@@ -306,7 +306,7 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                 if(varSpeedCounter>100){
                     varSpeedCounter=0;
                 }
-                now_U = wanted_Speed + 5.0*sin((varSpeedCounter*(4*acos(0.0)))/100);varSpeedCounter++;
+                now_U = wanted_Speed + 3.0*sin((varSpeedCounter*(4*acos(0.0)))/100);varSpeedCounter++;
                 EV << simTime() << " ControllerService::handleControlDirectives: Lead Car Speed @ " << carPack->getReadTime() << " = " << carSpeed << endl;
                 EV << simTime() << " ControllerService::handleControlDirectives: now_U = " << now_U << endl;
 
@@ -435,7 +435,7 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                 strDelivery=(char*)"1";
                 EV << simTime() << " ControllerService::handleControlDirectives Car[" << currentCarID << "] URLLC delivery \n";
             }else{
-                runAT = runAT + SimTime(1, SIMTIME_MS);
+                runAT = runAT + SimTime(100, SIMTIME_US);
                 scheduleAt(runAT, ctrlD);
                 strDelivery=(char*)"0";
             }
