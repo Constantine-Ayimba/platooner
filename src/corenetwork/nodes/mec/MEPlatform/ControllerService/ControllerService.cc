@@ -306,7 +306,7 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                 if(varSpeedCounter>100){
                     varSpeedCounter=0;
                 }
-                now_U = wanted_Speed + 3.0*sin((varSpeedCounter*(4*acos(0.0)))/100);varSpeedCounter++;
+                now_U = wanted_Speed + 5.0*sin((varSpeedCounter*(4*acos(0.0)))/100);varSpeedCounter++;
                 EV << simTime() << " ControllerService::handleControlDirectives: Lead Car Speed @ " << carPack->getReadTime() << " = " << carSpeed << endl;
                 EV << simTime() << " ControllerService::handleControlDirectives: now_U = " << now_U << endl;
 

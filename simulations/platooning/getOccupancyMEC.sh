@@ -14,6 +14,6 @@ do
 		
         N_t=$(awk -v ST=$timeStretch -v ET=$(( timeStretch+windowLength )) '{if($1>=ST && $1<=ET){print}}' $1 | wc -l)
 
-        echo "$(( (2*timeStretch)+windowLength )) $N_st $N_q $N_t" | awk '{if($4>0){print ($1/2),($2/$4)+(($3/$4)*($2/$4))}}'
+        echo "$(( (2*timeStretch)+windowLength )) $N_st $N_q $N_t" | awk '{if($4>0){print ($1/2),(($3/$4)*($2/$4))}}'
         (( timeStretch=$timeStretch+$windowLength ))
 done

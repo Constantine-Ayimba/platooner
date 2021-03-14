@@ -133,8 +133,14 @@ char* UEPlatooner::readMecHost(){
 
 void UEPlatooner::handleMessage(cMessage *msg){
     if (msg->isSelfMessage()){
+        runFreQ = SimTime(100, SIMTIME_MS);
         if (!strcmp(msg->getName(), "recordData")){
             logVehicleData(plexeTraciVehicle->isCrashed());
+            double tmpAcc;
+            if(prev_CarAcc>CarAcc && prev_HowFar>HowFar && prev_RelVel>RelVel){
+                EV << "UEPlatooner::handleMessage - ALARM!!! approaching too fast for Car["<< CarID << "] @ " << simTime().dbl() << endl;
+                //runFreQ = SimTime(50, SIMTIME_MS);
+            }
             sendCarPacket();
         }else if(!strcmp(msg->getName(), "selfStart")){
             EV << "UEPlatooner::handleMessage - starting sendStartMEControllerApp() for Car["<< CarID << "] @ " << simTime().dbl() << endl;
@@ -155,13 +161,13 @@ void UEPlatooner::handleMessage(cMessage *msg){
                 emit(RealRTT_,simTime().dbl()-ctrlPack->getCreatedTime());
                 std::string strPOST=std::to_string(CarID)+" "+std::to_string(ctrlPack->getFrameID());
                 writeLog(strPOST.c_str());
-                if((simTime().dbl()-ctrlPack->getCreatedTime())<0.2){
+                if((simTime().dbl()-ctrlPack->getCreatedTime())<0.1){
                     EV << simTime() << " UEPlatooner::handleCtrlMsg for Car[" << ctrlPack->getCarID() << "] Frame-ID = " << ctrlPack->getFrameID() << " Served @ " << ctrlPack->getTimestamp() << endl;
                     //SAFETY PROTOCOL: RESET reports before response counter
                     reportCount=0;
                     setAccelerationDirective(ctrlPack->getCtrlAcc());
                 }
-            }else if((simTime().dbl()-ctrlPack->getTimestamp().dbl())<0.1){
+            }else if((simTime().dbl()-ctrlPack->getTimestamp().dbl())<0.05){
                 setAccelerationDirective(ctrlPack->getCtrlAcc());
                 EV << simTime() << " UEPlatooner::handleCtrlMsg for Car[" << ctrlPack->getCarID() << "] working with Estimates, Served @ " << ctrlPack->getTimestamp() << endl;
             }
@@ -426,7 +432,7 @@ void UEPlatooner::sendCarPacket(){
     packet->setReadTime(readTime);
     packet->setPosX(PosX);packet->setPosY(PosY);
 
-    lastPacketiD=iDframe_;
+    lastPacketiD=iDframe_; prev_HowFar=HowFar;prev_RelVel=RelVel;prev_CarAcc=CarAcc;
 
     EV << "UEPlatooner::sendCarPacket - for Car[" << CarID << "] clearance from front vehicle" <<  packet->getHowFar() << "\n";
 
@@ -443,6 +449,6 @@ void UEPlatooner::sendCarPacket(){
     //SAFETY PROTOCOL, count the number of reports sent
     reportCount++;
 
-    SimTime runAt = simTime() + SimTime(100, SIMTIME_MS);
+    SimTime runAt = simTime() + runFreQ;//+ SimTime(100, SIMTIME_MS);
     scheduleAt(runAt, recordData_);
 }

@@ -39,11 +39,14 @@ class UEPlatooner : public cSimpleModule
     long lastPacketiD;
     int size_;
     simtime_t period_;
+    SimTime runFreQ;
     int platoonID, CarID;
     double CarSpeed, CarAcc;
     double HowFar, RelVel;
     double readTime;
     double PosX,PosY;
+
+    double prev_HowFar, prev_RelVel,prev_CarAcc;
 
     simtime_t sampling_time;
 
