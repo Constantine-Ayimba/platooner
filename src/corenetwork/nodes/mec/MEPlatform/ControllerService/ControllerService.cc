@@ -435,7 +435,7 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                 strDelivery=(char*)"1";
                 EV << simTime() << " ControllerService::handleControlDirectives Car[" << currentCarID << "] URLLC delivery \n";
             }else{
-                runAT = runAT + SimTime(100, SIMTIME_US);
+                runAT = runAT + SimTime(750, SIMTIME_US);
                 scheduleAt(runAT, ctrlD);
                 strDelivery=(char*)"0";
             }

@@ -161,13 +161,13 @@ void UEPlatooner::handleMessage(cMessage *msg){
                 emit(RealRTT_,simTime().dbl()-ctrlPack->getCreatedTime());
                 std::string strPOST=std::to_string(CarID)+" "+std::to_string(ctrlPack->getFrameID());
                 writeLog(strPOST.c_str());
-                if((simTime().dbl()-ctrlPack->getCreatedTime())<0.1){
+                if((simTime().dbl()-ctrlPack->getCreatedTime())<0.5){
                     EV << simTime() << " UEPlatooner::handleCtrlMsg for Car[" << ctrlPack->getCarID() << "] Frame-ID = " << ctrlPack->getFrameID() << " Served @ " << ctrlPack->getTimestamp() << endl;
                     //SAFETY PROTOCOL: RESET reports before response counter
                     reportCount=0;
                     setAccelerationDirective(ctrlPack->getCtrlAcc());
                 }
-            }else if((simTime().dbl()-ctrlPack->getTimestamp().dbl())<0.05){
+            }else if((simTime().dbl()-ctrlPack->getTimestamp().dbl())<0.1){
                 setAccelerationDirective(ctrlPack->getCtrlAcc());
                 EV << simTime() << " UEPlatooner::handleCtrlMsg for Car[" << ctrlPack->getCarID() << "] working with Estimates, Served @ " << ctrlPack->getTimestamp() << endl;
             }

@@ -2,9 +2,9 @@
     <vType id="vtypeauto" accel="2.5" decel="9.0" sigma="0.5" length="4" minGap="0" maxSpeed="1000" color="1,0,0" probability="1" speedFactor="2"
         carFollowModel="CC" tauEngine="0.5" omegaN="0.2" xi="1" c1="0.5" lanesCount="4" ccAccel="1.5" ploegKp="0.2" ploegKd="0.7" ploegH="0.5" />
         
-        <vType id="car" accel="0.0" decel="9.0" sigma="0.5" length="4" minGap="0" maxSpeed="1000" guiShape="passenger" carFollowModel="CC" tauEngine="0.5" />
+        <!--<vType id="car" accel="1.0" decel="9.0" sigma="0.5" length="4" minGap="0" maxSpeed="1000" guiShape="passenger" carFollowModel="CC" tauEngine="0.5" />-->
   
-  <route id="2" edges="-genesis -rfromRP11 rondPoint#1 rondPoint#2 rondPoint#3 rondPoint#4 rondPoint#5 -rfromRP5 -loop2RP -Loop#1 -Loop#2 -Loop#3 -Loop#4 -Loop2Bend -Bend2Bend Bend2RP rfromRP9 rondPoint#11 rondPoint#12 rondPoint#1 rondPoint#2 -rfromRP2 -ultimo -ult2gen"/>  
+  <route id="2" edges="-genesis -rfromRP11 rondPoint#1 rondPoint#2 rondPoint#3 rondPoint#4 rondPoint#5 rondPoint#6 -rfromRP6#1 -rfromRP6#2 -rfromRP6#3 -rfromRP6#4 -loop2RP -Loop#1 -Loop#2 -Loop#3 -Loop#4 -Loop2Bend -Bend2Bend Bend2RP rfromRP9 rondPoint#11 rondPoint#12 rondPoint#1 rondPoint#2 -rfromRP2 -ultimo -ult2gen"/>  
   
   <!-- rondPoint#6 rondPoint#7 rondPoint#8 rondPoint#9 -rfromRP9 -Bend2RP Bend2Bend Loop2Bend Loop#4 Loop#3 Loop#2 Loop#1 loop2RP rfromRP5 rondPoint#7 rondPoint#8 rondPoint#9 rondPoint#10 rondPoint#11 rondPoint#12 rondPoint#1 rondPoint#2 rondPoint#3 rondPoint#4 rondPoint#5 -->
   	<vehicle id="0" type="vtypeauto" route="2" depart="0" departSpeed="20"/>

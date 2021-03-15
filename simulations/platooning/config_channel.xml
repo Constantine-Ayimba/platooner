@@ -9,7 +9,7 @@
             <!-- eNodeB height -->
             <parameter name="nodeb-height" type="double" value="25"/>
             <!-- Building height -->
-            <parameter name="building-height" type="double" value="20"/> 
+            <parameter name="building-height" type="double" value="10"/> 
             <!-- Carrier Frequency (GHz) -->
             <parameter name="carrierFrequency" type="double" value="2"/> 
             <!-- Target bler used to compute feedback -->
