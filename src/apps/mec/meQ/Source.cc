@@ -27,6 +27,7 @@ MsgJob *SourceBase::createJob()
     MsgJob *job = new MsgJob(buf);
     job->setKind(par("jobType"));
     job->setPriority(par("jobPriority"));
+    job->setExternal(1);
     return job;
 }
 

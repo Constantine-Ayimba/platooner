@@ -40,6 +40,7 @@ void Queue::initialize()
     fifo = par("fifo");
     capacity = par("capacity");
     queue.setName("queue");
+    ExtQ.setName("External");
     HoldingQ.setName("HoldingQ");
     statLog_= par("fleStats").stringValue();
 
@@ -58,10 +59,8 @@ void Queue::handleMessage(cMessage *msg)
             endService(jobServiced);
             EV << "Total Service Time as at last packet " << jobServiced->getTotalServiceTime() << endl;
             EV << "Number of jobs in queue " << queue.getLength() << endl;
-            howLong=pNgapi*howLong; //(n-1)*previous mean
-            avgQ=pNgapi*avgQ;
+            howLong=pNgapi*howLong;//(n-1)*previous mean
             pNgapi++;
-            avgQ=(avgQ+queue.getLength())/pNgapi;
             howLong=(howLong+jobServiced->getTotalServiceTime().dbl())/pNgapi;
             if (queue.isEmpty()) {
                 jobServiced = nullptr;
@@ -69,6 +68,11 @@ void Queue::handleMessage(cMessage *msg)
             }else{
                 EV << "Getting job from queue" << endl;
                 jobServiced = getFromQueue();
+                if(blnExt){
+                    avgQ=pNgapiExt*avgQ;
+                    pNgapiExt++;
+                    avgQ=(avgQ+ExtQ.getLength())/pNgapiExt;
+                }
                 emit(queueLengthSignal, length());
                 simtime_t serviceTime = startService(jobServiced);
                 scheduleAt(simTime()+serviceTime, endServiceMsg);
@@ -82,12 +86,13 @@ void Queue::handleMessage(cMessage *msg)
                 ss << LiveAddress << "\t" << howLong << "\t" << avgQ;
                 writeLog(ss.str());
             }
-            pNgapi=0;avgQ=0;
+            pNgapi=0;avgQ=0;pNgapiExt=0;
             scheduleAt(simTime()+looper_t,LoopDeVega);
         }
     }else{
         EV << "New Job on the block" << endl;
         MsgJob *job = new MsgJob("Queue");
+        MsgJob *ExtJob = new MsgJob("External");
         arrival(job);
 
         if(jobServiced == nullptr){
@@ -103,10 +108,15 @@ void Queue::handleMessage(cMessage *msg)
                 EV << "Capacity full! Job dropped.\n";
                 if (hasGUI())
                     bubble("Dropped!");
-                delete job;HoldingQ.remove(HoldingQ.back());
+                delete job;
                 return;
             }
             HoldingQ.insert(msg);
+
+            if(!(msg->isPacket())){
+                ExtQ.insert(ExtJob);
+            }
+
             queue.insert(job);
             GateIndices.push(msg->getArrivalGate()->getIndex());
             job->setQueueCount(job->getQueueCount() + 1);
@@ -139,13 +149,24 @@ void Queue::refreshDisplay() const
 MsgJob *Queue::getFromQueue()
 {
     MsgJob *job;
+    blnExt=false;
     if (fifo) {
         job = (MsgJob *)queue.pop();
         MsgHolding=(cMessage *)HoldingQ.pop();rightIndex=GateIndices.front();GateIndices.pop();
+
+        EV << "Queue::getFromQueue - Coordinating deletions " << ExtQ.getLength() << endl;
+        if(!(MsgHolding->isPacket())){
+            ExtQ.pop();
+            blnExt=true;
+        }
     }
     else {
         job = (MsgJob *)queue.back();MsgHolding=(cMessage *)HoldingQ.back();
         // FIXME this may have bad performance as remove uses linear search
+        if(!(MsgHolding->isPacket())){
+            ExtQ.remove(ExtQ.back());
+            blnExt=true;
+        }
         queue.remove(job);HoldingQ.remove(MsgHolding);
     }
     return job;

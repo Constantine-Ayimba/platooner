@@ -34,8 +34,10 @@ class QUEUEING_API Queue : public cSimpleModule
         cMessage *LoopDeVega;
         cQueue queue;
         cQueue HoldingQ;
+        cQueue ExtQ;
 
         int pNgapi=0;
+        int pNgapiExt=0;
         double avgQ=0;
         double howLong=0;
 
@@ -45,6 +47,7 @@ class QUEUEING_API Queue : public cSimpleModule
         int rightIndex;
         int capacity;
         bool fifo;
+        bool blnExt=false;
 
         MsgJob *getFromQueue();
         const char *statLog_; // Added for MEC Host platooning
