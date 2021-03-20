@@ -101,7 +101,7 @@ network Autopista_bologna
 
         pgw: PgwStandardSimplified {
             nodeType = "PGW";
-            @display("p=1463,918;is=s");
+            @display("p=1390,950;is=vs");
         }
         eNodeB1: lte.simulations.platooning.eNodeBEdge {
             @display("p=1395,1045");
@@ -170,7 +170,7 @@ network Autopista_bologna
         }
 
         router8: Router {
-            @display("p=1304.0759,930;i=device/smallrouter;is=vs");
+            @display("p=1300,970;i=device/smallrouter;is=vs");
         }
 
     connections allowunconnected:

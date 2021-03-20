@@ -45,6 +45,7 @@ class UEPlatooner : public cSimpleModule
     double HowFar, RelVel;
     double readTime;
     double PosX,PosY;
+    double platoon_gap;
 
     double prev_HowFar, prev_RelVel,prev_CarAcc;
 
@@ -86,7 +87,8 @@ class UEPlatooner : public cSimpleModule
 
     void initTraffic();
 
-    void sendCarPacket();
+    void sendCarPacket(bool blnExpedite = false);
+
 
   public:
     ~UEPlatooner();
@@ -121,6 +123,9 @@ class UEPlatooner : public cSimpleModule
     cMessage* recordData_;
     // message to stop the simulation in case of collision
     cMessage* stopSimulation;
+
+    bool blnRushRush = false;double rushCounter=0.0;
+    bool blnHushNow = false;double hushNuCounter=0.0;
 
     virtual int numInitStages() const { return inet::NUM_INIT_STAGES; }
     void initialize(int stage);

@@ -36,7 +36,7 @@ simple LteRealisticChannelModel like LteChannelModelInterface
     bool shadowing = default(false);
 
     // Pathloss scenario from ITU -->   
-    string scenario = default("SUBURBAN_MACROCELL");
+    string scenario = default("RURAL_MACROCELL");
 
     // eNodeB height -->
     double nodeb_height = default(25);
@@ -54,7 +54,7 @@ simple LteRealisticChannelModel like LteChannelModelInterface
     double carrierFrequency = default(2);
 
     // Target bler used to compute feedback -->
-    double targetBler = default(0.01);//default(0.001);
+    double targetBler = default(0.1);//default(0.001);
     // HARQ reduction -->
     double harqReduction = default(0.2);
 

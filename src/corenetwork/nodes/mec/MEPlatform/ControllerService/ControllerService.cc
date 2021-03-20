@@ -255,6 +255,7 @@ void ControllerService::handleControlDirectives(cMessage *msg){
     //*/
 
     //for(std::map<ControllerService::CarPacKey,UEcarPacket*>::iterator it=cPackQ.begin(); it!=cPackQ.end();++it){
+    bool blnPeaceBeStill=false;
     for(int i=0;i<par("num_vehicles").intValue() && blnContinue;i++){
         EV << " ControllerService::handleControlDirectives Checking Creds for Car [" << i << "]" << endl;
         if(MapaccCalcTime[i]==0.0 && MapTmpActivePackets[i]==nullptr) continue;
@@ -303,10 +304,12 @@ void ControllerService::handleControlDirectives(cMessage *msg){
             if(currentCarID==0){ // Platoon Leader
                 //int speedCounter= carPack->getIDframe()%100;
                 //now_U = wanted_Speed + 5.0*sin((speedCounter*(4*acos(0.0)))/100);
+
                 if(varSpeedCounter>100){
                     varSpeedCounter=0;
                 }
                 now_U = wanted_Speed + 5.0*sin((varSpeedCounter*(4*acos(0.0)))/100);varSpeedCounter++;
+
                 EV << simTime() << " ControllerService::handleControlDirectives: Lead Car Speed @ " << carPack->getReadTime() << " = " << carSpeed << endl;
                 EV << simTime() << " ControllerService::handleControlDirectives: now_U = " << now_U << endl;
 
@@ -356,6 +359,7 @@ void ControllerService::handleControlDirectives(cMessage *msg){
         if(currentCarID>0){
             now_U = (alpha1*acc_ahead)+(alpha2*PL_Acc)+(alpha3*(carSpeed-speed_ahead))+(alpha4*(carSpeed-PL_Vel))+(alpha5*(platoon_gap-carSpace));
             //check if the trend is such that the spacing has reduced in two consecutive updates and the current speed is higher than that of preceding vehicle
+
             if((carSpace <= platoon_gap) && (carSpeed > speed_ahead) && (MapspaceParams[currentCarID] < platoon_gap) && (MapspaceParams[currentCarID] > carSpace)){
                 EV << "ControllerService::handleControlDirectives (carSpeed-speed_ahead), Carspace, RTT  = " << (carSpeed-speed_ahead) << ", " << carSpace << ", " << TransAvg << endl;
                 blnCoalese = false;
@@ -363,6 +367,21 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                 //    blnCoalese = false;
                 //}
             }
+
+            if(!blnPeaceBeStill){
+                if(MaplastPacketID[i]!=-1){
+                    if(carPack->getExpedite()){
+                        blnPeaceBeStill = true;
+                    }
+                }
+            }else{
+                if(now_U<0){
+                    now_U=now_U*1.1;//(1+(1-pow(0.5,rushCounter)));
+                }else{
+                    now_U=now_U*0.9;//(1-pow(0.5,rushCounter));
+                }
+            }
+
             if(now_U>par("maxAcceleration").doubleValue()){ //Ensure acceleration is not higher than max acceleration for vehicle type
                 now_U = par("maxAcceleration").doubleValue();
             }else if(now_U < (0-(par("maxDecceleration").doubleValue()))){ //Ensure deceleration is not higher than max deceleration for vehicle type
@@ -435,7 +454,7 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                 strDelivery=(char*)"1";
                 EV << simTime() << " ControllerService::handleControlDirectives Car[" << currentCarID << "] URLLC delivery \n";
             }else{
-                runAT = runAT + SimTime(750, SIMTIME_US);
+                runAT = runAT + SimTime(500, SIMTIME_US);
                 scheduleAt(runAT, ctrlD);
                 strDelivery=(char*)"0";
             }

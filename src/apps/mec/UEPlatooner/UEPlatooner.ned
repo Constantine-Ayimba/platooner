@@ -25,6 +25,7 @@ simple UEPlatooner like IUDPApp
         int requiredRam @unit("B") = default(10MB);
         int requiredDisk @unit("B") = default(100MB);
         double requiredCpu = default(0.01);
+        double platoon_gap = default(5.0);
         
         //autoscheduling infos
         double period @unit("s") = default(0.1s);

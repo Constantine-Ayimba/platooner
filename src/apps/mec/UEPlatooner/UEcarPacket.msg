@@ -33,4 +33,5 @@ packet UEcarPacket extends MEAppPacket
     double ReadTime;
     double PosX;
     double PosY;
+    bool Expedite;
 }

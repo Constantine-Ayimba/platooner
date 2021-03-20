@@ -84,6 +84,7 @@ void UEPlatooner::initialize(int stage)
 
     writeUp_ = new cMessage("Writing");
 
+    platoon_gap=par("platoon_gap").doubleValue();
 
     initTraffic();
 
@@ -136,12 +137,53 @@ void UEPlatooner::handleMessage(cMessage *msg){
         runFreQ = SimTime(100, SIMTIME_MS);
         if (!strcmp(msg->getName(), "recordData")){
             logVehicleData(plexeTraciVehicle->isCrashed());
-            double tmpAcc;
-            if(prev_CarAcc>CarAcc && prev_HowFar>HowFar && prev_RelVel>RelVel){
+            bool blnPassThru=false;bool blnAdelante=false;
+            if(prev_CarAcc>CarAcc && prev_HowFar>HowFar && prev_RelVel>RelVel && HowFar<(platoon_gap*0.9) && !blnRushRush){
                 EV << "UEPlatooner::handleMessage - ALARM!!! approaching too fast for Car["<< CarID << "] @ " << simTime().dbl() << endl;
-                //runFreQ = SimTime(50, SIMTIME_MS);
+
+                if(CarAcc<0){
+                    CarAcc=CarAcc*1.3;
+                }else{
+                    CarAcc=CarAcc*0.7;
+                }
+                blnRushRush=true;
+                blnPassThru=true;
+                rushCounter=0.0;
+            }else if(prev_CarAcc<CarAcc && prev_HowFar<HowFar && prev_RelVel<RelVel && HowFar>(platoon_gap*1.2) && !blnHushNow){
+                EV << "UEPlatooner::handleMessage - ALARM!!! Falling behind for Car["<< CarID << "] @ " << simTime().dbl() << endl;
+
+                CarAcc=CarAcc+0.5;
+
+                blnHushNow=true;
+                blnAdelante=true;
+                hushNuCounter=0.0;
             }
-            sendCarPacket();
+            if(blnRushRush && !blnPassThru){
+                if(prev_HowFar>HowFar && HowFar<(platoon_gap*0.9) && RelVel<0){
+                    rushCounter=rushCounter+1.0;
+                    if(CarAcc<0){
+                        CarAcc=CarAcc*1.1;//(1+(1-pow(0.5,rushCounter)));
+                    }else{
+                        CarAcc=CarAcc*0.9;//(1-pow(0.5,rushCounter));
+                    }
+                    setAccelerationDirective(CarAcc);
+                }else{
+                    blnRushRush=false;rushCounter=0.0;
+                }
+            }else if(blnHushNow && !blnAdelante){
+                if(prev_HowFar<HowFar && HowFar>(platoon_gap*1.2) && RelVel>0){
+                    hushNuCounter=hushNuCounter+1.0;
+                    if(CarAcc>0){
+                        CarAcc=CarAcc*1.1;//(1+(1-pow(0.5,rushCounter)));
+                    }else{
+                        CarAcc=CarAcc*0.9;//(1-pow(0.5,rushCounter));
+                    }
+                    setAccelerationDirective(CarAcc);
+                }else{
+                    blnHushNow=false;hushNuCounter=0.0;
+                }
+            }
+            sendCarPacket(blnRushRush);
         }else if(!strcmp(msg->getName(), "selfStart")){
             EV << "UEPlatooner::handleMessage - starting sendStartMEControllerApp() for Car["<< CarID << "] @ " << simTime().dbl() << endl;
             sendStartMEControllerApp();
@@ -162,10 +204,20 @@ void UEPlatooner::handleMessage(cMessage *msg){
                 std::string strPOST=std::to_string(CarID)+" "+std::to_string(ctrlPack->getFrameID());
                 writeLog(strPOST.c_str());
                 if((simTime().dbl()-ctrlPack->getCreatedTime())<0.5){
-                    EV << simTime() << " UEPlatooner::handleCtrlMsg for Car[" << ctrlPack->getCarID() << "] Frame-ID = " << ctrlPack->getFrameID() << " Served @ " << ctrlPack->getTimestamp() << endl;
                     //SAFETY PROTOCOL: RESET reports before response counter
                     reportCount=0;
-                    setAccelerationDirective(ctrlPack->getCtrlAcc());
+                    double tmpAcc=ctrlPack->getCtrlAcc();
+                    //if(!blnRushRush){
+                        EV << simTime() << " UEPlatooner::handleCtrlMsg for Car[" << ctrlPack->getCarID() << "] Frame-ID = " << ctrlPack->getFrameID() << " Served @ " << ctrlPack->getTimestamp() << endl;
+
+                    //}else{
+                    //    if(tmpAcc<0){
+                    //        tmpAcc=tmpAcc*1.1;
+                     //   }else{
+                     //       tmpAcc=tmpAcc*0.9;
+                      //  }
+                    //}
+                    setAccelerationDirective(tmpAcc);
                 }
             }else if((simTime().dbl()-ctrlPack->getTimestamp().dbl())<0.1){
                 setAccelerationDirective(ctrlPack->getCtrlAcc());
@@ -389,7 +441,7 @@ void UEPlatooner::TaHandOmAckStopMEControllerApp(MEAppPacket* pkt){
     cancelEvent(selfStop_);
 }
 
-void UEPlatooner::sendCarPacket(){
+void UEPlatooner::sendCarPacket(bool blnExpedite){
     strWhatsInStore=readMecHost();
     while(strlen(strWhatsInStore)==0){
         std::this_thread::sleep_for(std::chrono::milliseconds((rand() % 3) + 1));
@@ -431,6 +483,8 @@ void UEPlatooner::sendCarPacket(){
     packet->setRelVel(RelVel);
     packet->setReadTime(readTime);
     packet->setPosX(PosX);packet->setPosY(PosY);
+
+    packet->setExpedite(blnExpedite);
 
     lastPacketiD=iDframe_; prev_HowFar=HowFar;prev_RelVel=RelVel;prev_CarAcc=CarAcc;
 
