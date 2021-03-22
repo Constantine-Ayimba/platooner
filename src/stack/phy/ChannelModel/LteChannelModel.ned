@@ -48,15 +48,15 @@ simple LteRealisticChannelModel like LteChannelModelInterface
     bool tolerateMaxDistViolation = default(false);
     bool useTorus = default(false);
 
-    double correlation_distance = default(50);
+    double correlation_distance = default(50);//initially at 50
 
     // Carrier Frequency (GHz) -->
     double carrierFrequency = default(2);
 
     // Target bler used to compute feedback -->
-    double targetBler = default(0.1);//default(0.001);
+    double targetBler = default(0.01);//default(0.001);
     // HARQ reduction -->
-    double harqReduction = default(0.2);
+    double harqReduction = default(0.01);
 
     // Rank indicator tracefile -->
     double lambdaMinTh = default(0.02);

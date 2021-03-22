@@ -15,7 +15,7 @@
             <!-- Target bler used to compute feedback -->
             <parameter name="targetBler" type="double" value="0.01"/>
             <!-- HARQ reduction -->
-            <parameter name="harqReduction" type="double" value="0.2"/>
+            <parameter name="harqReduction" type="double" value="0.01"/>
             <!-- Rank indicator tracefile -->
             <parameter name="lambdaMinTh" type="double" value="0.02"/>
             <parameter name="lambdaMaxTh" type="double" value="0.2"/>
@@ -45,7 +45,7 @@
             <!-- If jakes fading this parameter specify the number of path (tap channel) -->  
             <parameter name="fading-paths" type="int" value="6"/> 
 			<!-- if true, enables the inter-cell interference computation -->  
-            <parameter name="extCell-interference" type="bool" value="true"/>
+            <parameter name="extCell-interference" type="bool" value="false"/>
 			<!-- if true, enables the multi-cell interference computation -->  
             <parameter name="multiCell-interference" type="bool" value="false"/>  
         </ChannelModel>        

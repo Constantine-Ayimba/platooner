@@ -5,7 +5,7 @@
 // "license.pdf". This license can be also found at http://www.ltesimulator.com/
 // The above file and the present reference are part of the software itself,
 // and cannot be removed from it.
-// 
+//
 
 #include "LteRealisticChannelModel.h"
 
@@ -21,6 +21,9 @@
 // attenuation value to be returned if max. distance of a scenario has been violated
 // and tolerating the maximum distance violation is enabled
 #define ATT_MAXDISTVIOLATED 1000
+
+using namespace inet;
+using namespace omnetpp;
 
 Define_Module(LteRealisticChannelModel);
 
@@ -84,20 +87,26 @@ void LteRealisticChannelModel::initialize()
 double LteRealisticChannelModel::getAttenuation(MacNodeId nodeId, Direction dir,
        Coord coord)
 {
-   double movement = .0;
    double speed = .0;
+   double correlationDist = .0;
 
    //COMPUTE DISTANCE between ue and eNodeB
    double sqrDistance = phy_->getCoord().distance(coord);
 
-   if (dir == DL) // sender is UE
-       speed = computeSpeed(nodeId, phy_->getCoord());
-   else
-       speed = computeSpeed(nodeId, coord);
+   EV << "RAW Coords (x,y,z) are: (" << coord.x << ", " << coord.y << ", " << coord.z << ")" << endl;
 
-   //If traveled distance is greater than correlation distance UE could have changed its state and
+   if (dir == DL){ // sender is UE
+       speed = computeSpeed(nodeId, phy_->getCoord());
+       correlationDist = computeCorrelationDistance(nodeId, phy_->getCoord());
+   } else {
+       speed = computeSpeed(nodeId, coord);
+       correlationDist = computeCorrelationDistance(nodeId, coord);
+   }
+
+   // If euclidean distance since last Los probabilty computation is greater than
+   // correlation distance UE could have changed its state and
    // its visibility from eNodeb, hence it is correct to recompute the los probability
-   if (movement > correlationDistance_
+   if (correlationDist > correlationDistance_
            || losMap_.find(nodeId) == losMap_.end())
    {
        computeLosProbability(sqrDistance, nodeId);
@@ -174,12 +183,15 @@ double LteRealisticChannelModel::getAttenuation(MacNodeId nodeId, Direction dir,
    // update current user position
 
    //if sender is a eNodeB
-   if (dir == DL)
+   if (dir == DL){
        //store the position of user
        updatePositionHistory(nodeId, phy_->getCoord());
-   else
+       updateCorrelationDistance(nodeId, phy_->getCoord());
+   } else {
        //sender is an UE
        updatePositionHistory(nodeId, coord);
+       updateCorrelationDistance(nodeId, coord);
+   }
 
    EV << "LteRealisticChannelModel::getAttenuation - computed attenuation at distance " << sqrDistance << " for eNb is " << attenuation << endl;
 
@@ -296,6 +308,30 @@ void LteRealisticChannelModel::updatePositionHistory(const MacNodeId nodeId,
    if (positionHistory_[nodeId].size() > 2) // if we have more than a past and a current element
        // drop the oldest one
        positionHistory_[nodeId].pop();
+}
+
+void LteRealisticChannelModel::updateCorrelationDistance(const MacNodeId nodeId, const inet::Coord coord){
+
+    if (lastCorrelationPoint_.find(nodeId) == lastCorrelationPoint_.end()){
+        // no lastCorrelationPoint set current point.
+        lastCorrelationPoint_[nodeId] = Position(NOW, coord);
+    } else if ((lastCorrelationPoint_[nodeId].first != NOW) &&
+                lastCorrelationPoint_[nodeId].second.distance(coord) > correlationDistance_) {
+        // check simtime_t first
+        lastCorrelationPoint_[nodeId] = Position(NOW, coord);
+    }
+}
+
+double LteRealisticChannelModel::computeCorrelationDistance(const MacNodeId nodeId, const inet::Coord coord){
+    double dist = 0.0;
+
+    if (lastCorrelationPoint_.find(nodeId) == lastCorrelationPoint_.end()){
+        // no lastCorrelationPoint found. Add current position and return dist = 0.0
+        lastCorrelationPoint_[nodeId] = Position(NOW, coord);
+    } else {
+        dist = lastCorrelationPoint_[nodeId].second.distance(coord);
+    }
+    return dist;
 }
 
 double LteRealisticChannelModel::computeSpeed(const MacNodeId nodeId,
@@ -1618,10 +1654,10 @@ void LteRealisticChannelModel::computeLosProbability(double d,
        throw cRuntimeError("Wrong path-loss scenario value %d", scenario_);
    }
    double random = uniform(0.0, 1.0);
-   if (random <= p)
+   //if (random <= p)
        losMap_[nodeId] = true;
-   else
-       losMap_[nodeId] = false;
+   //else
+   //    losMap_[nodeId] = false;
 }
 
 double LteRealisticChannelModel::computePathLoss(double distance, double dbp, bool los)

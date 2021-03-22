@@ -123,6 +123,8 @@ class ControllerService : public cSimpleModule{
 
     static std::map<int,double> MapTmpCreatedTime;
 
+    static std::map<int,bool> MapSkipMe;
+
     static std::map<int,double> MapspeedAheadEstimate;
     static std::map<int,double> MapaccAheadEstimate;
     static std::map<int,double> MapaccAheadEstimateTime;
@@ -175,6 +177,9 @@ class ControllerService : public cSimpleModule{
         virtual void handleIncomingReport(cMessage *msg);
         virtual void handleStartService(cMessage *msg);
         virtual void handleControlDirectives(cMessage *msg);
+
+        virtual void handleEmergencyDirective(cMessage *msg);
+
         virtual void writeLog(const std::string strLog);
 
         // output vectors for mobility stats
