@@ -245,7 +245,7 @@ void IP2lte::fromIpEnb(IPv4Datagram * datagram)
             IpDatagramQueue queue;
             hoFromIp_[destId] = queue;
         }
-
+        EV << "IP2lte::fromIpEnb - Node " << destAddr << " completing Handover... Packets held " << endl;
         hoFromIp_[destId].push_back(datagram);
         return;
     }

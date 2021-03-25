@@ -216,7 +216,7 @@ void UEPlatooner::handleMessage(cMessage *msg){
     }else if (!strcmp(msg->getName(), "ctrlPack")){
         MEcontrolPacket* ctrlPack = check_and_cast<MEcontrolPacket*>(msg);
         EV << simTime() << " UEPlatooner::handleCtrlMsg accelerate Directive " << ctrlPack->getCtrlAcc() << " m/s^2" << endl;
-        EV << " UEPlatooner::handleCtrlMsg @ " << simTime() << " packet Delay: " << (simTime()-ctrlPack->getTimestamp()) << endl;
+
 
         emit(downLatency_,simTime().dbl()-ctrlPack->getTimestamp().dbl());
         if(ctrlPack->getCarID()==CarID){
@@ -224,20 +224,14 @@ void UEPlatooner::handleMessage(cMessage *msg){
                 emit(RealRTT_,simTime().dbl()-ctrlPack->getCreatedTime());
                 std::string strPOST=std::to_string(CarID)+" "+std::to_string(ctrlPack->getFrameID());
                 writeLog(strPOST.c_str());
-                if((simTime().dbl()-ctrlPack->getCreatedTime())<0.5){
+                if((simTime().dbl()-ctrlPack->getCreatedTime())<0.2){
                     //SAFETY PROTOCOL: RESET reports before response counter
                     reportCount=0;
                     double tmpAcc=ctrlPack->getCtrlAcc();
-                    //if(!blnRushRush){
-                        EV << simTime() << " UEPlatooner::handleCtrlMsg for Car[" << ctrlPack->getCarID() << "] Frame-ID = " << ctrlPack->getFrameID() << " Served @ " << ctrlPack->getTimestamp() << endl;
 
-                    //}else{
-                    //    if(tmpAcc<0){
-                    //        tmpAcc=tmpAcc*1.1;
-                     //   }else{
-                     //       tmpAcc=tmpAcc*0.9;
-                      //  }
-                    //}
+                    EV << simTime() << " UEPlatooner::handleCtrlMsg for Car[" << ctrlPack->getCarID() << "] Frame-ID = " << ctrlPack->getFrameID() << " Served @ " << ctrlPack->getTimestamp() << endl;
+
+
                     setAccelerationDirective(tmpAcc);
                 }
             }else if((simTime().dbl()-ctrlPack->getTimestamp().dbl())<0.1){

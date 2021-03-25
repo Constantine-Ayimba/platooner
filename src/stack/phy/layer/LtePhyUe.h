@@ -32,6 +32,11 @@ class LtePhyUe : public LtePhyBase
     /** Self message to start the handover procedure */
     cMessage *handoverTrigger_;
 
+    /** Self message to WORK AROUND Holding Packets Bug */
+    cMessage *handoverFINISH_;
+    MacNodeId oldMaster;
+    int countFINISH=0;
+
     /** RSSI received from the current serving node */
     double currentMasterRssi_;
 
@@ -66,7 +71,7 @@ class LtePhyUe : public LtePhyBase
     double handoverDelta_;
 
     // time for completion of the handover procedure
-    double handoverLatency_;
+    simtime_t handoverLatency_;
 
     /**
      * Handover switch

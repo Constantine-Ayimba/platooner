@@ -93,7 +93,7 @@ double LteRealisticChannelModel::getAttenuation(MacNodeId nodeId, Direction dir,
    //COMPUTE DISTANCE between ue and eNodeB
    double sqrDistance = phy_->getCoord().distance(coord);
 
-   EV << "RAW Coords (x,y,z) are: (" << coord.x << ", " << coord.y << ", " << coord.z << ")" << endl;
+
 
    if (dir == DL){ // sender is UE
        speed = computeSpeed(nodeId, phy_->getCoord());
@@ -111,6 +111,9 @@ double LteRealisticChannelModel::getAttenuation(MacNodeId nodeId, Direction dir,
    {
        computeLosProbability(sqrDistance, nodeId);
    }
+
+   EV << "Line of Sight for: " << nodeId << " is " << losMap_[nodeId] << endl;
+   EV << "Shadowing for: " << nodeId << " is " << shadowing_ << endl;
 
    //compute attenuation based on selected scenario and based on LOS or NLOS
    bool los = losMap_[nodeId];

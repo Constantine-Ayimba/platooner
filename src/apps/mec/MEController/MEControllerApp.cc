@@ -82,7 +82,7 @@ void MEControllerApp::handleProcDelay(cMessage *msg){
     if(simTime().dbl()>timeSinceLastMsg_.dbl()) timeSinceLastMsg_ = simTime();
     if(!blnFirstRun_){
         blnFirstRun_=true;
-        dblDelay=par("MigrationDelay").doubleValue(); // implement delay due to switching MEC host
+        dblDelay=par("MigrationDelay"); // implement delay due to switching MEC host
         EV << " MEControllerApp::handleUEAppINFO - startUp delayed by Migration Time " << dblDelay << " seconds \n";
         timeSinceLastMsg_+=dblDelay;
 

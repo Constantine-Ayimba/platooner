@@ -1,0 +1,829 @@
+** Event #2484878  t=32.335  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on CarPack (inet::IPv4Datagram, id=1332087)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::toIpEnb - message from stack: send to IP layer
+** Event #2486923  t=32.363973380711  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on ctrlPack (inet::IPv4Datagram, id=1333604)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::fromIpEnb - message from IP layer: send to stack
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Src IP : 192.168.0.189
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Dst IP : 10.0.7.117
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Src Port : 4000
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Dst Port : 4000
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Seq Num  : 8
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Header Size : 8
+** Event #2487042  t=32.364473380711  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on ctrlPack (inet::IPv4Datagram, id=1333722)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::fromIpEnb - message from IP layer: send to stack
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Src IP : 192.168.0.189
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Dst IP : 10.0.7.153
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Src Port : 4000
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Dst Port : 4000
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Seq Num  : 3
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Header Size : 8
+** Event #2487310  t=32.366  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on airframe (LteAirFrame, id=1333855)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: received new LteAirFrame with ID 1333855 from channel
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteRealisticChannelModel::error
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: ------------ GET SINR ----------------
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteRealisticChannelModel::getSINR - srcId=3 - destId=1028 - DIR=DL - frameType=other
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: MACRO - txPwr 46 - ueCoord[(1810.46, 655.535, 0)] - enbCoord[(2596.19, 331.004, 0)] - ueId[1028] - enbId[3]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 using parameters - noiseFigure=7 - antennaGainTx=18 - antennaGainRx=0 - txPwr=46 - for ueId=1028
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: Line of Sight for: 1028 is 1
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: Shadowing for: 1028 is 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteRealisticChannelModel::getAttenuation - computed attenuation at distance 850.109 for eNb is 111.753
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 0 recvPower -49.7535 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.753 speed 28.109 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 1 recvPower -49.7535 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.753 speed 28.109 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 2 recvPower -49.7535 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.753 speed 28.109 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 3 recvPower -49.7535 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.753 speed 28.109 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 4 recvPower -49.7535 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.753 speed 28.109 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 5 recvPower -49.7535 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.753 speed 28.109 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 6 recvPower -49.7535 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.753 speed 28.109 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 7 recvPower -49.7535 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.753 speed 28.109 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 8 recvPower -49.7535 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.753 speed 28.109 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 9 recvPower -49.7535 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.753 speed 28.109 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 10 recvPower -49.7535 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.753 speed 28.109 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 11 recvPower -49.7535 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.753 speed 28.109 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 12 recvPower -49.7535 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.753 speed 28.109 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 13 recvPower -49.7535 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.753 speed 28.109 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 14 recvPower -49.7535 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.753 speed 28.109 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 15 recvPower -49.7535 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.753 speed 28.109 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 16 recvPower -49.7535 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.753 speed 28.109 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 17 recvPower -49.7535 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.753 speed 28.109 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 18 recvPower -49.7535 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.753 speed 28.109 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 19 recvPower -49.7535 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.753 speed 28.109 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 20 recvPower -49.7535 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.753 speed 28.109 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 21 recvPower -49.7535 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.753 speed 28.109 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 22 recvPower -49.7535 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.753 speed 28.109 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 23 recvPower -49.7535 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.753 speed 28.109 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 24 recvPower -49.7535 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.753 speed 28.109 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: **** Ext Cell Interference ****
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteRealisticChannelModel::getSINR - distance from my eNb=850.109 - DIR=DL
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.05841e-08] - sinr[47.7465]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 bler computation: [itxMode=1] - [cqi-1=14] - [snr=47]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::error direction DL node 1028 remote unit MACRO Band 0 SNR 47 CQI 15 BLER 1.1398e-05 success probability 0.999989 total success probability 0.999989
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::error direction DL node 1028 total ERROR probability  1.1398e-05 per with H-ARQ error reduction 1.1398e-05 - CQI[15]- random error extracted[0.942244]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: This is your lucky day (0.942244 > 1.1398e-05) -> Receive AirFrame.
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: Handled LteAirframe with ID 1333855 with result RECEIVED
+** Event #2487687  t=32.369  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on  (LteHarqFeedback, id=1334525)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: message from stack
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: UE with id 1028 sending message to the air channel. Dest=3
+** Event #2487691  t=32.369  Autopista_bologna.car[3].lteNic.ip2lte (IP2lte, id=1991)  on ctrlPack (inet::IPv4Datagram, id=1334535)
+
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: LteIp: message from stack: send to transport
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: IP2lte::toIpUe - message from stack: send to IP layer
+** Event #2492135  t=32.424  Autopista_bologna.car[3].lteNic.ip2lte (IP2lte, id=1991)  on CarPack (inet::IPv4Datagram, id=1338647)
+
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: LteIp: message from transport: send to stack
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: IP2lte::fromIpUe - message from IP layer: send to stack
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: Src IP : 10.0.7.189
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: Dst IP : 192.168.0.189
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: Src Port : 4000
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: Dst Port : 4000
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: Seq Num  : 310
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: Header Size : 28
+** Event #2492241  t=32.424  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on RacRequest (LteRac, id=1338841)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: message from stack
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: UE with id 1028 sending message to the air channel. Dest=3
+** Event #2492634  t=32.426  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on harqFeedback-grant (LteAirFrame, id=1339144)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: received new LteAirFrame with ID 1339144 from channel
+** Event #2492738  t=32.427  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on harqFeedback-grant (LteAirFrame, id=1339306)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: received new LteAirFrame with ID 1339306 from channel
+** Event #2492910  t=32.428  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on  (LteMacPdu, id=1339881)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: message from stack
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: UE with id 1028 sending message to the air channel. Dest=3
+** Event #2493373  t=32.432  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on CarPack (inet::IPv4Datagram, id=1340604)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::toIpEnb - message from stack: send to IP layer
+** Event #2493374  t=32.432  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on CarPack (inet::IPv4Datagram, id=1340606)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::toIpEnb - message from stack: send to IP layer
+** Event #2493995  t=32.433  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on harqFeedback-grant (LteAirFrame, id=1340678)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: received new LteAirFrame with ID 1340678 from channel
+** Event #2494453  t=32.435  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on CarPack (inet::IPv4Datagram, id=1342080)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::toIpEnb - message from stack: send to IP layer
+** Event #2496522  t=32.463403538701  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on ctrlPack (inet::IPv4Datagram, id=1343619)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::fromIpEnb - message from IP layer: send to stack
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Src IP : 192.168.0.189
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Dst IP : 10.0.7.81
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Src Port : 4000
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Dst Port : 4000
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Seq Num  : 9
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Header Size : 8
+** Event #2496534  t=32.463453597101  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on ctrlPack (inet::IPv4Datagram, id=1343639)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::fromIpEnb - message from IP layer: send to stack
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Src IP : 192.168.0.189
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Dst IP : 10.0.7.117
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Src Port : 4000
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Dst Port : 4000
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Seq Num  : 9
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Header Size : 8
+** Event #2496571  t=32.463953538701  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on ctrlPack (inet::IPv4Datagram, id=1343688)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::fromIpEnb - message from IP layer: send to stack
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Src IP : 192.168.0.189
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Dst IP : 10.0.7.153
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Src Port : 4000
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Dst Port : 4000
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Seq Num  : 4
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Header Size : 8
+** Event #2496945  t=32.466  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on airframe (LteAirFrame, id=1343954)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: received new LteAirFrame with ID 1343954 from channel
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteRealisticChannelModel::error
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: ------------ GET SINR ----------------
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteRealisticChannelModel::getSINR - srcId=3 - destId=1028 - DIR=DL - frameType=other
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: MACRO - txPwr 46 - ueCoord[(1808.06, 656.865, 0)] - enbCoord[(2596.19, 331.004, 0)] - ueId[1028] - enbId[3]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 using parameters - noiseFigure=7 - antennaGainTx=18 - antennaGainRx=0 - txPwr=46 - for ueId=1028
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: Line of Sight for: 1028 is 1
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: Shadowing for: 1028 is 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteRealisticChannelModel::getAttenuation - computed attenuation at distance 852.834 for eNb is 111.809
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 0 recvPower -49.8091 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.809 speed 27.5159 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 1 recvPower -49.8091 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.809 speed 27.5159 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 2 recvPower -49.8091 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.809 speed 27.5159 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 3 recvPower -49.8091 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.809 speed 27.5159 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 4 recvPower -49.8091 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.809 speed 27.5159 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 5 recvPower -49.8091 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.809 speed 27.5159 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 6 recvPower -49.8091 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.809 speed 27.5159 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 7 recvPower -49.8091 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.809 speed 27.5159 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 8 recvPower -49.8091 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.809 speed 27.5159 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 9 recvPower -49.8091 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.809 speed 27.5159 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 10 recvPower -49.8091 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.809 speed 27.5159 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 11 recvPower -49.8091 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.809 speed 27.5159 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 12 recvPower -49.8091 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.809 speed 27.5159 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 13 recvPower -49.8091 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.809 speed 27.5159 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 14 recvPower -49.8091 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.809 speed 27.5159 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 15 recvPower -49.8091 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.809 speed 27.5159 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 16 recvPower -49.8091 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.809 speed 27.5159 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 17 recvPower -49.8091 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.809 speed 27.5159 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 18 recvPower -49.8091 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.809 speed 27.5159 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 19 recvPower -49.8091 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.809 speed 27.5159 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 20 recvPower -49.8091 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.809 speed 27.5159 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 21 recvPower -49.8091 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.809 speed 27.5159 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 22 recvPower -49.8091 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.809 speed 27.5159 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 23 recvPower -49.8091 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.809 speed 27.5159 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 24 recvPower -49.8091 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.809 speed 27.5159 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: **** Ext Cell Interference ****
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteRealisticChannelModel::getSINR - distance from my eNb=852.834 - DIR=DL
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.04495e-08] - sinr[47.6909]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 bler computation: [itxMode=1] - [cqi-1=14] - [snr=47]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::error direction DL node 1028 remote unit MACRO Band 0 SNR 47 CQI 15 BLER 1.1398e-05 success probability 0.999989 total success probability 0.999989
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::error direction DL node 1028 total ERROR probability  1.1398e-05 per with H-ARQ error reduction 1.1398e-05 - CQI[15]- random error extracted[0.296761]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: This is your lucky day (0.296761 > 1.1398e-05) -> Receive AirFrame.
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: Handled LteAirframe with ID 1343954 with result RECEIVED
+** Event #2497359  t=32.469  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on  (LteHarqFeedback, id=1344693)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: message from stack
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: UE with id 1028 sending message to the air channel. Dest=3
+** Event #2497363  t=32.469  Autopista_bologna.car[3].lteNic.ip2lte (IP2lte, id=1991)  on ctrlPack (inet::IPv4Datagram, id=1344703)
+
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: LteIp: message from stack: send to transport
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: IP2lte::toIpUe - message from stack: send to IP layer
+** Event #2500271  t=32.5  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on handoverFrame (LteAirFrame, id=1347646)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: received new LteAirFrame with ID 1347646 from channel
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: ------------ GET SINR ----------------
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteRealisticChannelModel::getSINR - srcId=1 - destId=1028 - DIR=DL - frameType=other
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: MACRO - txPwr 46 - ueCoord[(1807.11, 657.395, 0)] - enbCoord[(1395, 1045, 0)] - ueId[1028] - enbId[1]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 using parameters - noiseFigure=7 - antennaGainTx=18 - antennaGainRx=0 - txPwr=46 - for ueId=1028
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: Line of Sight for: 1028 is 1
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: Shadowing for: 1028 is 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteRealisticChannelModel::getAttenuation - computed attenuation at distance 565.747 for eNb is 104.679
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 0 recvPower -42.6794 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 104.679 speed 28.6223 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 1 recvPower -42.6794 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 104.679 speed 28.6223 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 2 recvPower -42.6794 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 104.679 speed 28.6223 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 3 recvPower -42.6794 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 104.679 speed 28.6223 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 4 recvPower -42.6794 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 104.679 speed 28.6223 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 5 recvPower -42.6794 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 104.679 speed 28.6223 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 6 recvPower -42.6794 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 104.679 speed 28.6223 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 7 recvPower -42.6794 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 104.679 speed 28.6223 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 8 recvPower -42.6794 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 104.679 speed 28.6223 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 9 recvPower -42.6794 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 104.679 speed 28.6223 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 10 recvPower -42.6794 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 104.679 speed 28.6223 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 11 recvPower -42.6794 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 104.679 speed 28.6223 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 12 recvPower -42.6794 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 104.679 speed 28.6223 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 13 recvPower -42.6794 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 104.679 speed 28.6223 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 14 recvPower -42.6794 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 104.679 speed 28.6223 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 15 recvPower -42.6794 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 104.679 speed 28.6223 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 16 recvPower -42.6794 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 104.679 speed 28.6223 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 17 recvPower -42.6794 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 104.679 speed 28.6223 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 18 recvPower -42.6794 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 104.679 speed 28.6223 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 19 recvPower -42.6794 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 104.679 speed 28.6223 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 20 recvPower -42.6794 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 104.679 speed 28.6223 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 21 recvPower -42.6794 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 104.679 speed 28.6223 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 22 recvPower -42.6794 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 104.679 speed 28.6223 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 23 recvPower -42.6794 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 104.679 speed 28.6223 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 24 recvPower -42.6794 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 104.679 speed 28.6223 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: **** Ext Cell Interference ****
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteRealisticChannelModel::getSINR - distance from my eNb=565.747 - DIR=DL
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[5.39587e-08] - sinr[54.8206]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[5.39587e-08] - sinr[54.8206]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[5.39587e-08] - sinr[54.8206]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[5.39587e-08] - sinr[54.8206]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[5.39587e-08] - sinr[54.8206]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[5.39587e-08] - sinr[54.8206]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[5.39587e-08] - sinr[54.8206]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[5.39587e-08] - sinr[54.8206]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[5.39587e-08] - sinr[54.8206]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[5.39587e-08] - sinr[54.8206]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[5.39587e-08] - sinr[54.8206]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[5.39587e-08] - sinr[54.8206]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[5.39587e-08] - sinr[54.8206]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[5.39587e-08] - sinr[54.8206]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[5.39587e-08] - sinr[54.8206]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[5.39587e-08] - sinr[54.8206]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[5.39587e-08] - sinr[54.8206]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[5.39587e-08] - sinr[54.8206]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[5.39587e-08] - sinr[54.8206]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[5.39587e-08] - sinr[54.8206]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[5.39587e-08] - sinr[54.8206]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[5.39587e-08] - sinr[54.8206]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[5.39587e-08] - sinr[54.8206]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[5.39587e-08] - sinr[54.8206]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[5.39587e-08] - sinr[54.8206]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: UE 1028 broadcast frame from 1 with RSSI: 54.8206 at 32.5
+** Event #2500306  t=32.5  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on handoverFrame (LteAirFrame, id=1347717)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: received new LteAirFrame with ID 1347717 from channel
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: ------------ GET SINR ----------------
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteRealisticChannelModel::getSINR - srcId=2 - destId=1028 - DIR=DL - frameType=other
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: MACRO - txPwr 46 - ueCoord[(1807.11, 657.395, 0)] - enbCoord[(167.496, 777.66, 0)] - ueId[1028] - enbId[2]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 using parameters - noiseFigure=7 - antennaGainTx=18 - antennaGainRx=0 - txPwr=46 - for ueId=1028
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: Line of Sight for: 1028 is 1
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: Shadowing for: 1028 is 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteRealisticChannelModel::getAttenuation - computed attenuation at distance 1644.02 for eNb is 123.211
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 0 recvPower -61.2107 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 123.211 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 1 recvPower -61.2107 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 123.211 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 2 recvPower -61.2107 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 123.211 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 3 recvPower -61.2107 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 123.211 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 4 recvPower -61.2107 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 123.211 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 5 recvPower -61.2107 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 123.211 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 6 recvPower -61.2107 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 123.211 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 7 recvPower -61.2107 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 123.211 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 8 recvPower -61.2107 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 123.211 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 9 recvPower -61.2107 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 123.211 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 10 recvPower -61.2107 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 123.211 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 11 recvPower -61.2107 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 123.211 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 12 recvPower -61.2107 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 123.211 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 13 recvPower -61.2107 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 123.211 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 14 recvPower -61.2107 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 123.211 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 15 recvPower -61.2107 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 123.211 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 16 recvPower -61.2107 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 123.211 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 17 recvPower -61.2107 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 123.211 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 18 recvPower -61.2107 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 123.211 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 19 recvPower -61.2107 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 123.211 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 20 recvPower -61.2107 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 123.211 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 21 recvPower -61.2107 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 123.211 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 22 recvPower -61.2107 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 123.211 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 23 recvPower -61.2107 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 123.211 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 24 recvPower -61.2107 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 123.211 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: **** Ext Cell Interference ****
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteRealisticChannelModel::getSINR - distance from my eNb=1644.02 - DIR=DL
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[7.56707e-10] - sinr[36.2893]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[7.56707e-10] - sinr[36.2893]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[7.56707e-10] - sinr[36.2893]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[7.56707e-10] - sinr[36.2893]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[7.56707e-10] - sinr[36.2893]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[7.56707e-10] - sinr[36.2893]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[7.56707e-10] - sinr[36.2893]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[7.56707e-10] - sinr[36.2893]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[7.56707e-10] - sinr[36.2893]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[7.56707e-10] - sinr[36.2893]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[7.56707e-10] - sinr[36.2893]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[7.56707e-10] - sinr[36.2893]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[7.56707e-10] - sinr[36.2893]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[7.56707e-10] - sinr[36.2893]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[7.56707e-10] - sinr[36.2893]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[7.56707e-10] - sinr[36.2893]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[7.56707e-10] - sinr[36.2893]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[7.56707e-10] - sinr[36.2893]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[7.56707e-10] - sinr[36.2893]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[7.56707e-10] - sinr[36.2893]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[7.56707e-10] - sinr[36.2893]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[7.56707e-10] - sinr[36.2893]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[7.56707e-10] - sinr[36.2893]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[7.56707e-10] - sinr[36.2893]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[7.56707e-10] - sinr[36.2893]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: UE 1028 broadcast frame from 2 with RSSI: 36.2893 at 32.5
+** Event #2500341  t=32.5  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on handoverFrame (LteAirFrame, id=1347788)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: received new LteAirFrame with ID 1347788 from channel
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: DAS Filter: Received Broadcast
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: DAS Filter: ReportingSet now contains:
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: ------------ GET SINR ----------------
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteRealisticChannelModel::getSINR - srcId=3 - destId=1028 - DIR=DL - frameType=other
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: MACRO - txPwr 46 - ueCoord[(1807.11, 657.395, 0)] - enbCoord[(2596.19, 331.004, 0)] - ueId[1028] - enbId[3]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 using parameters - noiseFigure=7 - antennaGainTx=18 - antennaGainRx=0 - txPwr=46 - for ueId=1028
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: Line of Sight for: 1028 is 1
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: Shadowing for: 1028 is 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteRealisticChannelModel::getAttenuation - computed attenuation at distance 853.92 for eNb is 111.831
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 0 recvPower -49.8312 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.831 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 1 recvPower -49.8312 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.831 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 2 recvPower -49.8312 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.831 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 3 recvPower -49.8312 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.831 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 4 recvPower -49.8312 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.831 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 5 recvPower -49.8312 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.831 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 6 recvPower -49.8312 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.831 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 7 recvPower -49.8312 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.831 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 8 recvPower -49.8312 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.831 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 9 recvPower -49.8312 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.831 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 10 recvPower -49.8312 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.831 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 11 recvPower -49.8312 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.831 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 12 recvPower -49.8312 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.831 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 13 recvPower -49.8312 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.831 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 14 recvPower -49.8312 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.831 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 15 recvPower -49.8312 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.831 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 16 recvPower -49.8312 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.831 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 17 recvPower -49.8312 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.831 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 18 recvPower -49.8312 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.831 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 19 recvPower -49.8312 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.831 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 20 recvPower -49.8312 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.831 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 21 recvPower -49.8312 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.831 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 22 recvPower -49.8312 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.831 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 23 recvPower -49.8312 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.831 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 24 recvPower -49.8312 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 111.831 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: **** Ext Cell Interference ****
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteRealisticChannelModel::getSINR - distance from my eNb=853.92 - DIR=DL
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.03964e-08] - sinr[47.6688]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.03964e-08] - sinr[47.6688]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.03964e-08] - sinr[47.6688]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.03964e-08] - sinr[47.6688]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.03964e-08] - sinr[47.6688]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.03964e-08] - sinr[47.6688]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.03964e-08] - sinr[47.6688]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.03964e-08] - sinr[47.6688]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.03964e-08] - sinr[47.6688]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.03964e-08] - sinr[47.6688]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.03964e-08] - sinr[47.6688]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.03964e-08] - sinr[47.6688]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.03964e-08] - sinr[47.6688]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.03964e-08] - sinr[47.6688]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.03964e-08] - sinr[47.6688]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.03964e-08] - sinr[47.6688]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.03964e-08] - sinr[47.6688]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.03964e-08] - sinr[47.6688]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.03964e-08] - sinr[47.6688]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.03964e-08] - sinr[47.6688]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.03964e-08] - sinr[47.6688]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.03964e-08] - sinr[47.6688]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.03964e-08] - sinr[47.6688]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.03964e-08] - sinr[47.6688]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[1.03964e-08] - sinr[47.6688]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: RU0 RSSI: 47.6688 is associated
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: UE 1028 broadcast frame from 3 with RSSI: 47.6688 at 32.5
+** Event #2500376  t=32.5  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on handoverFrame (LteAirFrame, id=1347859)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: received new LteAirFrame with ID 1347859 from channel
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: ------------ GET SINR ----------------
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteRealisticChannelModel::getSINR - srcId=4 - destId=1028 - DIR=DL - frameType=other
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: MACRO - txPwr 46 - ueCoord[(1807.11, 657.395, 0)] - enbCoord[(486.536, 1774.66, 0)] - ueId[1028] - enbId[4]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 using parameters - noiseFigure=7 - antennaGainTx=18 - antennaGainRx=0 - txPwr=46 - for ueId=1028
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: Line of Sight for: 1028 is 1
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: Shadowing for: 1028 is 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteRealisticChannelModel::getAttenuation - computed attenuation at distance 1729.79 for eNb is 124.094
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 0 recvPower -62.0943 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 124.094 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 1 recvPower -62.0943 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 124.094 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 2 recvPower -62.0943 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 124.094 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 3 recvPower -62.0943 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 124.094 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 4 recvPower -62.0943 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 124.094 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 5 recvPower -62.0943 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 124.094 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 6 recvPower -62.0943 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 124.094 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 7 recvPower -62.0943 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 124.094 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 8 recvPower -62.0943 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 124.094 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 9 recvPower -62.0943 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 124.094 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 10 recvPower -62.0943 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 124.094 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 11 recvPower -62.0943 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 124.094 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 12 recvPower -62.0943 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 124.094 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 13 recvPower -62.0943 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 124.094 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 14 recvPower -62.0943 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 124.094 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 15 recvPower -62.0943 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 124.094 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 16 recvPower -62.0943 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 124.094 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 17 recvPower -62.0943 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 124.094 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 18 recvPower -62.0943 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 124.094 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 19 recvPower -62.0943 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 124.094 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 20 recvPower -62.0943 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 124.094 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 21 recvPower -62.0943 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 124.094 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 22 recvPower -62.0943 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 124.094 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 23 recvPower -62.0943 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 124.094 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 24 recvPower -62.0943 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 124.094 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: **** Ext Cell Interference ****
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteRealisticChannelModel::getSINR - distance from my eNb=1729.79 - DIR=DL
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[6.1741e-10] - sinr[35.4057]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[6.1741e-10] - sinr[35.4057]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[6.1741e-10] - sinr[35.4057]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[6.1741e-10] - sinr[35.4057]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[6.1741e-10] - sinr[35.4057]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[6.1741e-10] - sinr[35.4057]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[6.1741e-10] - sinr[35.4057]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[6.1741e-10] - sinr[35.4057]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[6.1741e-10] - sinr[35.4057]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[6.1741e-10] - sinr[35.4057]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[6.1741e-10] - sinr[35.4057]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[6.1741e-10] - sinr[35.4057]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[6.1741e-10] - sinr[35.4057]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[6.1741e-10] - sinr[35.4057]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[6.1741e-10] - sinr[35.4057]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[6.1741e-10] - sinr[35.4057]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[6.1741e-10] - sinr[35.4057]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[6.1741e-10] - sinr[35.4057]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[6.1741e-10] - sinr[35.4057]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[6.1741e-10] - sinr[35.4057]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[6.1741e-10] - sinr[35.4057]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[6.1741e-10] - sinr[35.4057]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[6.1741e-10] - sinr[35.4057]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[6.1741e-10] - sinr[35.4057]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[6.1741e-10] - sinr[35.4057]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: UE 1028 broadcast frame from 4 with RSSI: 35.4057 at 32.5
+** Event #2500411  t=32.5  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on handoverFrame (LteAirFrame, id=1347930)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: received new LteAirFrame with ID 1347930 from channel
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: ------------ GET SINR ----------------
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteRealisticChannelModel::getSINR - srcId=5 - destId=1028 - DIR=DL - frameType=other
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: MACRO - txPwr 46 - ueCoord[(1807.11, 657.395, 0)] - enbCoord[(2488.51, 1647.04, 0)] - ueId[1028] - enbId[5]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 using parameters - noiseFigure=7 - antennaGainTx=18 - antennaGainRx=0 - txPwr=46 - for ueId=1028
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: Line of Sight for: 1028 is 1
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: Shadowing for: 1028 is 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteRealisticChannelModel::getAttenuation - computed attenuation at distance 1201.55 for eNb is 117.764
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 0 recvPower -55.7641 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 117.764 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 1 recvPower -55.7641 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 117.764 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 2 recvPower -55.7641 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 117.764 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 3 recvPower -55.7641 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 117.764 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 4 recvPower -55.7641 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 117.764 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 5 recvPower -55.7641 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 117.764 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 6 recvPower -55.7641 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 117.764 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 7 recvPower -55.7641 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 117.764 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 8 recvPower -55.7641 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 117.764 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 9 recvPower -55.7641 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 117.764 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 10 recvPower -55.7641 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 117.764 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 11 recvPower -55.7641 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 117.764 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 12 recvPower -55.7641 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 117.764 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 13 recvPower -55.7641 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 117.764 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 14 recvPower -55.7641 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 117.764 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 15 recvPower -55.7641 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 117.764 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 16 recvPower -55.7641 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 117.764 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 17 recvPower -55.7641 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 117.764 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 18 recvPower -55.7641 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 117.764 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 19 recvPower -55.7641 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 117.764 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 20 recvPower -55.7641 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 117.764 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 21 recvPower -55.7641 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 117.764 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 22 recvPower -55.7641 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 117.764 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 23 recvPower -55.7641 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 117.764 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 24 recvPower -55.7641 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 117.764 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: **** Ext Cell Interference ****
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteRealisticChannelModel::getSINR - distance from my eNb=1201.55 - DIR=DL
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.65209e-09] - sinr[41.7359]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.65209e-09] - sinr[41.7359]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.65209e-09] - sinr[41.7359]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.65209e-09] - sinr[41.7359]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.65209e-09] - sinr[41.7359]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.65209e-09] - sinr[41.7359]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.65209e-09] - sinr[41.7359]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.65209e-09] - sinr[41.7359]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.65209e-09] - sinr[41.7359]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.65209e-09] - sinr[41.7359]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.65209e-09] - sinr[41.7359]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.65209e-09] - sinr[41.7359]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.65209e-09] - sinr[41.7359]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.65209e-09] - sinr[41.7359]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.65209e-09] - sinr[41.7359]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.65209e-09] - sinr[41.7359]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.65209e-09] - sinr[41.7359]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.65209e-09] - sinr[41.7359]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.65209e-09] - sinr[41.7359]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.65209e-09] - sinr[41.7359]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.65209e-09] - sinr[41.7359]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.65209e-09] - sinr[41.7359]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.65209e-09] - sinr[41.7359]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.65209e-09] - sinr[41.7359]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.65209e-09] - sinr[41.7359]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: UE 1028 broadcast frame from 5 with RSSI: 41.7359 at 32.5
+** Event #2500446  t=32.5  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on handoverFrame (LteAirFrame, id=1348001)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: received new LteAirFrame with ID 1348001 from channel
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: ------------ GET SINR ----------------
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteRealisticChannelModel::getSINR - srcId=6 - destId=1028 - DIR=DL - frameType=other
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: MACRO - txPwr 46 - ueCoord[(1807.11, 657.395, 0)] - enbCoord[(1328, 127.616, 0)] - ueId[1028] - enbId[6]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 using parameters - noiseFigure=7 - antennaGainTx=18 - antennaGainRx=0 - txPwr=46 - for ueId=1028
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: Line of Sight for: 1028 is 1
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: Shadowing for: 1028 is 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteRealisticChannelModel::getAttenuation - computed attenuation at distance 714.287 for eNb is 108.729
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 0 recvPower -46.7294 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 108.729 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 1 recvPower -46.7294 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 108.729 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 2 recvPower -46.7294 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 108.729 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 3 recvPower -46.7294 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 108.729 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 4 recvPower -46.7294 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 108.729 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 5 recvPower -46.7294 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 108.729 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 6 recvPower -46.7294 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 108.729 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 7 recvPower -46.7294 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 108.729 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 8 recvPower -46.7294 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 108.729 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 9 recvPower -46.7294 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 108.729 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 10 recvPower -46.7294 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 108.729 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 11 recvPower -46.7294 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 108.729 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 12 recvPower -46.7294 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 108.729 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 13 recvPower -46.7294 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 108.729 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 14 recvPower -46.7294 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 108.729 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 15 recvPower -46.7294 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 108.729 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 16 recvPower -46.7294 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 108.729 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 17 recvPower -46.7294 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 108.729 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 18 recvPower -46.7294 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 108.729 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 19 recvPower -46.7294 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 108.729 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 20 recvPower -46.7294 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 108.729 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 21 recvPower -46.7294 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 108.729 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 22 recvPower -46.7294 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 108.729 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 23 recvPower -46.7294 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 108.729 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LteRealisticChannelModel::getSINR node 1028 NORMAL PACKET  band 24 recvPower -46.7294 direction DL antenna gain tx 18 antenna gain rx 0 noise figure 7 cable loss   2 attenuation (pathloss + shadowing) 108.729 speed 32.1289 thermal noise -104.5 fading attenuation 0
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: **** Ext Cell Interference ****
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteRealisticChannelModel::getSINR - distance from my eNb=714.287 - DIR=DL
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.12354e-08] - sinr[50.7706]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.12354e-08] - sinr[50.7706]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.12354e-08] - sinr[50.7706]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.12354e-08] - sinr[50.7706]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.12354e-08] - sinr[50.7706]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.12354e-08] - sinr[50.7706]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.12354e-08] - sinr[50.7706]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.12354e-08] - sinr[50.7706]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.12354e-08] - sinr[50.7706]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.12354e-08] - sinr[50.7706]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.12354e-08] - sinr[50.7706]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.12354e-08] - sinr[50.7706]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.12354e-08] - sinr[50.7706]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.12354e-08] - sinr[50.7706]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.12354e-08] - sinr[50.7706]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.12354e-08] - sinr[50.7706]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.12354e-08] - sinr[50.7706]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.12354e-08] - sinr[50.7706]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.12354e-08] - sinr[50.7706]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.12354e-08] - sinr[50.7706]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.12354e-08] - sinr[50.7706]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.12354e-08] - sinr[50.7706]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.12354e-08] - sinr[50.7706]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.12354e-08] - sinr[50.7706]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 	 ext[0] - multi[0] - recvPwr[2.12354e-08] - sinr[50.7706]
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: UE 1028 broadcast frame from 6 with RSSI: 50.7706 at 32.5
+** Event #2500473  t=32.50001  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on selfmsg handoverStarter (omnetpp::cMessage, id=27161)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 32.50001 LtePhyUe::handleSelfMessage UE[1028] Hand-Over Counter @ 3
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: ####Handover starting:####
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: current master: 3
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: current rssi: 47.6688
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: candidate master: 1
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: candidate rssi: 47.6688
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: ############
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 32.50001 LtePhyUe::triggerHandover - UE 1028 is starting handover to eNB 1...
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 32.50001 IP2lte::triggerHandoverUe - start holding packets
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 32.50001 IP2lte::triggerHandoverSource - start tunneling of packets destined to 1028 towards eNB 1
+INFO (LteHandoverManager)Autopista_bologna.eNodeB3.lteNic.handoverManager: Autopista_bologna.eNodeB3.lteNic.handoverManager: 32.50001 LteHandoverManager::sendHandoverCommand - Send handover command over X2 to eNB 1 for UE 1028
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: Trying to Write This to file33	car[3]	eNodeB1
+** Event #2500482  t=32.500012066575  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on selfmsg handoverTrigger (omnetpp::cMessage, id=1348104)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: ##################################
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: # LteAmc::detachUser. Id: 1028, direction: UL
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: ##################################
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: ##################################
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: # LteAmc::detachUser. Id: 1028, direction: DL
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: ##################################
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: ##################################
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: # LteAmc::attachUser. Id: 1028, direction: UL
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: ##################################
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteAmc::attachUser. Id 1028 is not known (it is the first time we see him).
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: ##################################
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: # LteAmc::attachUser. Id: 1028, direction: DL
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: ##################################
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LteAmc::attachUser. Id 1028 is not known (it is the first time we see him).
+INFO (LteBinder)Autopista_bologna.binder: Autopista_bologna.binder: LteBinder : Unregistering slave 1028 from master 3
+INFO (LteBinder)Autopista_bologna.binder: Autopista_bologna.binder: LteBinder : Registering slave 1028 to master 1
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 32.500012066575 LteDlFeedbackGenerator::handleHandover - Master ID updated to 1
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: 32.500012066575 LtePhyUe::doHandover - UE 1028 has completed handover to eNB 1...
+INFO (LteHandoverManager)Autopista_bologna.eNodeB1.lteNic.handoverManager: Autopista_bologna.eNodeB1.lteNic.handoverManager: 32.500012066575 LteHandoverManager::sendHandoverCommand - Send handover command over X2 to eNB 3 for UE 1028
+** Event #2501983  t=32.524  Autopista_bologna.car[3].lteNic.ip2lte (IP2lte, id=1991)  on CarPack (inet::IPv4Datagram, id=1349206)
+
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: LteIp: message from transport: send to stack
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: IP2lte::fromIpUe - message from IP layer: send to stack
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: Src IP : 10.0.7.189
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: Dst IP : 192.168.0.189
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: Src Port : 4000
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: Dst Port : 4000
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: Seq Num  : 311
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: Header Size : 28
+** Event #2502089  t=32.524  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on RacRequest (LteRac, id=1349400)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: message from stack
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: UE with id 1028 sending message to the air channel. Dest=1
+** Event #2502494  t=32.526  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on harqFeedback-grant (LteAirFrame, id=1349711)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: received new LteAirFrame with ID 1349711 from channel
+** Event #2502600  t=32.527  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on harqFeedback-grant (LteAirFrame, id=1349859)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: received new LteAirFrame with ID 1349859 from channel
+** Event #2502774  t=32.528  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on  (LteMacPdu, id=1350463)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: message from stack
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: UE with id 1028 sending message to the air channel. Dest=1
+** Event #2503249  t=32.532  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on CarPack (inet::IPv4Datagram, id=1351203)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::toIpEnb - message from stack: send to IP layer
+** Event #2503250  t=32.532  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on CarPack (inet::IPv4Datagram, id=1351205)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::toIpEnb - message from stack: send to IP layer
+** Event #2503251  t=32.532  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on CarPack (inet::IPv4Datagram, id=1351207)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::toIpEnb - message from stack: send to IP layer
+** Event #2503908  t=32.533  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on harqFeedback-grant (LteAirFrame, id=1351193)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: received new LteAirFrame with ID 1351193 from channel
+** Event #2504350  t=32.535  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on CarPack (inet::IPv4Datagram, id=1352690)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::toIpEnb - message from stack: send to IP layer
+** Event #2506331  t=32.562191464263  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on ctrlPack (inet::IPv4Datagram, id=1354159)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::fromIpEnb - message from IP layer: send to stack
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Src IP : 192.168.0.189
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Dst IP : 10.0.7.117
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Src Port : 4000
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Dst Port : 4000
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Seq Num  : 10
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Header Size : 8
+** Event #2506369  t=32.562691464263  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on ctrlPack (inet::IPv4Datagram, id=1354208)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::fromIpEnb - message from IP layer: send to stack
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Src IP : 192.168.0.189
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Dst IP : 10.0.7.153
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Src Port : 4000
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Dst Port : 4000
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Seq Num  : 5
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Header Size : 8
+** Event #2506467  t=32.563191464263  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on ctrlPack (inet::IPv4Datagram, id=1354327)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::fromIpEnb - message from IP layer: send to stack
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::fromIpEnb - Node 10.0.7.189 completing Handover... Packets held
+** Event #2511569  t=32.624  Autopista_bologna.car[3].lteNic.ip2lte (IP2lte, id=1991)  on CarPack (inet::IPv4Datagram, id=1359182)
+
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: LteIp: message from transport: send to stack
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: IP2lte::fromIpUe - message from IP layer: send to stack
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: Src IP : 10.0.7.189
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: Dst IP : 192.168.0.189
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: Src Port : 4000
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: Dst Port : 4000
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: Seq Num  : 312
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: Header Size : 28
+** Event #2511675  t=32.624  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on RacRequest (LteRac, id=1359376)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: message from stack
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: UE with id 1028 sending message to the air channel. Dest=1
+** Event #2512068  t=32.626  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on harqFeedback-grant (LteAirFrame, id=1359679)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: received new LteAirFrame with ID 1359679 from channel
+** Event #2512172  t=32.627  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on harqFeedback-grant (LteAirFrame, id=1359817)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: received new LteAirFrame with ID 1359817 from channel
+** Event #2512344  t=32.628  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on  (LteMacPdu, id=1360416)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: message from stack
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: UE with id 1028 sending message to the air channel. Dest=1
+** Event #2512811  t=32.632  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on CarPack (inet::IPv4Datagram, id=1361149)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::toIpEnb - message from stack: send to IP layer
+** Event #2512812  t=32.632  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on CarPack (inet::IPv4Datagram, id=1361151)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::toIpEnb - message from stack: send to IP layer
+** Event #2512813  t=32.632  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on CarPack (inet::IPv4Datagram, id=1361153)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::toIpEnb - message from stack: send to IP layer
+** Event #2513458  t=32.633  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on harqFeedback-grant (LteAirFrame, id=1361139)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: received new LteAirFrame with ID 1361139 from channel
+** Event #2513900  t=32.635  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on CarPack (inet::IPv4Datagram, id=1362624)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::toIpEnb - message from stack: send to IP layer
+** Event #2515881  t=32.662741600029  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on ctrlPack (inet::IPv4Datagram, id=1364093)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::fromIpEnb - message from IP layer: send to stack
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Src IP : 192.168.0.189
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Dst IP : 10.0.7.117
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Src Port : 4000
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Dst Port : 4000
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Seq Num  : 11
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Header Size : 8
+** Event #2515974  t=32.663241600029  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on ctrlPack (inet::IPv4Datagram, id=1364195)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::fromIpEnb - message from IP layer: send to stack
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Src IP : 192.168.0.189
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Dst IP : 10.0.7.153
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Src Port : 4000
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Dst Port : 4000
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Seq Num  : 6
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Header Size : 8
+** Event #2516028  t=32.663741600029  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on ctrlPack (inet::IPv4Datagram, id=1364262)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::fromIpEnb - message from IP layer: send to stack
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::fromIpEnb - Node 10.0.7.189 completing Handover... Packets held
+** Event #2521151  t=32.724  Autopista_bologna.car[3].lteNic.ip2lte (IP2lte, id=1991)  on CarPack (inet::IPv4Datagram, id=1369164)
+
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: LteIp: message from transport: send to stack
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: IP2lte::fromIpUe - message from IP layer: send to stack
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: Src IP : 10.0.7.189
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: Dst IP : 192.168.0.189
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: Src Port : 4000
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: Dst Port : 4000
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: Seq Num  : 313
+INFO (IP2lte)Autopista_bologna.car[3].lteNic.ip2lte: Header Size : 28
+** Event #2521257  t=32.724  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on RacRequest (LteRac, id=1369358)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: message from stack
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: UE with id 1028 sending message to the air channel. Dest=1
+** Event #2521650  t=32.726  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on harqFeedback-grant (LteAirFrame, id=1369661)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: received new LteAirFrame with ID 1369661 from channel
+** Event #2521754  t=32.727  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on harqFeedback-grant (LteAirFrame, id=1369799)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: received new LteAirFrame with ID 1369799 from channel
+** Event #2521926  t=32.728  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on  (LteMacPdu, id=1370398)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: message from stack
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: UE with id 1028 sending message to the air channel. Dest=1
+** Event #2522393  t=32.732  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on CarPack (inet::IPv4Datagram, id=1371131)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::toIpEnb - message from stack: send to IP layer
+** Event #2522394  t=32.732  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on CarPack (inet::IPv4Datagram, id=1371133)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::toIpEnb - message from stack: send to IP layer
+** Event #2522395  t=32.732  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on CarPack (inet::IPv4Datagram, id=1371135)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::toIpEnb - message from stack: send to IP layer
+** Event #2523009  t=32.733  Autopista_bologna.car[3].lteNic.phy (LtePhyUe, id=1995)  on harqFeedback-grant (LteAirFrame, id=1371121)
+
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy:  LtePhyBase::handleMessage - new message received
+INFO (LtePhyUe)Autopista_bologna.car[3].lteNic.phy: LtePhy: received new LteAirFrame with ID 1371121 from channel
+** Event #2523444  t=32.735  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on CarPack (inet::IPv4Datagram, id=1372562)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::toIpEnb - message from stack: send to IP layer
+** Event #2525789  t=32.766686792891  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on ctrlPack (inet::IPv4Datagram, id=1374344)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::fromIpEnb - message from IP layer: send to stack
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Src IP : 192.168.0.189
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Dst IP : 10.0.7.81
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Src Port : 4000
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Dst Port : 4000
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Seq Num  : 10
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Header Size : 8
+** Event #2525801  t=32.766736851291  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on ctrlPack (inet::IPv4Datagram, id=1374364)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::fromIpEnb - message from IP layer: send to stack
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Src IP : 192.168.0.189
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Dst IP : 10.0.7.117
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Src Port : 4000
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Dst Port : 4000
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Seq Num  : 12
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Header Size : 8
+** Event #2525901  t=32.767236792891  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on ctrlPack (inet::IPv4Datagram, id=1374487)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::fromIpEnb - message from IP layer: send to stack
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Src IP : 192.168.0.189
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Dst IP : 10.0.7.153
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Src Port : 4000
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Dst Port : 4000
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Seq Num  : 7
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: Header Size : 8
+** Event #2525941  t=32.767736792891  Autopista_bologna.eNodeB1.lteNic.ip2lte (IP2lte, id=375)  on ctrlPack (inet::IPv4Datagram, id=1374538)
+
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::fromIpEnb - message from IP layer: send to stack
+INFO (IP2lte)Autopista_bologna.eNodeB1.lteNic.ip2lte: IP2lte::fromIpEnb - Node 10.0.7.189 completing Handover... Packets held
+

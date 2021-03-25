@@ -43,7 +43,7 @@ void LtePhyUe::initialize(int stage)
         nodeType_ = UE;
         useBattery_ = false;  // disabled
         enableHandover_ = par("enableHandover");
-        handoverLatency_ = par("handoverLatency").doubleValue();
+        handoverLatency_ = par("handoverLatency");
         dynamicCellAssociation_ = par("dynamicCellAssociation");
         currentMasterRssi_ = 0;
         candidateMasterRssi_ = 0;
@@ -180,18 +180,28 @@ void LtePhyUe::initialize(int stage)
 
 void LtePhyUe::handleSelfMessage(cMessage *msg)
 {
-    if (msg->isName("handoverStarter"))
+    if (msg->isName("handoverStarter")){
         //3 strikes Handover rule
         EV << simTime() << " LtePhyUe::handleSelfMessage UE[" << nodeId_ <<"] Hand-Over Counter @ " << HOCounter << endl;
         if(HOCounter==3){
             HOCounter=0;
             triggerHandover();
         }
-    else if (msg->isName("handoverTrigger"))
-    {
+    }else if (msg->isName("handoverTrigger")){
         doHandover();
+        countFINISH=0;
         delete msg;
         handoverTrigger_ = NULL;
+    }else if (msg->isName("Maliza")){
+        IP2lte* enbIp2lte =  check_and_cast<IP2lte*>(getSimulation()->getModule(binder_->getOmnetId(masterId_))->getSubmodule("lteNic")->getSubmodule("ip2lte"));
+        enbIp2lte->signalHandoverCompleteTarget(nodeId_,oldMaster);
+        if(countFINISH<1){
+            scheduleAt(simTime() + SimTime(5, SIMTIME_MS), handoverFINISH_);
+            countFINISH++;
+        }else{
+            delete msg;
+            handoverFINISH_ = NULL;
+        }
     }
 }
 
@@ -326,8 +336,9 @@ void LtePhyUe::triggerHandover()
     IP2lte* enbIp2lte =  check_and_cast<IP2lte*>(getSimulation()->getModule(binder_->getOmnetId(masterId_))->getSubmodule("lteNic")->getSubmodule("ip2lte"));
     enbIp2lte->triggerHandoverSource(nodeId_,candidateMasterId_);
     handoverTrigger_ = new cMessage("handoverTrigger");
+    handoverFINISH_ = new cMessage("Maliza");
 
-    handoverLatency_ = par("handoverLatency").doubleValue();//Added to account for parameter being made volatile
+    handoverLatency_ = par("handoverLatency");//Added to account for parameter being made volatile
     scheduleAt(simTime() + handoverLatency_, handoverTrigger_);
 
     //For-FollowME implementation
@@ -366,7 +377,7 @@ void LtePhyUe::doHandover()
     das_->setMasterRuSet(candidateMasterId_);
 
     // change masterId and notify handover to the MAC layer
-    MacNodeId oldMaster = masterId_;
+    oldMaster = masterId_;
     masterId_ = candidateMasterId_;
     mac_->doHandover(candidateMasterId_);  // do MAC operations for handover
     currentMasterRssi_ = candidateMasterRssi_;
@@ -396,6 +407,7 @@ void LtePhyUe::doHandover()
     // inform the eNB's IP2lte module to forward data to the target eNB
     IP2lte* enbIp2lte =  check_and_cast<IP2lte*>(getSimulation()->getModule(binder_->getOmnetId(masterId_))->getSubmodule("lteNic")->getSubmodule("ip2lte"));
     enbIp2lte->signalHandoverCompleteTarget(nodeId_,oldMaster);
+    scheduleAt(simTime() + SimTime(5, SIMTIME_MS), handoverFINISH_);
 }
 
 //Stop response from a dissociated ENodeB.
