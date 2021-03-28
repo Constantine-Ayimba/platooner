@@ -198,7 +198,7 @@ void UEPlatooner::handleMessage(cMessage *msg){
                     blnHushNow=false;hushNuCounter=0.0;
                 }
             }
-            */
+
             if(blnRushRush){
                 setAccelerationDirective(CarAcc);
             }
