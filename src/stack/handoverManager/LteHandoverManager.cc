@@ -98,7 +98,12 @@ void LteHandoverManager::sendHandoverCommand(MacNodeId ueId, MacNodeId enb, bool
     hoMsg->setControlInfo(ctrlInfo);
 
     // send to X2 Manager
-    send(PK(hoMsg),x2Manager_[OUT]);
+    try{
+        send(PK(hoMsg),x2Manager_[OUT]);
+    }catch(...){
+        EV<<NOW<<" LteHandoverManager::sendHandoverCommand - CAUGHT ERROR on " << enb << " for UE " << ueId << endl;
+        return;
+    }
 }
 
 void LteHandoverManager::receiveHandoverCommand(MacNodeId ueId, MacNodeId enb, bool startHo)
@@ -133,7 +138,12 @@ void LteHandoverManager::forwardDataToTargetEnb(IPv4Datagram* datagram, MacNodeI
     EV<<NOW<<" LteHandoverManager::forwardDataToTargetEnb - Send IP datagram to eNB " << targetEnb << endl;
 
     // send to X2 Manager
-    send(PK(hoMsg),x2Manager_[OUT]);
+    try{
+        send(PK(hoMsg),x2Manager_[OUT]);
+    }catch(...){
+        EV<<NOW<<" LteHandoverManager::forwardDataToTargetEnb - CAUGHT ERROR while transferring to eNB " << targetEnb << endl;
+        return;
+    }
 }
 
 void LteHandoverManager::receiveDataFromSourceEnb(IPv4Datagram* datagram, MacNodeId sourceEnb)

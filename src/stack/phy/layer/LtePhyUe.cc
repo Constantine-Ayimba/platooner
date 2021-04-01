@@ -199,7 +199,11 @@ void LtePhyUe::handleSelfMessage(cMessage *msg)
             scheduleAt(simTime() + SimTime(5, SIMTIME_MS), handoverFINISH_);
             countFINISH++;
         }else{
-            delete msg;
+            try{
+                delete msg;
+            }catch(...){
+                EV << simTime() << " LtePhyUe::handleSelfMessage CAUGHT ERROR for UE " << nodeId_ << endl;
+            }
             handoverFINISH_ = NULL;
         }
     }

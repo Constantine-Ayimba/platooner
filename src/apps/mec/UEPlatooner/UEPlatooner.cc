@@ -143,11 +143,11 @@ void UEPlatooner::handleMessage(cMessage *msg){
                 EV << "UEPlatooner::handleMessage - ALARM!!! approaching too fast for Car["<< CarID << "] @ " << simTime().dbl() << endl;
 
                 //CONTROLLER KNOWS BEST
-                if(CarAcc<0){
-                    CarAcc=CarAcc*1.1;
-                }else{
-                    CarAcc=0;
-                }
+                //if(CarAcc<0){
+                //    CarAcc=CarAcc*1.1;
+                //}else{
+                //    CarAcc=0;
+                //}
                 blnHushNow=false;
                 blnRushRush=true;
                 blnPassThru=true;
@@ -168,7 +168,7 @@ void UEPlatooner::handleMessage(cMessage *msg){
                 hushNuCounter=1.0;
                 setAccelerationDirective(CarAcc);
             }
-            */
+
             if(blnRushRush && !blnPassThru){
                 if(HowFar<(platoon_gap*0.9) && RelVel<0){
 
@@ -203,7 +203,7 @@ void UEPlatooner::handleMessage(cMessage *msg){
                 setAccelerationDirective(CarAcc);
             }
             //*/
-            sendCarPacket(blnRushRush);//blnRushRush=false;
+            sendCarPacket(blnRushRush);blnRushRush=false;
         }else if(!strcmp(msg->getName(), "selfStart")){
             EV << "UEPlatooner::handleMessage - starting sendStartMEControllerApp() for Car["<< CarID << "] @ " << simTime().dbl() << endl;
             sendStartMEControllerApp();
@@ -237,7 +237,7 @@ void UEPlatooner::handleMessage(cMessage *msg){
                 setAccelerationDirective(ctrlPack->getCtrlAcc());
                 EV << simTime() << " UEPlatooner::handleCtrlMsg for Car[" << ctrlPack->getCarID() << "] working with Estimates, Served @ " << ctrlPack->getTimestamp() << endl;
             }
-
+            delete msg;
         }
     }else{
         MEAppPacket* mePkt = check_and_cast<MEAppPacket*>(msg);
@@ -469,7 +469,7 @@ void UEPlatooner::sendCarPacket(bool blnExpedite){
 
         pastDestSymbolicAddress=destSymbolicAddress;
         pastDestAddress_ = destAddress_;
-        //scheduleAt(simTime() + SimTime(1, SIMTIME_MS), selfStop_);
+        scheduleAt(simTime() + SimTime(1, SIMTIME_MS), selfStop_);
         scheduleAt(simTime() + SimTime(1, SIMTIME_MS), selfStart_);
         scheduleAt(simTime() + SimTime(30, SIMTIME_MS), recordData_);
         return;

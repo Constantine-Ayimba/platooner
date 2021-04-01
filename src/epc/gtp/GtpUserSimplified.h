@@ -49,6 +49,7 @@ class GtpUserSimplified : public cSimpleModule
     // specifies the type of the node that contains this filter (it can be ENB or PGW)
     EpcNodeType ownerType_;
 
+
     EpcNodeType selectOwnerType(const char * type);
 
 

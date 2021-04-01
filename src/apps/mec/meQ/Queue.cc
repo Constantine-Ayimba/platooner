@@ -60,7 +60,9 @@ void Queue::handleMessage(cMessage *msg)
             EV << "Total Service Time as at last packet " << jobServiced->getTotalServiceTime() << endl;
             EV << "Number of jobs in queue " << queue.getLength() << endl;
             howLong=pNgapi*howLong;//(n-1)*previous mean
+            avgTotalQ=pNgapi*avgTotalQ;
             pNgapi++;
+            avgTotalQ=(avgTotalQ+queue.getLength())/pNgapi;
             howLong=(howLong+jobServiced->getTotalServiceTime().dbl())/pNgapi;
             if (queue.isEmpty()) {
                 jobServiced = nullptr;
@@ -83,10 +85,10 @@ void Queue::handleMessage(cMessage *msg)
             std::string LiveAddress = inet::L3AddressResolver().resolve(ss.str().c_str()).str();
             ss.str("");
             if(pNgapi>0){
-                ss << LiveAddress << "\t" << howLong << "\t" << avgQ;
+                ss << LiveAddress << "\t" << howLong << "\t" << avgQ << "\t" << avgTotalQ;
                 writeLog(ss.str());
             }
-            pNgapi=0;avgQ=0;pNgapiExt=0;
+            pNgapi=0;avgQ=0;pNgapiExt=0;avgTotalQ=0;
             scheduleAt(simTime()+looper_t,LoopDeVega);
         }
     }else{

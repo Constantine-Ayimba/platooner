@@ -421,19 +421,19 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                 carSpace = carSpace+dist_ahead;
                 carSpace = carSpace-(((carSpeed+carPack->getCarSpeed())/2)*timeDiff);// initial spacing from radar less trapezoidal area, distance traveled since measurement was made
 
-                if(currentCarID==1){
-                    emit(FFSpeed_,carSpeed);
-                    emit(FFSpace_,carSpace);
-                }else if(currentCarID==4){
-                    emit(FourSpace_,carSpace);
-                    emit(FourSpeed_,carSpeed);
-                }else if(currentCarID==6){
-                    emit(SixSpace_,carSpace);
-                    emit(SixSpeed_,carSpeed);
-                }else if(currentCarID==8){
+                //if(currentCarID==1){
+                //    emit(FFSpeed_,carSpeed);
+                //    emit(FFSpace_,carSpace);
+                //}else if(currentCarID==4){
+                //    emit(FourSpace_,carSpace);
+                //    emit(FourSpeed_,carSpeed);
+                //}else if(currentCarID==6){
+                //    emit(SixSpace_,carSpace);
+                //    emit(SixSpeed_,carSpeed);
+                //}else{
                     emit(MidSpace_,carSpace);
                     emit(MidSpeed_,carSpeed);
-                }
+                //}
 
             }
         }

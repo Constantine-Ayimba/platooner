@@ -256,7 +256,11 @@ void IP2lte::fromIpEnb(IPv4Datagram * datagram)
 void IP2lte::toIpEnb(cMessage * msg)
 {
     EV << "IP2lte::toIpEnb - message from stack: send to IP layer" << endl;
-    send(msg,ipGateOut_);
+    try{
+        send(msg,ipGateOut_);
+    }catch(...){
+        EV << "IP2lte::toIpEnb - Error Captured" << endl;
+    }
 }
 
 void IP2lte::toStackEnb(IPv4Datagram* datagram)
@@ -314,8 +318,11 @@ void IP2lte::toStackEnb(IPv4Datagram* datagram)
     controlInfo->setDestId(master);
     printControlInfo(controlInfo);
     datagram->setControlInfo(controlInfo);
-
-    send(datagram,stackGateOut_);
+    try{
+        send(datagram,stackGateOut_);
+    }catch(...){
+        EV << "IP2lte::toStackEnb - Error Captured" << endl;
+    }
 }
 
 
@@ -440,12 +447,19 @@ void IP2lte::signalHandoverCompleteTarget(MacNodeId ueId, MacNodeId sourceEnb)
     {
         while (!it->second.empty())
         {
-            IPv4Datagram* pkt = it->second.front();
-            it->second.pop_front();
+            try{
+                EV << NOW << " IP2lte::signalHandoverCompleteTarget - Before  IPv4Datagram* pkt = it->second.front() - X2; " << endl;
+                IPv4Datagram* pkt = it->second.front();
+                it->second.pop_front();
 
             // send pkt down
-            take(pkt);
-            toStackEnb(pkt);
+                EV << NOW << " IP2lte::signalHandoverCompleteTarget - Before  take(pkt); - X2 " << endl;
+                take(pkt);
+                EV << NOW << " IP2lte::signalHandoverCompleteTarget - Before  toStackEnb(pkt); - X2 " << endl;
+                toStackEnb(pkt);
+            }catch(...){
+                EV << NOW << " IP2lte::signalHandoverCompleteTarget - Error on Take of " << ueId << " from eNB " << sourceEnb << endl;
+            }
         }
     }
 
@@ -453,12 +467,19 @@ void IP2lte::signalHandoverCompleteTarget(MacNodeId ueId, MacNodeId sourceEnb)
     {
         while (!it->second.empty())
         {
-            IPv4Datagram* pkt = it->second.front();
-            it->second.pop_front();
+            try{
+                EV << NOW << " IP2lte::signalHandoverCompleteTarget - Before  IPv4Datagram* pkt = it->second.front(); " << endl;
+                IPv4Datagram* pkt = it->second.front();
+                it->second.pop_front();
 
             // send pkt down
-            take(pkt);
-            toStackEnb(pkt);
+                EV << NOW << " IP2lte::signalHandoverCompleteTarget - Before  take(pkt); " << endl;
+                take(pkt);
+                EV << NOW << " IP2lte::signalHandoverCompleteTarget - Before  toStackEnb(pkt); " << endl;
+                toStackEnb(pkt);
+            }catch(...){
+                EV << NOW << " IP2lte::signalHandoverCompleteTarget - Error on Take of " << ueId << " from eNB " << sourceEnb << endl;
+            }
         }
     }
 
@@ -479,15 +500,24 @@ void IP2lte::signalHandoverCompleteUe()
 {
     Enter_Method("signalHandoverCompleteUe");
 
+    EV << NOW << " IP2lte::signalHandoverCompleteUe - Handover Complete on UE" << endl;
+
     // send held packets
     while (!ueHoldFromIp_.empty())
     {
-        IPv4Datagram* pkt = ueHoldFromIp_.front();
-        ueHoldFromIp_.pop_front();
+        try{
+            EV << NOW << " IP2lte::signalHandoverCompleteUe - Before ueHoldFromIp_.front() " << endl;
+            IPv4Datagram* pkt = ueHoldFromIp_.front();
+            ueHoldFromIp_.pop_front();
 
         // send pkt down
-        take(pkt);
-        toStackUe(pkt);
+            EV << NOW << " IP2lte::signalHandoverCompleteUe - Before take(pkt); " << endl;
+            take(pkt);
+            EV << NOW << " IP2lte::signalHandoverCompleteUe - Before toStackUe(pkt); " << endl;
+            toStackUe(pkt);
+        }catch(...){
+            EV << NOW << " IP2lte::signalHandoverCompleteUe - ERROR CAUGHT" << endl;
+        }
     }
     ueHold_ = false;
 
@@ -500,9 +530,14 @@ IP2lte::~IP2lte()
     {
         while (!it->second.empty())
         {
-            IPv4Datagram* pkt = it->second.front();
-            it->second.pop_front();
-            delete pkt;
+            try{
+                EV << NOW << " IP2lte::~IP2lte - Before IPv4Datagram* pkt = it->second.front(); - X2 " << endl;
+                IPv4Datagram* pkt = it->second.front();
+                it->second.pop_front();
+                delete pkt;
+            }catch(...){
+                EV << NOW << " IP2lte::~IP2lte - ERROR CAUGHT -X2 " << endl;
+            }
         }
     }
 
@@ -510,9 +545,14 @@ IP2lte::~IP2lte()
     {
         while (!it->second.empty())
         {
-            IPv4Datagram* pkt = it->second.front();
-            it->second.pop_front();
-            delete pkt;
+            try{
+                EV << NOW << " IP2lte::~IP2lte - Before IPv4Datagram* pkt = it->second.front(); " << endl;
+                IPv4Datagram* pkt = it->second.front();
+                it->second.pop_front();
+                delete pkt;
+            }catch(...){
+                EV << NOW << " IP2lte::~IP2lte - ERROR CAUGHT " << endl;
+            }
         }
     }
 }

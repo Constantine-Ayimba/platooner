@@ -26,7 +26,8 @@ public:
   X2HandoverCommandIE()
   {
       type_ = X2_HANDOVER_CMD_IE;
-      length_ = sizeof(MacNodeId);
+      //length_ = sizeof(MacNodeId);
+      length_ = sizeof(MacNodeId) + sizeof(uint8_t);
       startHandover_ = false;
   }
   X2HandoverCommandIE(const X2HandoverCommandIE& other) :
@@ -40,6 +41,8 @@ public:
       if (&other == this)
           return *this;
       X2InformationElement::operator=(other);
+      startHandover_ = other.startHandover_;
+      ueId_ = other.ueId_;
       return *this;
   }
   virtual X2HandoverCommandIE *dup() const

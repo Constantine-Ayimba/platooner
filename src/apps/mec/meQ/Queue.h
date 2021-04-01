@@ -39,6 +39,7 @@ class QUEUEING_API Queue : public cSimpleModule
         int pNgapi=0;
         int pNgapiExt=0;
         double avgQ=0;
+        double avgTotalQ=0;
         double howLong=0;
 
         simtime_t looper_t;

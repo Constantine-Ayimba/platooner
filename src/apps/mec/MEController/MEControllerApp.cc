@@ -43,7 +43,11 @@ void MEControllerApp::initialize(int stage)
 
     pktService->setMEModuleName("MEControllerApp");
     pktService->setRequiredService("ControllerService");
-    send(pktService, "mePlatformOut");
+    try{
+        send(pktService, "mePlatformOut");
+    }catch(...){
+        EV << "MEControllerApp::initialize CAUGHT ERROR for " << par("ueSimbolicAddress").stringValue() << endl;
+    }
 
 }
 
@@ -58,7 +62,11 @@ void MEControllerApp::finish(){
 
         pktService->setMEModuleName("MEControllerApp");
         pktService->setRequiredService("ControllerService");
-        send(pktService, "mePlatformOut");
+        try{
+            send(pktService, "mePlatformOut");
+        }catch(...){
+            EV << "MEControllerApp::finish CAUGHT ERROR for " << par("ueSimbolicAddress").stringValue() << endl;
+        }
     }
     /***********************/
 }
@@ -149,8 +157,13 @@ void MEControllerApp::handleUEAppINFO(UEcarPacket* pkt){
     pkt->setRequiredService("ControllerService");
 
     pkt->setMEModuleType("lte.apps.mec.MEController.MEControllerApp");
-    EV << " MEControllerApp::handleUEAppINFO - Upstream " << pkt->getType() << " type MEcontrolPacket to VirtualisationManager \n";
-    send(pkt, "mePlatformOut");
+    EV << " MEControllerApp::handleUEAppINFO - Upstream " << pkt->getType() << " type MEcontrolPacket to mePlatform \n";
+
+    try{
+        send(pkt, "mePlatformOut");
+    }catch(...){
+        EV << " MEControllerApp::handleUEAppINFO - CAUGHT ERROR on upstream packet type MEcontrolPacket to mePlatform \n";
+    }
 }
 
 
@@ -160,7 +173,14 @@ void MEControllerApp::handleMEAppINFO(MEcontrolPacket* pkt){
     pkt->setTimestamp(simTime());
     pkt->setByteLength(size_);
     pkt->setMEModuleType("lte.apps.mec.MEController.MEControllerApp");
-    EV << "MEControllerApp::handleMEAppINFO - Downstream " << pkt->getType() << " type MEcontrolPacket to VirtualisationManager \n";
-    send(pkt, "virtualisationInfrastructureOut");
+    EV << "MEControllerApp::handleMEAppINFO - Downstream " << pkt->getType() << " type MEcontrolPacket to virtualisationInfrastructure \n";
+
+    try{
+        EV << "MEControllerApp::handleMEAppINFO - BEFORE sending packet downstream to virtualisationInfrastructure \n";
+        send(pkt, "virtualisationInfrastructureOut");
+        EV << "MEControllerApp::handleMEAppINFO - AFTER sending packet downstream to virtualisationInfrastructure \n";
+    }catch(...){
+        EV << "MEControllerApp::handleMEAppINFO - CAUGHT ERROR on downstream packet type MEcontrolPacket to virtualisationInfrastructure \n";
+    }
 }
 

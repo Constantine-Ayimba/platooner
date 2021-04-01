@@ -8,35 +8,35 @@
   
   <!-- rondPoint#6 rondPoint#7 rondPoint#8 rondPoint#9 -rfromRP9 -Bend2RP Bend2Bend Loop2Bend Loop#4 Loop#3 Loop#2 Loop#1 loop2RP rfromRP5 rondPoint#7 rondPoint#8 rondPoint#9 rondPoint#10 rondPoint#11 rondPoint#12 rondPoint#1 rondPoint#2 rondPoint#3 rondPoint#4 rondPoint#5 -->
   	<vehicle id="0" type="vtypeauto" route="2" depart="0" departSpeed="25"/>
-	<vehicle id="1" type="vtypeauto" route="2" depart="0.5" departSpeed="25" />
-	<vehicle id="2" type="vtypeauto" route="2" depart="1.0" departSpeed="25"/>
-	<vehicle id="3" type="vtypeauto" route="2" depart="1.5" departSpeed="25"/>
-	<vehicle id="4" type="vtypeauto" route="2" depart="2.0" departSpeed="25"/>
-	<vehicle id="5" type="vtypeauto" route="2" depart="2.5" departSpeed="25"/>
-	<vehicle id="6" type="vtypeauto" route="2" depart="3.0" departSpeed="25"/>
- 	<vehicle id="7" type="vtypeauto" route="2" depart="3.5" departSpeed="25"/>
-	<vehicle id="8" type="vtypeauto" route="2" depart="4.0" departSpeed="25"/>
-	<vehicle id="9" type="vtypeauto" route="2" depart="4.5" departSpeed="25"/>
-	<vehicle id="10" type="vtypeauto" route="2" depart="5.0" departSpeed="25"/>
-	<vehicle id="11" type="vtypeauto" route="2" depart="5.5" departSpeed="25"/>
-	<vehicle id="12" type="vtypeauto" route="2" depart="6.0" departSpeed="25"/>
-	<vehicle id="13" type="vtypeauto" route="2" depart="6.5" departSpeed="25"/>
-	<vehicle id="14" type="vtypeauto" route="2" depart="7.0" departSpeed="25"/>	
-	<vehicle id="15" type="vtypeauto" route="2" depart="7.5" departSpeed="25" />
-	<vehicle id="16" type="vtypeauto" route="2" depart="8.0" departSpeed="25" />
-	<vehicle id="17" type="vtypeauto" route="2" depart="8.5" departSpeed="25" />
-	<vehicle id="18" type="vtypeauto" route="2" depart="9.0" departSpeed="25" />
-	<vehicle id="19" type="vtypeauto" route="2" depart="9.5" departSpeed="25" />
-	<vehicle id="20" type="vtypeauto" route="2" depart="10.0" departSpeed="25" />	
-	<vehicle id="21" type="vtypeauto" route="2" depart="10.5" departSpeed="25" />
-	<vehicle id="22" type="vtypeauto" route="2" depart="11.0" departSpeed="25" />
-	<vehicle id="23" type="vtypeauto" route="2" depart="11.5" departSpeed="25" />
-	<vehicle id="24" type="vtypeauto" route="2" depart="12.0" departSpeed="25" />
-	<vehicle id="25" type="vtypeauto" route="2" depart="12.5" departSpeed="25" />
-	<vehicle id="26" type="vtypeauto" route="2" depart="13.0" departSpeed="25" />
-	<vehicle id="27" type="vtypeauto" route="2" depart="13.5" departSpeed="25" />
-	<vehicle id="28" type="vtypeauto" route="2" depart="14.0" departSpeed="25" />
-	<vehicle id="29" type="vtypeauto" route="2" depart="14.5" departSpeed="25" />
+	<vehicle id="1" type="vtypeauto" route="2" depart="0.4" departSpeed="25" />
+	<vehicle id="2" type="vtypeauto" route="2" depart="0.8" departSpeed="25"/>
+	<vehicle id="3" type="vtypeauto" route="2" depart="1.2" departSpeed="25"/>
+	<vehicle id="4" type="vtypeauto" route="2" depart="1.6" departSpeed="25"/>
+	<vehicle id="5" type="vtypeauto" route="2" depart="2.0" departSpeed="25"/>
+	<vehicle id="6" type="vtypeauto" route="2" depart="2.4" departSpeed="25"/>
+ 	<vehicle id="7" type="vtypeauto" route="2" depart="2.8" departSpeed="25"/>
+	<vehicle id="8" type="vtypeauto" route="2" depart="3.2" departSpeed="25"/>
+	<vehicle id="9" type="vtypeauto" route="2" depart="3.6" departSpeed="25"/>
+	<vehicle id="10" type="vtypeauto" route="2" depart="4.0" departSpeed="25"/>
+	<vehicle id="11" type="vtypeauto" route="2" depart="4.4" departSpeed="25"/>
+	<vehicle id="12" type="vtypeauto" route="2" depart="4.8" departSpeed="25"/>
+	<vehicle id="13" type="vtypeauto" route="2" depart="5.2" departSpeed="25"/>
+	<vehicle id="14" type="vtypeauto" route="2" depart="5.6" departSpeed="25"/>	
+	<vehicle id="15" type="vtypeauto" route="2" depart="6.0" departSpeed="25" />
+	<vehicle id="16" type="vtypeauto" route="2" depart="6.4" departSpeed="25" />
+	<vehicle id="17" type="vtypeauto" route="2" depart="6.8" departSpeed="25" />
+	<vehicle id="18" type="vtypeauto" route="2" depart="7.2" departSpeed="25" />
+	<vehicle id="19" type="vtypeauto" route="2" depart="7.6" departSpeed="25" />
+	<vehicle id="20" type="vtypeauto" route="2" depart="8.0" departSpeed="25" />	
+	<vehicle id="21" type="vtypeauto" route="2" depart="8.4" departSpeed="25" />
+	<vehicle id="22" type="vtypeauto" route="2" depart="8.8" departSpeed="25" />
+	<vehicle id="23" type="vtypeauto" route="2" depart="9.2" departSpeed="25" />
+	<vehicle id="24" type="vtypeauto" route="2" depart="9.6" departSpeed="25" />
+	<vehicle id="25" type="vtypeauto" route="2" depart="10.0" departSpeed="25" />
+	<vehicle id="26" type="vtypeauto" route="2" depart="10.4" departSpeed="25" />
+	<vehicle id="27" type="vtypeauto" route="2" depart="10.8" departSpeed="25" />
+	<vehicle id="28" type="vtypeauto" route="2" depart="11.2" departSpeed="25" />
+	<vehicle id="29" type="vtypeauto" route="2" depart="11.6" departSpeed="25" />
 	<!--<vehicle id="30" type="vtypeauto" route="2" depart="0" departSpeed="25" />
 	departSpeed="25"-->    
  </routes>

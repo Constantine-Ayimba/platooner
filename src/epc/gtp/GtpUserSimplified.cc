@@ -36,6 +36,7 @@ void GtpUserSimplified::initialize(int stage)
 
     ownerType_ = selectOwnerType(getAncestorPar("nodeType"));
 
+
     //mec
     //@author Angelo Buono
     //
@@ -87,15 +88,22 @@ void GtpUserSimplified::handleMessage(cMessage *msg)
     {
         EV << "GtpUserSimplified::handleMessage - message from trafficFlowFilter" << endl;
         // obtain the encapsulated IPv4 datagram
-        IPv4Datagram * datagram = check_and_cast<IPv4Datagram*>(msg);
-        handleFromTrafficFlowFilter(datagram);
+        try{
+            IPv4Datagram * datagram = check_and_cast<IPv4Datagram*>(msg);
+            handleFromTrafficFlowFilter(datagram);
+        }catch(...){
+            EV << "GtpUserSimplified::handleMessage - CAUGHT ERROR on trafficFlowFilter" << endl;
+        }
     }
     else if(strcmp(msg->getArrivalGate()->getFullName(),"udpIn")==0)
     {
         EV << "GtpUserSimplified::handleMessage - message from udp layer" << endl;
-
-        GtpUserMsg * gtpMsg = check_and_cast<GtpUserMsg *>(msg);
-        handleFromUdp(gtpMsg);
+        try{
+            GtpUserMsg * gtpMsg = check_and_cast<GtpUserMsg *>(msg);
+            handleFromUdp(gtpMsg);
+        }catch(...){
+            EV << "GtpUserSimplified::handleMessage - CAUGHT ERROR on udp" << endl;
+        }
     }
 }
 
@@ -214,8 +222,13 @@ void GtpUserSimplified::handleFromUdp(GtpUserMsg * gtpMsg)
         GtpUserMsg * gtpMsg = new GtpUserMsg();
         gtpMsg->setName("GtpUserMessage");
         // encapsulate the datagram within the GtpUserSimplifiedMessage
-        gtpMsg->encapsulate(datagram);
-        socket_.sendTo(gtpMsg, tunnelPeerAddress, tunnelPeerPort_);
+
+        try{
+            gtpMsg->encapsulate(datagram);
+            socket_.sendTo(gtpMsg, tunnelPeerAddress, tunnelPeerPort_);
+        }catch(...){
+            EV << "GtpUserSimplified::handleFromUdp - ERROR CAUGHT on downstream packet being sent on new EnodeB after handover " << endl;
+        }
 
     }
     if(ownerType_== GTPENDPOINT)
