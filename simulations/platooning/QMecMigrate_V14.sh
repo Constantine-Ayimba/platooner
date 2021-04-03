@@ -268,10 +268,7 @@ N_Cars=30
 
 Run_TimeStamp=int((time.time() + 0.5) * 1000)
 while True:
-	if K_Count%5 == 0:
-		postPol = Thread(target=Pol_Sync, args=(Run_TimeStamp,))
-		postPol.start()
-		postPol.join()
+	
 		
 	K_Count += 1
 	
@@ -308,10 +305,10 @@ while True:
 			time.sleep(0.1)
 			
 		if timeOutCounter>100:			
-			postReward("Check")
-			print('LastSim =' + str(LastSim) + ", collision Alert = "+str(Col_Alert))
-			if Col_Alert and (LastSim>SwitchGracePeriod):
-				postReward(-1.0)			
+			#postReward("Check")
+			#print('LastSim =' + str(LastSim) + ", collision Alert = "+str(Col_Alert))
+			#if Col_Alert and (LastSim>SwitchGracePeriod):
+			#	postReward(-1.0)			
 			
 			postPol = Thread(target=Pol_Sync, args=(Run_TimeStamp,))
 			postPol.start()
@@ -519,4 +516,11 @@ while True:
 	strPreviousMEC=strMecHostAddress
 	
 	sys.stdout.flush()
+	
+	#While the world sleeps
+	if K_Count%5 == 0:
+		postPol = Thread(target=Pol_Sync, args=(Run_TimeStamp,))
+		postPol.start()
+		postPol.join()
+		
 	time.sleep(0.5)

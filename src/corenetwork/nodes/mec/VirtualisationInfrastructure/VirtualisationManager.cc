@@ -75,7 +75,7 @@ void VirtualisationManager::initialize(int stage)
     else
     {
         EV << "VirtualisationManager::initialize - ERROR getting virtualisationInfrastructure cModule!" << endl;
-        throw cRuntimeError("VirtualisationManager::initialize - \tFATAL! Error when getting getParentModule()");
+        //throw cRuntimeError("VirtualisationManager::initialize - \tFATAL! Error when getting getParentModule()");
     }
     //------------------------------------
     //retrieve the set of free gates
@@ -105,7 +105,7 @@ void VirtualisationManager::handleMessage(cMessage *msg)
         if(mePkt == 0)
         {
             EV << "VirtualisationManager::handleMessage - \tFATAL! Error when casting to MEAppPacket" << endl;
-            throw cRuntimeError("VirtualisationManager::handleMessage - \tFATAL! Error when casting to MEAppPacket");
+            //throw cRuntimeError("VirtualisationManager::handleMessage - \tFATAL! Error when casting to MEAppPacket");
         }
         else{
             EV << "VirtualisationManager::handleMessage - received MEAppPacket from " << mePkt->getSourceAddress() << endl;
@@ -125,7 +125,7 @@ void VirtualisationManager::handleResource(cMessage* msg){
     if(mePkt == 0)
     {
         EV << "VirtualisationManager::handleResource - \tFATAL! Error when casting to MEAppPacket" << endl;
-        throw cRuntimeError("VirtualisationManager::handleResource - \tFATAL! Error when casting to MEAppPacket");
+        //throw cRuntimeError("VirtualisationManager::handleResource - \tFATAL! Error when casting to MEAppPacket");
     }
     //handling MEAPP instantiation
     else if(!strcmp(mePkt->getType(), START_MEAPP))
@@ -173,7 +173,7 @@ void VirtualisationManager::startMEApp(MEAppPacket* pkt){
     if(findService(pkt->getRequiredService()) == SERVICE_NOT_AVAILABLE)
     {
         EV << "VirtualisationManager::startMEApp - Service required is not available: " << pkt->getRequiredService() << endl;
-        throw cRuntimeError("VirtualisationManager::startMEApp - \tFATAL! Service required is not available!" );
+        //throw cRuntimeError("VirtualisationManager::startMEApp - \tFATAL! Service required is not available!" );
         return;
     }
 
@@ -214,7 +214,7 @@ void VirtualisationManager::upstreamToMEApp(MEAppPacket* pkt){
     if(ueAppIdToMeAppMapKey.empty() || ueAppIdToMeAppMapKey.find(ueAppID) == ueAppIdToMeAppMapKey.end())
     {
         EV << "VirtualisationeManager::upstreamToMEApp - \tWARNING forwarding to ueAppIdToMeAppMapKey["<< ueAppID <<"] not found!" << endl;
-        throw cRuntimeError("VirtualisationeManager::upstreamToMEApp - \tERROR ueAppIdToMeAppMapKey entry not found!");
+        //throw cRuntimeError("VirtualisationeManager::upstreamToMEApp - \tERROR ueAppIdToMeAppMapKey entry not found!");
         return;
     }
     //getting the meAppMap map key from the ueAppIdToMeAppMapKey map
@@ -399,7 +399,7 @@ void VirtualisationManager::terminateMEApp(MEAppPacket* pkt)
         if(meAppMap.empty() || meAppMap.find(key) == meAppMap.end())
         {
             EV << "VirtualisationManager::terminateMEApp - \ERROR meAppMap["<< key << "] does not exist!" << endl;
-            throw cRuntimeError("VirtualisationManager::terminateMEApp - \ERROR meAppMap entry does not exist!");
+            //throw cRuntimeError("VirtualisationManager::terminateMEApp - \ERROR meAppMap entry does not exist!");
             return;
         }
         EV << "VirtualisationManager::terminateMEApp - " << meAppMap[key].meAppModule->getName() << " terminated!" << endl;
@@ -459,7 +459,7 @@ void VirtualisationManager::ackMEAppPacket(MEAppPacket* pkt, const char* type)
         if(meAppMap.empty() || meAppMap.find(key) == meAppMap.end())
         {
             EV << "VirtualisationManager::ackMEAppPacket - \ERROR meAppMap["<< key << "] does not exist!" << endl;
-            throw cRuntimeError("VirtualisationManager::ackMEAppPacket - \ERROR meAppMap entry does not exist!");
+            //throw cRuntimeError("VirtualisationManager::ackMEAppPacket - \ERROR meAppMap entry does not exist!");
             return;
         }
 

@@ -437,7 +437,7 @@ void ControllerService::handleControlDirectives(cMessage *msg){
 
             }
         }
-        if(MapTmpActivePackets[i]!=nullptr){ //DON'T ASSUME, only use ground truth data
+        if(MapTmpActivePackets[i]!=nullptr){ //DON'T ASSUME, only use ground truth data, TODO Remove Estimates
             if(currentCarID>0){
                 now_U = (alpha1*acc_ahead)+(alpha2*PL_Acc)+(alpha3*(carSpeed-speed_ahead))+(alpha4*(carSpeed-PL_Vel))+(alpha5*(platoon_gap-carSpace));
                 //check if the trend is such that the spacing has reduced in two consecutive updates and the current speed is higher than that of preceding vehicle
