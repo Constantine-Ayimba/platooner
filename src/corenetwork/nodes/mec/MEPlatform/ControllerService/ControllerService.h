@@ -178,8 +178,6 @@ class ControllerService : public cSimpleModule{
         virtual void handleStartService(cMessage *msg);
         virtual void handleControlDirectives(cMessage *msg);
 
-        virtual void handleEmergencyDirective(cMessage *msg);
-
         virtual void writeLog(const std::string strLog);
 
         // output vectors for mobility stats

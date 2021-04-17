@@ -1,5 +1,9 @@
 #!/usr/bin/python
 
+#
+#CONSIDER A SMALL FIXED PENALTY FOR ANY MIGRATION MAYBE PEN=-0.1, DISSUADE UNNECESSARY MOVES
+#
+
 from socket import AF_INET, socket, SOCK_STREAM
 from threading import Thread
 from subprocess import call
@@ -506,8 +510,8 @@ while True:
 	#Save priors, form coordinates of Q(S,A)	
 	T_cc_b4b4=get_TccB4(Elegi_MEC_Address) #Signature utilisation profile of traffic	
 	PosRef_b4=PosRef
-		
-	if strMecHostAddress != Elegi_MEC_Address: # ONLY communicate to OMNET if change is made otherwise let it be
+	
+	if strMecHostAddress != Elegi_MEC_Address: # ONLY communicate to OMNET if change is made otherwise let it be		
 		#Commit Change to OMNET Simulation
 		call("echo " + Elegi_MEC_Host + " > quo_MecHost.tmp; ./writeBack.sh ",shell=True)
 		call("echo " + str(currTime) + " " + Elegi_MEC_Host + " " +  str(PosRef) + " " + str(Card_Chosen)  + " " + str(T_ccB4)  + " " + str(eps_act) + " " + str(epsilon) + " >> MovedMecHosts",shell=True)
