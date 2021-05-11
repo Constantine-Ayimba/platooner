@@ -1,7 +1,7 @@
 #!/usr/bin/python
 
 #
-#SWITCH PENALTY IMPLEMENTED
+#SWITCH PENALTY IMPLEMENTED with epsilon dependence
 #
 
 from socket import AF_INET, socket, SOCK_STREAM
@@ -134,10 +134,14 @@ def postReward(RefQA):
 	
 	global lstStateUpdates
 	
+	global w_eps
+	global w_oga
+	global w_0
+	
 	#REWARD PROCESS
 	R_eps=round(float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[0])*w_eps,3)
 	R_oga=round(float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[1])*w_oga,3)
-	R_0=round(float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[2])*w_0,3)
+	R_0=round((0.5-(float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[2])))*w_0,3)
 	
 	R_net=round(float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[3]),3)
 	Col_penalty = float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[4])
@@ -233,9 +237,9 @@ alpha = 0.2
 
 d_lambda=10
 d_tol=0.05*d_lambda
-w_eps=-0.5
-w_oga=-0.1
-w_0=0.25
+w_eps=-0.3
+w_oga=-0.15
+w_0=0.2
 
 FNULL = open(os.devnull, 'w')
 K_Count = 0
@@ -517,7 +521,7 @@ while True:
 	
 	switch_Penalty=0		
 	if strMecHostAddress != Elegi_MEC_Address: # ONLY communicate to OMNET if change is made otherwise let it be
-		switch_Penalty=-0.2
+		switch_Penalty=-0.05 #-round(np.tanh((0.1/epsilon))*0.1,3)
 		#Commit Change to OMNET Simulation
 		call("echo " + Elegi_MEC_Host + " > quo_MecHost.tmp; ./writeBack.sh ",shell=True)
 		call("echo " + str(currTime) + " " + Elegi_MEC_Host + " " +  str(PosRef) + " " + str(Card_Chosen)  + " " + str(T_ccB4)  + " " + str(eps_act) + " " + str(epsilon) + " >> MovedMecHosts",shell=True)
