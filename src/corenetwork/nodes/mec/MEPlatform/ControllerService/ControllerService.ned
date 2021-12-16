@@ -30,6 +30,7 @@ simple ControllerService like IMEService
 		double platoon_AltGap = default(10.0);
 		double head_Time = default(1.5);
 		int num_vehicles = default(10);
+		int platoon_partition = default(10);
 		double lambda = default(0.1);
 		double wanted_Speed = default(30.0);
 		double maxAcceleration = default(2.5);
@@ -60,6 +61,9 @@ simple ControllerService like IMEService
         @statistic[SixSpace](title="6th Space in platoon"; unit="m"; source="SixSpace"; record=timeavg,mean,vector,sum);
         @signal[CtrlTime];
         @statistic[CtrlTime](title="Controller processing delay"; unit="s"; source="CtrlTime"; record=timeavg,mean,vector,sum);
+        
+        @signal[LastDelay];
+        @statistic[LastDelay](title="Time from car packet generation to directive received"; unit="s"; source="LastDelay"; record=timeavg,mean,vector,sum);
         
         @signal[FourSpeed];
         @statistic[FourSpeed](title="Speed of 4th vehicle in platoon"; unit="mps"; source="FourSpeed"; record=timeavg,mean,vector,sum);

@@ -33,15 +33,28 @@ bool ControllerService::blnFirstRun=false;
 
 int ControllerService::SafetyCarIndex=0;
 int ControllerService::varSpeedCounter=0;
+int ControllerService::partition_size;
 
 int ControllerService::carSpaceCount=0;
 int ControllerService::carLowCount=0;
 int ControllerService::carLeast=0;
 double ControllerService::carSpaceMean=0.0;
 double ControllerService::SpaceForceMean=0.0;
+double ControllerService::SpaceForceLow=0.0;
 double ControllerService::carSquare=0.0;
 double ControllerService::platoon_gap=5.0;
 double ControllerService::wanted_Speed=5.0;
+double ControllerService::slow_Factor=1.0;
+double ControllerService::lastTarget=1.5;
+double ControllerService::ServedPackets=0.0;
+double ControllerService::LateEntries=0.0;
+
+double ControllerService::AvgDelays=0.0;
+int ControllerService::packetsReceived=0;
+
+bool ControllerService::runAgain=true;
+
+simtime_t ControllerService::LastSplit;
 
 std::map<int,std::map<int,double>> ControllerService::MapTmpAccParams;
 std::map<int,double> ControllerService::MapaccParams;
@@ -60,9 +73,13 @@ std::map<int,double> ControllerService::MapaccAheadEstimateTime;
 std::map<int,double> ControllerService::MapspeedAheadEstimate;
 std::map<int,bool> ControllerService::MapSkipMe;
 
+std::list<double> ControllerService::LastDelays;
 
-double ControllerService::PL_Acc;
-double ControllerService::PL_Vel;
+
+
+
+std::map<int,double> ControllerService::PL_Acc;
+std::map<int,double> ControllerService::PL_Vel;
 double ControllerService::sumRTT_=0.0;
 int ControllerService::RTT_counter_=0;
 
@@ -88,6 +105,7 @@ void ControllerService::initialize(int stage)
     head_Time=par("head_Time").doubleValue();
     platoon_gap=par("platoon_gap").doubleValue();
     wanted_Speed=par("wanted_Speed").doubleValue();
+    partition_size=par("platoon_partition").intValue();
 
     pastHost_ = inet::L3AddressResolver().resolve((char*)"0.0.0.0");
 
@@ -98,6 +116,8 @@ void ControllerService::initialize(int stage)
     MidSpeed_ = registerSignal("MidSpeed");
 
 
+    LastSplit=simTime();
+
     eRTT_ = registerSignal("eRTT");
     LeadAcc_ = registerSignal("LeadAcc");
     spaceForce_ = registerSignal("spaceForce");
@@ -107,6 +127,7 @@ void ControllerService::initialize(int stage)
     FourSpace_ = registerSignal("FourSpace");
     SixSpace_ = registerSignal("SixSpace");
     CtrlTime_ = registerSignal("CtrlTime");
+    LastDelay_ = registerSignal("LastDelay");
 
     if(mePlatform != NULL){
         cModule* meHost = mePlatform->getParentModule();
@@ -118,7 +139,7 @@ void ControllerService::initialize(int stage)
         this->setGateSize("meAppOut", maxMEApps);
         this->setGateSize("meAppIn", maxMEApps);
     }else{
-        EV << "ControllerService::initialize - ERROR getting mePlatform cModule!" << endl;
+        //EV << "ControllerService::initialize - ERROR getting mePlatform cModule!" << endl;
         throw cRuntimeError("ControllerService::initialize - \tFATAL! Error when getting getParentModule()");
     }
 
@@ -141,26 +162,29 @@ void ControllerService::initContext(){
                 MapTmpAccCalcTime[i][j]=0.0;
                 MapTmpAccParams[i][j]=0.0;
             }
+
+            PL_Acc[i]=0;
+            PL_Vel[i]=0;
         }
     }
 }
 void ControllerService::handleMessage(cMessage *msg){
-    EV << "ControllerService::handleMessage - \n";
+    //EV << "ControllerService::handleMessage - \n";
     if (msg->isSelfMessage()){
         if (!strcmp(msg->getName(), "ControlData") && cPackQ.size()>0){
-            EV << "ControllerService::handleMessage calling handleControlDirectives" << endl;//integrate source feed to Queue
+            //EV << "ControllerService::handleMessage calling handleControlDirectives" << endl;//integrate source feed to Queue
             handleControlDirectives(msg);
             //implement queue out
         }else if(!strcmp(msg->getName(), "ctrlData")){
             Serv_ctrlData*  ctrlDatapack = check_and_cast<Serv_ctrlData*>(msg);
-            EV << simTime() << " ControllerService::handler Planning to send to Car[" << ctrlDatapack->getCarID() << "] \n";
+            //EV << simTime() << " ControllerService::handler Planning to send to Car[" << ctrlDatapack->getCarID() << "] \n";
             sendControlPacket(ctrlDatapack->getCarID(),ctrlDatapack->getArrivalGate());
         }
     }else if(!strcmp(msg->getName(), "startUp")){
         handleStartService(msg);
     }else if(!strcmp(msg->getName(), "shutDown")){
         startUp* pkt = check_and_cast<startUp*>(msg);
-        EV << "ControllerService::shutDown - for " << pkt->getUeSimbolicAddress() << endl;
+        //EV << "ControllerService::shutDown - for " << pkt->getUeSimbolicAddress() << endl;
         pastHost_ = inet::L3AddressResolver().resolve(pkt->getMeHostSimbolicAddress());
         delete pkt;
     }else if (!strcmp(msg->getName(), "CarPack")){
@@ -170,7 +194,7 @@ void ControllerService::handleMessage(cMessage *msg){
         if (packet == 0){
             throw cRuntimeError("ControllerService::handleMessage - \tFATAL! Error when casting to MEcontrolPacket");
         }else{
-            EV << "ControllerService::handleMessage - Received " << packet->getType() << " type ControllerService from " << packet->getSourceAddress() << "\n";
+            //EV << "ControllerService::handleMessage - Received " << packet->getType() << " type ControllerService from " << packet->getSourceAddress() << "\n";
             packet->setType(INFO_MEAPP);
             try{
                 send(packet, "meAppOut", packet->getArrivalGate()->getIndex());
@@ -185,23 +209,38 @@ void ControllerService::handleMessage(cMessage *msg){
 void ControllerService::handleIncomingReport(cMessage *msg){
     UEcarPacket* carPktTmp = check_and_cast<UEcarPacket*>(msg);
     if(carPktTmp->getIDframe()>MaplastPacketID[carPktTmp->getCarID()]){
-        EV << "ControllerService::handleIncomingReport - for Car[" << carPktTmp->getCarID() << "] Frame-ID = " << carPktTmp->getIDframe() << " @ " << simTime().dbl() << endl;
+        //EV << "ControllerService::handleIncomingReport - for Car[" << carPktTmp->getCarID() << "] Frame-ID = " << carPktTmp->getIDframe() << " @ " << simTime().dbl() << endl;
         ControllerService::CarPacKey cpkt = {static_cast<int>(carPktTmp->getCarID()),carPktTmp->getReadTime()};
         MaplastPacketID[carPktTmp->getCarID()] = carPktTmp->getIDframe();
         MappktReceived[carPktTmp->getCarID()] = simTime().dbl();
         cPackQ[cpkt] = carPktTmp;
         arrivedAt[cpkt] = simTime();
         ControlData  = new cMessage("ControlData");
-        EV << simTime() << " ControllerService::handleIncomingReport carPktTmp.CarID = [" << carPktTmp->getCarID() << "] packetTime = [" << carPktTmp->getReadTime() << "] \n";
-        EV << simTime() << " ControllerService::handleIncomingReport cPackQ Size b4 Filter = [" << cPackQ.size() << "] \n";
+
+        if(carPktTmp->getLastDelay()>0.0){
+            emit(LastDelay_, carPktTmp->getLastDelay());
+            AvgDelays=(packetsReceived*AvgDelays)+carPktTmp->getLastDelay();
+            packetsReceived++;
+            AvgDelays=AvgDelays/packetsReceived;
+        }
+
+        //EV << simTime() << " ControllerService::handleIncomingReport carPktTmp.CarID = [" << carPktTmp->getCarID() << "] packetTime = [" << carPktTmp->getReadTime() << "] \n";
+        //EV << simTime() << " ControllerService::handleIncomingReport cPackQ Size b4 Filter = [" << cPackQ.size() << "] \n";
         if(!ControlData->isScheduled()){
             scheduleAt(simTime() + SimTime(30, SIMTIME_MS), ControlData); // WAIT long enough for most if not ALL reports to come in
         }
     }
 }
 void ControllerService::handleControlDirectives(cMessage *msg){
-
     if(cPackQ.empty()) return;//in case there's no new vehicle report since last update don't bother
+
+    if(!LastDelays.empty()){
+        double AddThis=0.9*LastDelays.front();LastDelays.pop_front();
+        LastDelays.push_back(((0.1*AvgDelays)+AddThis));
+    }else{
+        LastDelays.push_back(AvgDelays);
+    }
+    AvgDelays=0.0;packetsReceived=0;
 
     double acc_ahead = 0.00;double speed_ahead = 0.00;double timeDiff = 0.00;double accAT;double speed_ahead_1=0.0;
     double dist_ahead=0.0;double dist_moved=0.0;double dist_moved_1=0.0;
@@ -224,7 +263,7 @@ void ControllerService::handleControlDirectives(cMessage *msg){
 
     filterSendingMap(cPackQ);
 
-    EV << simTime() << " ControllerService::handleControlDirectives cPackQ Size after Filter = [" << cPackQ.size() << "] \n";
+    //EV << simTime() << " ControllerService::handleControlDirectives cPackQ Size after Filter = [" << cPackQ.size() << "] \n";
 
     std::map<int,UEcarPacket*> MapTmpActivePackets;
     for(int i=0;i<par("num_vehicles").intValue();i++){
@@ -252,23 +291,24 @@ void ControllerService::handleControlDirectives(cMessage *msg){
 
 
     //for(std::map<ControllerService::CarPacKey,UEcarPacket*>::iterator it=cPackQ.begin(); it!=cPackQ.end();++it){
+
     for(int i=0;i<par("num_vehicles").intValue() && blnContinue;i++){
-        EV << " ControllerService::handleControlDirectives Checking Creds for Car [" << i << "]" << endl;
+        //EV << " ControllerService::handleControlDirectives Checking Creds for Car [" << i << "]" << endl;
         if(MapaccCalcTime[i]==0.0 && MapTmpActivePackets[i]==nullptr) continue;//a principio
 
-        EV << " ControllerService::handleControlDirectives Calculating values for Car [" << i << "]" << endl;
+        //EV << " ControllerService::handleControlDirectives Calculating values for Car [" << i << "]" << endl;
 
         if(MapTmpActivePackets[i]==nullptr){
             currentCarID = i;
             MaplastPacketID[i]=-1;
             MapTmpCreatedTime[i]=0.0;
-            EV << "ControllerService::handleControlDirectives using ESTIMATES for Car[" << i << "]" << endl;
+            //EV << "ControllerService::handleControlDirectives using ESTIMATES for Car[" << i << "]" << endl;
             carSpeed=MapvelHistVal[currentCarID];
             timeDiff = simTime().dbl()-MapaccCalcTime[currentCarID];
             carSpeed = carSpeed + (timeDiff*MapaccHistVal[currentCarID]);
 
             if(currentCarID>0 && MapaccHistVal[currentCarID]<=0){// SAFETY implementation - in case previous acceleration turns into deceleration. Assume slower speed
-                PL_Vel = carSpeed;
+                PL_Vel[int((currentCarID-(currentCarID%partition_size))/partition_size)] = carSpeed;
                 now_U = carSpeed;
             }else{
                 if(currentCarID==1){
@@ -284,7 +324,7 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                 carSpace = MapspaceParams[currentCarID]+dist_ahead;
                 carSpace = carSpace-((carSpeed+MapvelHistVal[currentCarID])*0.5*timeDiff);
 
-                EV << "ControllerService::handleControlDirectives CarSpeed: " << carSpeed << ", CarSpace: " << carSpace << ", acc_ahead: " << acc_ahead << ", speed_ahead: " << speed_ahead << endl;
+                //EV << "ControllerService::handleControlDirectives CarSpeed: " << carSpeed << ", CarSpace: " << carSpace << ", acc_ahead: " << acc_ahead << ", speed_ahead: " << speed_ahead << endl;
 
             }
 
@@ -300,24 +340,28 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                 if(varSpeedCounter>100){
                     varSpeedCounter=0;
                 }
-                now_U = wanted_Speed + 5.0*sin((varSpeedCounter*(4*acos(0.0)))/100);varSpeedCounter++;
+                now_U = wanted_Speed + (wanted_Speed/5)*sin((varSpeedCounter*(4*acos(0.0)))/100);varSpeedCounter=varSpeedCounter+1;
+                //now_U = now_U*slow_Factor;
 
-                EV << simTime() << " ControllerService::handleControlDirectives: Lead Car Speed @ " << carPack->getReadTime() << " = " << carSpeed << endl;
-                EV << simTime() << " ControllerService::handleControlDirectives: now_U = " << now_U << endl;
+                //EV << simTime() << " ControllerService::handleControlDirectives: Lead Car Speed @ " << carPack->getReadTime() << " = " << carSpeed << endl;
+                //EV << simTime() << " ControllerService::handleControlDirectives: now_U = " << now_U << endl;
 
                 timeDiff = simTime().dbl()-carPack->getReadTime();
                 carSpeed = carSpeed + (timeDiff*carPack->getCarAcc());
 
-                PL_Vel = carSpeed;
-                PL_Acc = carPack->getCarAcc();
+                PL_Vel[int((currentCarID)/partition_size)] = carSpeed;
+                PL_Acc[int((currentCarID)/partition_size)] = carPack->getCarAcc();
 
-                emit(LeadSpeed_, PL_Vel);
-                emit(LeadAcc_,PL_Acc);
+                emit(LeadSpeed_, PL_Vel[int((currentCarID-(currentCarID%partition_size))/partition_size)]);
+                emit(LeadAcc_,PL_Acc[int((currentCarID-(currentCarID%partition_size))/partition_size)]);
 
             }else{
 
                 if(currentCarID==1){
                     acc_ahead = MapaccHistVal[currentCarID-1]; // Platoon leader, use actual acceleration
+                    if(carSpace<0){
+                        runAgain=false;
+                    }
                 }else{
                     acc_ahead = MapaccParams[currentCarID-1]; // Use controller assigned acceleration
                 }
@@ -332,6 +376,12 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                 carSpace = carSpace+dist_ahead;
                 carSpace = carSpace-(((carSpeed+carPack->getCarSpeed())/2)*timeDiff);// initial spacing from radar less trapezoidal area, distance traveled since measurement was made
 
+                if(currentCarID%partition_size==0){
+                    PL_Vel[int((currentCarID)/partition_size)] = carSpeed;
+                    PL_Acc[int((currentCarID)/partition_size)] = carPack->getCarAcc();
+                    EV << simTime() << " ControllerService::handleControlDirectives Platoon partition[" << int((currentCarID)/partition_size) << "] Lead_Speed = " << PL_Vel[int((currentCarID)/partition_size)] << "\n";
+                }
+
                 //if(currentCarID==1){
                 //    emit(FFSpeed_,carSpeed);
                 //    emit(FFSpace_,carSpace);
@@ -342,19 +392,27 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                 //    emit(SixSpace_,carSpace);
                 //    emit(SixSpeed_,carSpeed);
                 //}else{
+                if(currentCarID==15){
                     emit(MidSpace_,carSpace);
                     emit(MidSpeed_,carSpeed);
-                //}
+                }
 
             }
         }
         if(MapTmpActivePackets[i]!=nullptr){ //DON'T ASSUME, only use ground truth data, TODO Remove Estimates
             if(currentCarID>0){
-                now_U = (alpha1*acc_ahead)+(alpha2*PL_Acc)+(alpha3*(carSpeed-speed_ahead))+(alpha4*(carSpeed-PL_Vel))+(alpha5*(platoon_gap-carSpace));
+                if(currentCarID%partition_size!=0){
+                    double pgap=platoon_gap*pow((1/slow_Factor),1);//,int((currentCarID-(currentCarID%partition_size))/partition_size));
+                    now_U = (alpha1*acc_ahead)+(alpha2*PL_Acc[int((currentCarID-(currentCarID%partition_size))/partition_size)])+(alpha3*(carSpeed-speed_ahead))+(alpha4*(carSpeed-PL_Vel[int((currentCarID-(currentCarID%partition_size))/partition_size)]))+(alpha5*(pgap-carSpace));
+                    //now_U = (alpha1*acc_ahead)+(alpha2*PL_Acc[0])+(alpha3*(carSpeed-speed_ahead))+(alpha4*(carSpeed-PL_Vel[0]))+(alpha5*(pgap-carSpace));
+                }else{
+                    now_U = (alpha1*acc_ahead)+(alpha2*PL_Acc[int((currentCarID)/partition_size)-1])+(alpha3*(carSpeed-speed_ahead))+(alpha4*(carSpeed-PL_Vel[int((currentCarID)/partition_size)-1]))+(alpha5*(platoon_gap*(1/slow_Factor)-carSpace));
+                    //now_U = (alpha1*acc_ahead)+(alpha2*acc_ahead)+(alpha3*(carSpeed-speed_ahead))+(alpha4*speed_ahead)+(alpha5*((platoon_gap*3.0)-carSpace));
+                }
                 //check if the trend is such that the spacing has reduced in two consecutive updates and the current speed is higher than that of preceding vehicle
 
                 if((carSpace <= platoon_gap) && (carSpeed > speed_ahead) && (MapspaceParams[currentCarID] < platoon_gap) && (MapspaceParams[currentCarID] > carSpace)){
-                    EV << "ControllerService::handleControlDirectives (carSpeed-speed_ahead), Carspace, RTT  = " << (carSpeed-speed_ahead) << ", " << carSpace << ", " << TransAvg << endl;
+                    //EV << "ControllerService::handleControlDirectives (carSpeed-speed_ahead), Carspace, RTT  = " << (carSpeed-speed_ahead) << ", " << carSpace << ", " << TransAvg << endl;
 
                 }
                 if(now_U>par("maxAcceleration").doubleValue()){ //Ensure acceleration is not higher than max acceleration for vehicle type
@@ -377,46 +435,25 @@ void ControllerService::handleControlDirectives(cMessage *msg){
 
             MapSkipMe[currentCarID]=false;
 
-            /**
-            if(carSpace>0){
+            //**
+            if(carSpace>0 && currentCarID%partition_size!=0 && simTime().dbl()>30){
                 carSpaceMean=((carSpaceMean*carSpaceCount)+carSpace)/(carSpaceCount+1);
                 carSquare=((carSquare*carSpaceCount)+(carSpace*carSpace))/(carSpaceCount+1);
                 carSpaceCount++;
 
-                double spaceForce= ((carSpace-carSpaceMean)/(sqrt(carSquare-(carSpaceMean*carSpaceMean))))/((carSpaceMean*carSpaceMean)/carSquare);
-
-                if(spaceForce<0){
-                    emit(spaceForce_,(0-spaceForce));
-                    SpaceForceMean=((carLowCount*SpaceForceMean)+(0-spaceForce))/(carLowCount+1);
+                double carDesignSpace= platoon_gap<par("platoon_gap").doubleValue();
+                //double spaceForce= ((carSpace-carSpaceMean)/(sqrt(carSquare-(carSpaceMean*carSpaceMean))))/((carSpaceMean*carSpaceMean)/carSquare);
+                double spaceForce= ((carSpace-carDesignSpace)/(sqrt(carSquare-(carDesignSpace*carDesignSpace))))/((carSpaceMean*carSpaceMean)/carSquare);
+                emit(spaceForce_,spaceForce);
+                if((ceil(spaceForce*100)/100)>lastTarget){
+                    SpaceForceMean=((carLowCount*SpaceForceMean)+(spaceForce))/(carLowCount+1);
                     carLowCount++;
                 }
-
-
                 //double spaceForce=(carLeast/carSpaceCount);
-                emit(spaceMean_,SpaceForceMean);
-                if(carSpaceCount>=(par("num_vehicles").intValue()*10)){
-                    if(SpaceForceMean>2.5){
-                        platoon_gap=platoon_gap*1.1;
-                        if(platoon_gap>par("platoon_AltGap").doubleValue()){
-                            platoon_gap=par("platoon_AltGap").doubleValue();
-                        }
-
-                        EV << simTime() << " ControllerService::handleControlDirectives spaceForce = "<< spaceForce << " So just pull the trigger..." << "\n";
-                        //carSpaceCount=0;carSpaceMean=0.0;carSquare=0.0;
-                    }else{
-                        if(SpaceForceMean<1 && platoon_gap>par("platoon_gap").doubleValue()){
-                            platoon_gap=platoon_gap*0.9;
-                        }
-                        if(platoon_gap<par("platoon_gap").doubleValue()){
-                            platoon_gap=par("platoon_gap").doubleValue();
-                        }
-                    }
-                    carSpaceCount=0;carLeast=0;carLowCount=0;
-                }
             }
             //**/
             EV << simTime() << " ControllerService::handleControlDirectives Car[" << currentCarID << "] @ simTime = " << MapvelHistTime[currentCarID] << "\n";
-            EV << simTime() << " ControllerService::handleControlDirectives Car[" << currentCarID << "] acc_ahead = " << acc_ahead << ", speed_ahead = " << speed_ahead << ", carSpeed = " << carSpeed << ", PL_Vel = " << PL_Vel << ", carSpace = " << carSpace <<"\n";
+            EV << simTime() << " ControllerService::handleControlDirectives Car[" << currentCarID << "] acc_ahead = " << acc_ahead << ", speed_ahead = " << speed_ahead << ", carSpeed = " << carSpeed << ", PL_Vel = " << PL_Vel[int((currentCarID-(currentCarID%partition_size))/partition_size)] << ", carSpace = " << carSpace <<"\n";
             EV << simTime() << " ControllerService::handleControlDirectives Car[" << currentCarID << "] Now_U = " << now_U << "\n";
 
 
@@ -429,7 +466,7 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                     runAT = runAT + SimTime(50, SIMTIME_US);
                     scheduleAt(runAT, ctrlD);//run at shorter spurts
                     strDelivery=(char*)"1";
-                    EV << simTime() << " ControllerService::handleControlDirectives Car[" << currentCarID << "] URLLC delivery \n";
+                    //EV << simTime() << " ControllerService::handleControlDirectives Car[" << currentCarID << "] URLLC delivery \n";
                 }else{
                     runAT = runAT + SimTime(500, SIMTIME_US);
                     scheduleAt(runAT, ctrlD);
@@ -441,7 +478,7 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                 //************************* CAT's MEAO ***********************/
                 ControllerService::CarPacKey cpkt = {static_cast<int>(currentCarID),MapvelHistTime[currentCarID]};
                 emit(CtrlTime_,runAT-arrivedAt[cpkt].dbl());
-                EV << "ControllerService::handleControlDirectives platoonLog_ File = " << platoonLog_ << endl;
+                //EV << "ControllerService::handleControlDirectives platoonLog_ File = " << platoonLog_ << endl;
                 if(strlen(platoonLog_)>0){
                     std::stringstream ss;
                     try{
@@ -449,16 +486,90 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                         writeLog(ss.str());
                         arrivedAt.erase(arrivedAt.find(cpkt));
                     }catch(...){
-                        EV << simTime() << " Error on exiting car" << endl;
+                        //EV << simTime() << " Error on exiting car" << endl;
                     }
                 }
                 //***********************************************************/
                 std::map<ControllerService::CarPacKey,UEcarPacket*>::iterator it=cPackQ.find(cpkt);
                 cleanSendingMap(it);
             }
+            if(simTime().dbl()>30){
+                ServedPackets+=1.0;
+                LateEntries+=carPack->getLastLate()+0.0;
+                //EV << simTime() << " Car[" << currentCarID << "] carPack->getLastLate() = " << carPack->getLastLate() << endl;
+            }
         }
     }
+    EV << simTime() << " Partitioning, Size = " << partition_size << endl;
+    //EV << simTime() << " ServedPackets " << ServedPackets << " LateEntries " << LateEntries << endl;
+    //SLOW AND SPLIT
+    emit(spaceMean_,(ceil(SpaceForceMean*100)/100));
+    /*
+    if(!LastDelays.empty() && (simTime()-LastSplit)>0.2){
+        double y=((LastDelays.front()-0.065)/0.01);
+        if(LastDelays.front()>0.8){
+            platoon_gap=platoon_gap*(1/0.9);
+        }else{
+            platoon_gap=platoon_gap*0.9;
+        }
+        EV << simTime() << "Last Delay =" << LastDelays.front() << "platoon_gap " << platoon_gap << endl;
+        LastDelays.pop_front();
 
+        LastSplit=simTime();
+        ServedPackets=0.0;
+        LateEntries=0.0;
+    }
+    */
+    if(simTime().dbl()>30){
+        if(ServedPackets>0 && (simTime()-LastSplit)>0.2){
+            EV << simTime() << " Late-Ratio " << (LateEntries/ServedPackets) << endl;
+            if((LateEntries/ServedPackets)>0.2){
+                runAgain=false;
+                slow_Factor=slow_Factor*0.8;
+                /*
+                partition_size=rint(partition_size/2);
+                if(partition_size<1){
+                    partition_size=1;
+                }
+                EV << simTime() << " Partitioning, Size = " << partition_size << endl;
+                */
+                SpaceForceMean=0;carSpaceCount=0;carLowCount=0;
+                wanted_Speed=wanted_Speed*slow_Factor;
+                if(wanted_Speed<10.0){
+                    wanted_Speed=10.0;
+                }
+                LastSplit=simTime();
+                ServedPackets=0.0;
+                LateEntries=0.0;
+            }else if((LateEntries/ServedPackets)<0.1){
+                /*
+                partition_size=floor(partition_size*2);
+                if(partition_size>par("num_vehicles").intValue()){
+                    partition_size=par("num_vehicles").intValue();
+                }
+                carLeast=0;
+                */
+                runAgain=true;
+                SpaceForceMean=0;carSpaceCount=0;carLowCount=0;
+                wanted_Speed=wanted_Speed*(1/0.8);
+                if(wanted_Speed>par("wanted_Speed").doubleValue()){
+                    wanted_Speed=par("wanted_Speed").doubleValue();
+                }
+                slow_Factor=slow_Factor*(1/0.8);
+                if(slow_Factor>1.0){
+                    slow_Factor=1.0;
+                }
+                //
+                LastSplit=simTime();
+                ServedPackets=0.0;
+                LateEntries=0.0;
+            }
+            //LastSplit=simTime();
+            //ServedPackets=0.0;
+            //LateEntries=0.0;
+        }
+    }
+    //*/
     sumRTT_=0;
     RTT_counter_=0;
 }
@@ -470,16 +581,16 @@ void ControllerService::handleStartService(cMessage *msg){
 
     if(it != SendTo.end()){
         int idxSend = std::distance(SendTo.begin(), it);
-        EV << "ControllerService::handleStartService - UE address " << pkt->getUeSimbolicAddress() << " Entry found" << endl;
-        EV << "ControllerService::handleStartService - Replacing MEC Host " << SendFrom.at(idxSend) << " with " << pkt->getMeHostSimbolicAddress() << endl;
+        //EV << "ControllerService::handleStartService - UE address " << pkt->getUeSimbolicAddress() << " Entry found" << endl;
+        //EV << "ControllerService::handleStartService - Replacing MEC Host " << SendFrom.at(idxSend) << " with " << pkt->getMeHostSimbolicAddress() << endl;
         SendFrom.at(idxSend) = inet::L3AddressResolver().resolve(pkt->getMeHostSimbolicAddress());
         std::string strShowAll="";
         for(int j=0;j<SendTo.size();j++){
             strShowAll+=SendTo.at(j).str() + "\t" + SendFrom.at(j).str() + "\n";
         }
-        EV << "ControllerService::handleStartService Changement - ShowVector \n" << strShowAll << endl;
+        //EV << "ControllerService::handleStartService Changement - ShowVector \n" << strShowAll << endl;
     }else{
-        EV << "ControllerService::handleStartService - init Static Vectors SendTo [" << SendTo.size() << "]" << endl;
+        //EV << "ControllerService::handleStartService - init Static Vectors SendTo [" << SendTo.size() << "]" << endl;
         SendTo.push_back(carAddress);
         SendFrom.push_back(inet::L3AddressResolver().resolve(pkt->getMeHostSimbolicAddress()));
     }
@@ -491,7 +602,7 @@ void ControllerService::writeLog(const std::string strLog){
     strcpy(filename, platoonLog_);
     std::fstream appendFileToWorkWith;
     appendFileToWorkWith.open(filename, std::fstream::in | std::fstream::out | std::fstream::app);
-    EV << "Trying to Write This to file" << strLog << "\n";
+    //EV << "Trying to Write This to file" << strLog << "\n";
     // If file does not exist, Create new file
     if(!appendFileToWorkWith){
         appendFileToWorkWith.open(filename,  std::fstream::in | std::fstream::out | std::fstream::trunc);
@@ -530,7 +641,7 @@ void ControllerService::filterSendingMap(std::map<ControllerService::CarPacKey,U
 
 void ControllerService::sendControlPacket(int CarPos,int sendIndex){
     if(!(gate("meAppOut", sendIndex)->isConnected())){
-        EV << simTime() << " ControllerService::sendControlPacket meAppOut gate is not connected, control packet not sent." << endl;
+        //EV << simTime() << " ControllerService::sendControlPacket meAppOut gate is not connected, control packet not sent." << endl;
         return;
     }
     MEcontrolPacket* packet;
@@ -538,14 +649,15 @@ void ControllerService::sendControlPacket(int CarPos,int sendIndex){
 
     packet->setSourceAddress(SendFrom[CarPos].str().c_str());
     packet->setDestinationAddress(SendTo[CarPos].str().c_str());
-    EV << simTime() << " ControllerService::sendControlPacket sending to " << SendTo[CarPos].str().c_str() << endl;
+    //EV << simTime() << " ControllerService::sendControlPacket sending to " << SendTo[CarPos].str().c_str() << endl;
     packet->setType(INFO_MEAPP);
     packet->setCarID(CarPos);
     packet->setCtrlAcc(MapaccParams[CarPos]);
     packet->setCreatedTime(MapTmpCreatedTime[CarPos]);
     packet->setReadTime(MappktReceived[CarPos]);
     packet->setFrameID(MaplastPacketID[CarPos]);
-    EV << simTime() << " ControllerService::sendControlPacket sending acceleration for Car[" << CarPos << "] @ "<< SendTo[CarPos] << "  value = " << MapaccParams[CarPos] <<"\n";
+    packet->setCoalese(runAgain);
+    //EV << simTime() << " ControllerService::sendControlPacket sending acceleration for Car[" << CarPos << "] @ "<< SendTo[CarPos] << "  value = " << MapaccParams[CarPos] <<"\n";
 
     try{
         send(packet, "meAppOut", sendIndex);

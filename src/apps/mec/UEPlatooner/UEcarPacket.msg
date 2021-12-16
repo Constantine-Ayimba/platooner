@@ -26,6 +26,8 @@ packet UEcarPacket extends MEAppPacket
     unsigned int IDframe;
     unsigned int platoonID;
     unsigned int CarID;
+    unsigned int LastLate;
+    double LastDelay;
     double CarSpeed;
     double CarAcc;
     double HowFar;

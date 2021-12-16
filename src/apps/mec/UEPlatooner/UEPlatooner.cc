@@ -56,6 +56,7 @@ void UEPlatooner::initialize(int stage)
 
     iDframe_ = 0;
     timestamp_ = 0;
+    lateFlag_ = false;
     size_ = par("packetSize");
     period_ = par("period");
     localPort_ = par("localPort");
@@ -85,7 +86,8 @@ void UEPlatooner::initialize(int stage)
     writeUp_ = new cMessage("Writing");
 
     platoon_gap=par("platoon_gap").doubleValue();
-
+    lastDelay=0.0;
+    runFast=true;
     initTraffic();
 
     plexeTraciVehicle->setActiveController(platooner::ACC);
@@ -166,21 +168,34 @@ void UEPlatooner::handleMessage(cMessage *msg){
                 emit(RealRTT_,simTime().dbl()-ctrlPack->getCreatedTime());
                 std::string strPOST=std::to_string(CarID)+" "+std::to_string(ctrlPack->getFrameID());
                 writeLog(strPOST.c_str());
-                if((simTime().dbl()-ctrlPack->getCreatedTime())<0.2){
+
+                if(ctrlPack->getFrameID()==lastPacketiD){
+                    lastDelay=(simTime().dbl()-ctrlPack->getCreatedTime());
+                }else{
+                    lastDelay=0.0;
+                }
+
+                if((simTime().dbl()-ctrlPack->getCreatedTime())>0.08){
+                    EV << simTime() << " Late Entry for Car[" << ctrlPack->getCarID() << "] Frame-ID = " << ctrlPack->getFrameID() << " RTT " << (simTime().dbl()-ctrlPack->getCreatedTime()) << endl;
+                    lateFlag_=true;
+                }
+                runFast=ctrlPack->getCoalese();
+                if(!(ctrlPack->getFrameID()==lastPacketiD && (simTime().dbl()-ctrlPack->getCreatedTime())>0.2)){
                     //SAFETY PROTOCOL: RESET reports before response counter
                     reportCount=0;
                     double tmpAcc=ctrlPack->getCtrlAcc();
 
-                    EV << simTime() << " UEPlatooner::handleCtrlMsg for Car[" << ctrlPack->getCarID() << "] Frame-ID = " << ctrlPack->getFrameID() << " Served @ " << ctrlPack->getTimestamp() << endl;
+                    EV << simTime() << " UEPlatooner::handleCtrlMsg for Car[" << ctrlPack->getCarID() << "] Frame-ID = " << ctrlPack->getFrameID() << " RTT " << (simTime().dbl()-ctrlPack->getCreatedTime()) << " Served @ " << ctrlPack->getTimestamp() << endl;
 
 
                     setAccelerationDirective(tmpAcc);
                 }
+
             }else if((simTime().dbl()-ctrlPack->getTimestamp().dbl())<0.1){
                 setAccelerationDirective(ctrlPack->getCtrlAcc());
                 EV << simTime() << " UEPlatooner::handleCtrlMsg for Car[" << ctrlPack->getCarID() << "] working with Estimates, Served @ " << ctrlPack->getTimestamp() << endl;
             }
-            //delete msg;
+            delete msg;
         }
     }else{
         MEAppPacket* mePkt = check_and_cast<MEAppPacket*>(msg);
@@ -206,8 +221,14 @@ void UEPlatooner::setAccelerationDirective(const double accDirect){
     if(CarID==0){//((int)HowFar==-1 && (int)RelVel==0){
         plexeTraciVehicle->setCruiseControlDesiredSpeed(accDirect);
     }else{
-        EV << simTime() << " UEPlatooner::setAccelerationDirective for car[" << myId << "] Back @ 1 " << accDirect << " m/s^2" << endl;
-        plexeTraciVehicle->setFixedAcceleration(1, accDirect);
+        if(HowFar>(CarSpeed*1.2) && !runFast){
+            plexeTraciVehicle->setACCHeadwayTime(1.2);
+            plexeTraciVehicle->setFixedAcceleration(0, accDirect);
+            EV << simTime() << " UEPlatooner::setAccelerationDirective ACC for car[" << myId << "]" << endl;
+        }else{
+            plexeTraciVehicle->setFixedAcceleration(1, accDirect);
+            EV << simTime() << " UEPlatooner::setAccelerationDirective for car[" << myId << "] Back @ 1 " << accDirect << " m/s^2" << endl;
+        }
     }
 }
 
@@ -442,6 +463,17 @@ void UEPlatooner::sendCarPacket(bool blnExpedite){
     packet->setPosX(PosX);packet->setPosY(PosY);
 
     packet->setExpedite(blnExpedite);
+
+    packet->setLastDelay(lastDelay);
+
+    EV << "UEPlatooner::sendCarPacket - for Car[" << CarID << "] Late Flag" <<  lateFlag_ << "\n";
+    if(lateFlag_){
+        packet->setLastLate(1);
+    }else{
+        packet->setLastLate(0);
+    }
+
+    lateFlag_=false;
 
     lastPacketiD=iDframe_; prev_HowFar=HowFar;prev_RelVel=RelVel;prev_CarAcc=CarAcc;
 

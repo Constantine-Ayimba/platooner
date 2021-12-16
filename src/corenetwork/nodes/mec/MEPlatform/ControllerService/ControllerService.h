@@ -103,7 +103,10 @@ class ControllerService : public cSimpleModule{
     static int carLeast;
     static double carSpaceMean;
     static double SpaceForceMean;
+    static double SpaceForceLow;
     static double carSquare;
+
+    static simtime_t LastSplit;
 
     static std::vector<inet::L3Address> SendTo;
     static std::vector<inet::L3Address> SendFrom;
@@ -134,18 +137,28 @@ class ControllerService : public cSimpleModule{
     static int SafetyCarIndex;
     static int varSpeedCounter;
 
-    static double PL_Acc;
-    static double PL_Vel;
+
+    static std::map<int,double> PL_Acc;
+    static std::map<int,double> PL_Vel;
+    static std::list<double> LastDelays;
+    static int partition_size;
 
     static double maxAcc;
+    static double lastTarget;
+    static double ServedPackets;
+    static double LateEntries;
+    static double AvgDelays;
+    static int packetsReceived;
 
     double c1;
     double eta;//damping ratio
     double omega;//controller bandwidth
+    static bool runAgain;
     static double platoon_gap;
     double head_Time;
     double lambda;
     static double wanted_Speed;
+    static double slow_Factor;
 
     void initTraffic();
     void initContext();
@@ -165,6 +178,7 @@ class ControllerService : public cSimpleModule{
     simsignal_t FourSpeed_;
     simsignal_t SixSpeed_;
     simsignal_t MidSpeed_;
+    simsignal_t LastDelay_;
 
     void sendControlPacket(int CarPos,int sendIndex);
     void filterSendingMap(std::map<CarPacKey,UEcarPacket*> &mMapper);

@@ -47,6 +47,8 @@ class UEPlatooner : public cSimpleModule
     double PosX,PosY;
     double platoon_gap;
 
+    double lastDelay;
+
     double prev_HowFar, prev_RelVel,prev_CarAcc;
 
     simtime_t sampling_time;
@@ -82,6 +84,8 @@ class UEPlatooner : public cSimpleModule
     simtime_t timestamp_;
     int localPort_;
     int destPort_;
+    bool lateFlag_;
+    bool runFast;
     inet::L3Address destAddress_;
     inet::L3Address pastDestAddress_;
 
