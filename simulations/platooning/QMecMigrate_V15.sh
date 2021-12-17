@@ -141,11 +141,8 @@ def postReward(RefQA):
 	#REWARD PROCESS
 	R_eps=round(float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[0])*w_eps,3)
 	R_oga=round(float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[1])*w_oga,3)
-<<<<<<< HEAD
-	R_0=round((float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[2]))*w_0,3)
-=======
 	R_0=round((0.5-(float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[2])))*w_0,3)
->>>>>>> fb99ebe131280eafee22a40dddf5f09c27ce26b8
+
 	
 	R_net=round(float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[3]),3)
 	Col_penalty = float(check_output(['./getRewards.sh',str(LastSim),str(d_lambda),str(rvWindow)]).strip().split()[4])
