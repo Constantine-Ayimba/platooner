@@ -47,8 +47,13 @@ void Source::initialize()
     stopTime = par("stopTime");
     numJobs = par("numJobs");
 
+
     // schedule the first message timer for start time
-    scheduleAt(startTime, new cMessage("newJobTimer"));
+    try{
+        scheduleAt(simTime(), new cMessage("newJobTimer"));
+    }catch(...){
+        EV << "External Source::initialize scheduling error" << endl;
+    }
 }
 
 void Source::handleMessage(cMessage *msg)
@@ -57,7 +62,12 @@ void Source::handleMessage(cMessage *msg)
 
     if ((numJobs < 0 || numJobs > jobCounter) && (stopTime < 0 || stopTime > simTime())) {
         // reschedule the timer for the next message
-        scheduleAt(simTime() + par("interArrivalTime").doubleValue(), msg);
+        simtime_t Time_IAT = par("interArrivalTime");
+        try{
+            scheduleAt(simTime() + Time_IAT, msg);
+        }catch(...){
+            EV << "External Source::initialize scheduling error" << endl;
+        }
 
         MsgJob *job = createJob();
         send(job, "out");

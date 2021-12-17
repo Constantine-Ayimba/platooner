@@ -191,10 +191,10 @@ void UEPlatooner::handleMessage(cMessage *msg){
                     setAccelerationDirective(tmpAcc);
                 }
 
-            }else if((simTime().dbl()-ctrlPack->getTimestamp().dbl())<0.1){
-                setAccelerationDirective(ctrlPack->getCtrlAcc());
-                EV << simTime() << " UEPlatooner::handleCtrlMsg for Car[" << ctrlPack->getCarID() << "] working with Estimates, Served @ " << ctrlPack->getTimestamp() << endl;
-            }
+            }//else if((simTime().dbl()-ctrlPack->getTimestamp().dbl())<0.1){
+            //    setAccelerationDirective(ctrlPack->getCtrlAcc());
+            //    EV << simTime() << " UEPlatooner::handleCtrlMsg for Car[" << ctrlPack->getCarID() << "] working with Estimates, Served @ " << ctrlPack->getTimestamp() << endl;
+            //}
             delete msg;
         }
     }else{
