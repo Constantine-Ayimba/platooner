@@ -165,15 +165,13 @@ void UEPlatooner::handleMessage(cMessage *msg){
         emit(downLatency_,simTime().dbl()-ctrlPack->getTimestamp().dbl());
         if(ctrlPack->getCarID()==CarID){
             if(ctrlPack->getFrameID()!=-1){
-                emit(RealRTT_,simTime().dbl()-ctrlPack->getCreatedTime());
+
                 std::string strPOST=std::to_string(CarID)+" "+std::to_string(ctrlPack->getFrameID());
                 writeLog(strPOST.c_str());
 
-                if(ctrlPack->getFrameID()==lastPacketiD){
-                    lastDelay=(simTime().dbl()-ctrlPack->getCreatedTime());
-                }else{
-                    lastDelay=0.0;
-                }
+                //if(ctrlPack->getFrameID()==lastPacketiD){
+                //    lastDelay=(simTime().dbl()-ctrlPack->getCreatedTime());
+                //}
 
                 if((simTime().dbl()-ctrlPack->getCreatedTime())>0.08){
                     EV << simTime() << " Late Entry for Car[" << ctrlPack->getCarID() << "] Frame-ID = " << ctrlPack->getFrameID() << " RTT " << (simTime().dbl()-ctrlPack->getCreatedTime()) << endl;
@@ -181,6 +179,8 @@ void UEPlatooner::handleMessage(cMessage *msg){
                 }
                 runFast=ctrlPack->getCoalese();
                 if(!(ctrlPack->getFrameID()==lastPacketiD && (simTime().dbl()-ctrlPack->getCreatedTime())>0.2)){
+                    emit(RealRTT_,simTime().dbl()-ctrlPack->getCreatedTime());
+                    lastDelay=(simTime().dbl()-ctrlPack->getCreatedTime());
                     //SAFETY PROTOCOL: RESET reports before response counter
                     reportCount=0;
                     double tmpAcc=ctrlPack->getCtrlAcc();
@@ -191,10 +191,7 @@ void UEPlatooner::handleMessage(cMessage *msg){
                     setAccelerationDirective(tmpAcc);
                 }
 
-            }//else if((simTime().dbl()-ctrlPack->getTimestamp().dbl())<0.1){
-            //    setAccelerationDirective(ctrlPack->getCtrlAcc());
-            //    EV << simTime() << " UEPlatooner::handleCtrlMsg for Car[" << ctrlPack->getCarID() << "] working with Estimates, Served @ " << ctrlPack->getTimestamp() << endl;
-            //}
+            }
             delete msg;
         }
     }else{

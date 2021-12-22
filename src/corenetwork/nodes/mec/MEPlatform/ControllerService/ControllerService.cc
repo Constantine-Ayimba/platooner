@@ -224,6 +224,7 @@ void ControllerService::handleIncomingReport(cMessage *msg){
             AvgDelays=AvgDelays/packetsReceived;
         }
 
+
         EV << simTime() << " ControllerService::handleIncomingReport average delay " << AvgDelays << " carPktTmp.CarID = [" << carPktTmp->getCarID() << "] packetTime = [" << carPktTmp->getReadTime() << "] \n";
         EV << simTime() << " ControllerService::handleIncomingReport cPackQ Size b4 Filter = [" << cPackQ.size() << "] \n";
         if(!ControlData->isScheduled()){
@@ -234,14 +235,8 @@ void ControllerService::handleIncomingReport(cMessage *msg){
 void ControllerService::handleControlDirectives(cMessage *msg){
     if(cPackQ.empty()) return;//in case there's no new vehicle report since last update don't bother
 
-    if(!LastDelays.empty()){
-        double AddThis=0.9*LastDelays.front();LastDelays.pop_front();
-        LastDelays.push_back(((0.1*AvgDelays)+AddThis));
-        EV << simTime() << " ControllerService::handleControlDirectives LastDelays = [" << LastDelays.front() << "] \n";
-    }else{
-        LastDelays.push_back(AvgDelays);
-    }
-    AvgDelays=0.0;packetsReceived=0;
+    LastDelays.push_back(AvgDelays);
+    packetsReceived=0;
 
     double acc_ahead = 0.00;double speed_ahead = 0.00;double timeDiff = 0.00;double accAT;double speed_ahead_1=0.0;
     double dist_ahead=0.0;double dist_moved=0.0;double dist_moved_1=0.0;
@@ -469,25 +464,43 @@ void ControllerService::handleControlDirectives(cMessage *msg){
 
     //SLOW AND SPLIT
     emit(spaceMean_,(ceil(SpaceForceMean*100)/100));
-    /*
+
     if(!LastDelays.empty() && (simTime()-LastSplit)>0.2){
-        double y=((LastDelays.front()-0.065)/0.01);
-        if(LastDelays.front()>0.8){
-            platoon_gap=platoon_gap*(1/0.9);
-        }else{
-            platoon_gap=platoon_gap*0.9;
+        double filteredDelay=0.0;
+        int countUp=1;
+        while(!LastDelays.empty()){
+            filteredDelay=filteredDelay+pow(0.5,countUp)*LastDelays.front();
+            LastDelays.pop_front();
+            countUp++;
         }
-        EV << simTime() << "Last Delay =" << LastDelays.front() << "platoon_gap " << platoon_gap << endl;
-        LastDelays.pop_front();
+        LastDelays.push_back(filteredDelay);
+        emit(eRTT_,filteredDelay);
+
+        platoon_gap=par("platoon_gap").doubleValue()+20*(round((1+tanh((filteredDelay-0.08)/0.01))*10.0)/10.0);
+        if(platoon_gap>(1.5*par("platoon_gap").doubleValue())){
+            runAgain=false;
+            wanted_Speed=0.9*wanted_Speed;
+            if(wanted_Speed<10.0){
+                wanted_Speed=10.0;
+            }
+        }else{
+            runAgain=true;
+            wanted_Speed=(1/0.9)*wanted_Speed;
+            if(wanted_Speed>par("wanted_Speed").doubleValue()){
+                wanted_Speed=par("wanted_Speed").doubleValue();
+            }
+        }
+        EV << simTime() << " countUp " << countUp <<",Last Delay =" << LastDelays.front() << ",platoon_gap " << platoon_gap << endl;
+
 
         LastSplit=simTime();
         ServedPackets=0.0;
         LateEntries=0.0;
+        //*/
     }
-    */
+    /*
     if(simTime().dbl()>30){
         if(ServedPackets>0 && (simTime()-LastSplit)>0.2){
-            emit(eRTT_, LastDelays.front());
             EV << simTime() << " Late-Ratio " << (LateEntries/ServedPackets) << endl;
             if((LateEntries/ServedPackets)>0.2){
                 runAgain=false;
@@ -495,13 +508,13 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                 if(slow_Factor<0.25){
                     slow_Factor=0.25;
                 }
-                /*
+               /*
                 partition_size=rint(partition_size/2);
                 if(partition_size<1){
                     partition_size=1;
                 }
                 EV << simTime() << " Partitioning, Size = " << partition_size << endl;
-                */
+
                 SpaceForceMean=0;carSpaceCount=0;carLowCount=0;
                 wanted_Speed=wanted_Speed*slow_Factor;
                 if(wanted_Speed<10.0){
@@ -511,13 +524,13 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                 ServedPackets=0.0;
                 LateEntries=0.0;
             }else if((LateEntries/ServedPackets)<0.1){
-                /*
+               /*
                 partition_size=floor(partition_size*2);
                 if(partition_size>par("num_vehicles").intValue()){
                     partition_size=par("num_vehicles").intValue();
                 }
                 carLeast=0;
-                */
+
                 runAgain=true;
                 SpaceForceMean=0;carSpaceCount=0;carLowCount=0;
                 wanted_Speed=wanted_Speed*(1/0.8);
