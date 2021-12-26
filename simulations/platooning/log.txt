@@ -1,19 +1,17 @@
-***Starting server on port 33183 ***
-Loading net-file from 'polygono.net.xml'... done (4ms).
-Loading additional-files from 'polygono.add.xml'... done (3ms).
+***Starting server on port 48211 ***
+Loading net-file from 'straight.net.xml'... done (1ms).
 Loading done.
-Error: The number of lanes needs to be specified in the attributes of carFollowing-CC with the "lanesCount" attribute
-Simulation started with time: 0.00
-Error: tcpip::Socket::recvAndCheck @ recv: peer shutdown
-Quitting (on error).
+Simulation version 1.2.0 started with time: 0.00
+Warning: Route file should be sorted by departure time, ignoring '6'!
+Warning: Route file should be sorted by departure time, ignoring '7'!
+Simulation ended at time: 94.20
+Reason: TraCI requested termination.
 Performance: 
- Duration: 12747ms
- Real time factor: 1.7259
- UPS: 101.984781
+ Duration: 32933370ms
+ Real time factor: 0.00286032
+ UPS: 0.141255
 Vehicles: 
- Inserted: 10
- Running: 10
+ Inserted: 6
+ Running: 6
  Waiting: 0
 
-DijkstraRouter answered 10 queries and explored 2.00 edges on average.
-DijkstraRouter spent 0ms answering queries (0.00ms on average).

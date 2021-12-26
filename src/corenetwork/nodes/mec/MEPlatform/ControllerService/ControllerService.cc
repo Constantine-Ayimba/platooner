@@ -348,17 +348,16 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                     EV << simTime() << " ControllerService::handleControlDirectives Platoon partition[" << int((currentCarID)/partition_size) << "] Lead_Speed = " << PL_Vel[int((currentCarID)/partition_size)] << "\n";
                 }
 
-                //if(currentCarID==1){
-                //    emit(FFSpeed_,carSpeed);
-                //    emit(FFSpace_,carSpace);
-                //}else if(currentCarID==4){
-                //    emit(FourSpace_,carSpace);
-                //    emit(FourSpeed_,carSpeed);
-                //}else if(currentCarID==6){
-                //    emit(SixSpace_,carSpace);
-                //    emit(SixSpeed_,carSpeed);
-                //}else{
-                if(currentCarID==15){
+                if(currentCarID==1){
+                    emit(FFSpeed_,carSpeed);
+                    emit(FFSpace_,carSpace);
+                }else if(currentCarID==8){
+                    emit(FourSpace_,carSpace);
+                    emit(FourSpeed_,carSpeed);
+                }else if(currentCarID==15){
+                    emit(SixSpace_,carSpace);
+                    emit(SixSpeed_,carSpeed);
+                }else if(currentCarID==29){
                     emit(MidSpace_,carSpace);
                     emit(MidSpeed_,carSpeed);
                 }

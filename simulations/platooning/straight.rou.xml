@@ -5,7 +5,7 @@
         
         <vType id="car" accel="15.0" decel="15.0" sigma="0.5" length="4" minGap="0" maxSpeed="1000" guiShape="passenger" speedFactor="1.5" carFollowModel="CC" lanesCount="2" tauEngine="0.5" />
   
-  <route id="2" edges="gneE0 gneE1 gneE2"/>
+  <route id="2" edges="-gneE2 -gneE1 -gneE0"/>
   
 	<vehicle id="0" type="vtypeauto" route="2" depart="0" />
 	<vehicle id="1" type="vtypeauto" route="2" depart="10" />
