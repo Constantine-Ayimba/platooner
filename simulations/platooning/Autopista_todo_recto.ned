@@ -88,25 +88,25 @@ network Autopista_todo_recto
             @display("p=689.505,593.295;is=s");
         }
         server: StandardHost {
-            @display("p=637.39124,113.58125;is=s;i=device/server");
+            @display("p=602.64874,62.80375;is=vs;i=device/server");
         }
         router: Router {
-            @display("p=577.26,113.58125;i=device/smallrouter;is=vs");
+            @display("p=542.5175,62.80375;i=device/smallrouter;is=vs");
         }
 
         router4: Router {
-            @display("p=577.26,72.1575;i=device/smallrouter;is=vs");
+            @display("p=448.98,62.80375;i=device/smallrouter;is=vs");
         }
 
         pgw: PgwStandardSimplified {
             nodeType = "PGW";
-            @display("p=482.38626,113.58125;is=s");
+            @display("p=485.05875,80.175;is=s");
         }
         eNodeB2: lte.simulations.platooning.eNodeBEdge {
-            @display("p=350.0975,277.94;is=l");
+            @display("p=542.5175,145.65125;is=l");
         }
         eNodeB1: lte.simulations.platooning.eNodeBEdge {
-            @display("p=81.51125,277.94;is=l");
+            @display("p=136.2975,145.65125;is=l");
         }
 
         plexe: PlexeManager {
@@ -114,39 +114,27 @@ network Autopista_todo_recto
         }
 		 //# MEC module
         meHost1: MEHost {
-            @display("p=228.49875,113.58125;is=vs");
+            @display("p=227.1625,74.83;is=vs");
         }
         router1: Router {
-            @display("p=228.49875,179.0575;i=device/smallrouter;is=vs");
+            @display("p=227.1625,102.89125;i=device/smallrouter;is=vs");
         }
 
         eNodeB3: lte.simulations.platooning.eNodeBEdge {
-            @display("p=864.5538,277.94;is=l");
+            @display("p=924.685,145.65125;is=l");
         }
 
         router3: Router {
-            @display("p=714.89374,179.0575;i=device/smallrouter;is=vs");
+            @display("p=736.27374,102.89125;i=device/smallrouter;is=vs");
         }
 
         router2: Router {
-            @display("p=485.05875,179.0575;i=device/smallrouter;is=vs");
+            @display("p=485.05875,102.89125;i=device/smallrouter;is=vs");
         }
 
-
-        router5: Router {
-            @display("p=81.51125,211.1275;i=device/smallrouter;is=vs");
-        }
-
-        router6: Router {
-            @display("p=350.0975,211.1275;i=device/smallrouter;is=vs");
-        }
-
-        router7: Router {
-            @display("p=864.5538,211.1275;i=device/smallrouter;is=vs");
-        }
 
         router8: Router {
-            @display("p=320.7,113.58125;i=device/smallrouter;is=vs");
+            @display("p=284.62125,74.83;i=device/smallrouter;is=vs");
         }
 
     connections allowunconnected:
@@ -161,17 +149,11 @@ network Autopista_todo_recto
         eNodeB1.x2++ <--> Eth10G <--> eNodeB2.x2++;
         router1.pppg++ <--> Eth10G <--> meHost1.pppENB++;
         router1.pppg++ <--> Eth10G <--> eNodeB2.pppMEHost;
-        router6.pppg++ <--> Eth10G <--> eNodeB2.ppp;
-        router6.pppg++ <--> Eth10G <--> router1.pppg++;
         router1.pppg++ <--> Eth10G <--> eNodeB1.pppMEHost;
-        router5.pppg++ <--> Eth10G <--> eNodeB1.ppp;
-        router5.pppg++ <--> Eth10G <--> router1.pppg++;
         router1.pppg++ <--> Eth10G <--> router2.pppg++;
         router3.pppg++ <--> Eth10G <--> router2.pppg++;
         pgw.pppg++ <--> Eth10G <--> router2.pppg++;
         router3.pppg++ <--> Eth10G <--> eNodeB3.pppMEHost;
-        router7.pppg++ <--> Eth10G <--> eNodeB3.ppp;
-        router7.pppg++ <--> Eth10G <--> router3.pppg++;
         eNodeB2.x2++ <--> Eth10G <--> eNodeB3.x2++;
 
         router8.pppg++ <--> Eth10G <--> meHost1.ppp++;

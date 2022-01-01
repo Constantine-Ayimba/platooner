@@ -1,17 +1,18 @@
-***Starting server on port 48211 ***
+***Starting server on port 50379 ***
 Loading net-file from 'straight.net.xml'... done (1ms).
+Loading additional-files from 'straight.add.xml'... done (0ms).
 Loading done.
 Simulation version 1.2.0 started with time: 0.00
-Warning: Route file should be sorted by departure time, ignoring '6'!
-Warning: Route file should be sorted by departure time, ignoring '7'!
-Simulation ended at time: 94.20
+Simulation ended at time: 661.60
 Reason: TraCI requested termination.
 Performance: 
- Duration: 32933370ms
- Real time factor: 0.00286032
- UPS: 0.141255
+ Duration: 373227ms
+ Real time factor: 1.77265
+ UPS: 527.132281
 Vehicles: 
- Inserted: 6
- Running: 6
+ Inserted: 30
+ Running: 30
  Waiting: 0
 
+DijkstraRouter answered 270 queries and explored 3.11 edges on average.
+DijkstraRouter spent 0ms answering queries (0.00ms on average).
