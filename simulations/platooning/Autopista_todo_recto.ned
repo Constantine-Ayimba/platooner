@@ -88,22 +88,22 @@ network Autopista_todo_recto
             @display("p=689.505,593.295;is=s");
         }
         server: StandardHost {
-            @display("p=602.64874,62.80375;is=vs;i=device/server");
+            @display("p=657.435,402.21124;is=vs;i=device/server");
         }
         router: Router {
-            @display("p=542.5175,62.80375;i=device/smallrouter;is=vs");
+            @display("p=602.64874,402.21124;i=device/smallrouter;is=vs");
         }
 
         router4: Router {
-            @display("p=448.98,62.80375;i=device/smallrouter;is=vs");
+            @display("p=448.98,402.21124;i=device/smallrouter;is=vs");
         }
 
         pgw: PgwStandardSimplified {
             nodeType = "PGW";
-            @display("p=485.05875,80.175;is=s");
+            @display("p=525.14624,336.735;is=s");
         }
         eNodeB2: lte.simulations.platooning.eNodeBEdge {
-            @display("p=542.5175,145.65125;is=l");
+            @display("p=545.19,74.83;is=l");
         }
         eNodeB1: lte.simulations.platooning.eNodeBEdge {
             @display("p=136.2975,145.65125;is=l");
@@ -114,10 +114,10 @@ network Autopista_todo_recto
         }
 		 //# MEC module
         meHost1: MEHost {
-            @display("p=227.1625,74.83;is=vs");
+            @display("p=295.31125,163.0225;is=vs");
         }
         router1: Router {
-            @display("p=227.1625,102.89125;i=device/smallrouter;is=vs");
+            @display("p=352.77,277.94;i=device/smallrouter;is=vs");
         }
 
         eNodeB3: lte.simulations.platooning.eNodeBEdge {
@@ -125,16 +125,16 @@ network Autopista_todo_recto
         }
 
         router3: Router {
-            @display("p=736.27374,102.89125;i=device/smallrouter;is=vs");
+            @display("p=754.98126,277.94;i=device/smallrouter;is=vs");
         }
 
         router2: Router {
-            @display("p=485.05875,102.89125;i=device/smallrouter;is=vs");
+            @display("p=525.14624,277.94;i=device/smallrouter;is=vs");
         }
 
 
         router8: Router {
-            @display("p=284.62125,74.83;i=device/smallrouter;is=vs");
+            @display("p=363.46,163.0225;i=device/smallrouter;is=vs");
         }
 
     connections allowunconnected:

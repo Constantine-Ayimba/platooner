@@ -40,6 +40,7 @@ int ControllerService::carLowCount=0;
 int ControllerService::carLeast=0;
 double ControllerService::carSpaceMean=0.0;
 double ControllerService::SpaceForceMean=0.0;
+double ControllerService::carSpeedMean=0.0;
 double ControllerService::SpaceForceLow=0.0;
 double ControllerService::carSquare=0.0;
 double ControllerService::platoon_gap=5.0;
@@ -288,10 +289,10 @@ void ControllerService::handleControlDirectives(cMessage *msg){
     //for(std::map<ControllerService::CarPacKey,UEcarPacket*>::iterator it=cPackQ.begin(); it!=cPackQ.end();++it){
 
     for(int i=0;i<par("num_vehicles").intValue() && blnContinue;i++){
-        //EV << " ControllerService::handleControlDirectives Checking Creds for Car [" << i << "]" << endl;
+        EV << " ControllerService::handleControlDirectives Checking Creds for Car [" << i << "]" << endl;
         if(MapaccCalcTime[i]==0.0 && MapTmpActivePackets[i]==nullptr) continue;//a principio
 
-        //EV << " ControllerService::handleControlDirectives Calculating values for Car [" << i << "]" << endl;
+        EV << " ControllerService::handleControlDirectives Calculating values for Car [" << i << "]" << endl;
 
         if(MapTmpActivePackets[i]!=nullptr){
             carPack = MapTmpActivePackets[i];//it->second;//MapTmpActivePackets[i];
@@ -307,8 +308,8 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                 }
                 now_U = wanted_Speed + (wanted_Speed/5)*sin((varSpeedCounter*(4*acos(0.0)))/100);varSpeedCounter=varSpeedCounter+1;
 
-                //EV << simTime() << " ControllerService::handleControlDirectives: Lead Car Speed @ " << carPack->getReadTime() << " = " << carSpeed << endl;
-                //EV << simTime() << " ControllerService::handleControlDirectives: now_U = " << now_U << endl;
+                EV << simTime() << " ControllerService::handleControlDirectives: Lead Car Speed @ " << carPack->getReadTime() << " = " << carSpeed << endl;
+                EV << simTime() << " ControllerService::handleControlDirectives: now_U = " << now_U << endl;
 
                 timeDiff = simTime().dbl()-carPack->getReadTime();
                 carSpeed = carSpeed + (timeDiff*carPack->getCarAcc());
@@ -363,21 +364,13 @@ void ControllerService::handleControlDirectives(cMessage *msg){
                 }
 
             }
-        }
-        if(MapTmpActivePackets[i]!=nullptr){ //DON'T ASSUME, only use ground truth data, TODO Remove Estimates
+
             if(currentCarID>0){
                 if(currentCarID%partition_size!=0){
                     double pgap=platoon_gap*(1/slow_Factor);//,int((currentCarID-(currentCarID%partition_size))/partition_size));
                     now_U = (alpha1*acc_ahead)+(alpha2*PL_Acc[int((currentCarID-(currentCarID%partition_size))/partition_size)])+(alpha3*(carSpeed-speed_ahead))+(alpha4*(carSpeed-PL_Vel[int((currentCarID-(currentCarID%partition_size))/partition_size)]))+(alpha5*(pgap-carSpace));
                 }else{
                     now_U = (alpha1*acc_ahead)+(alpha2*PL_Acc[int((currentCarID)/partition_size)-1])+(alpha3*(carSpeed-speed_ahead))+(alpha4*(carSpeed-PL_Vel[int((currentCarID)/partition_size)-1]))+(alpha5*(platoon_gap*(1/slow_Factor)-carSpace));
-                }
-
-                //check if the trend is such that the spacing has reduced in two consecutive updates and the current speed is higher than that of preceding vehicle
-
-                if((carSpace <= platoon_gap) && (carSpeed > speed_ahead) && (MapspaceParams[currentCarID] < platoon_gap) && (MapspaceParams[currentCarID] > carSpace)){
-                    //EV << "ControllerService::handleControlDirectives (carSpeed-speed_ahead), Carspace, RTT  = " << (carSpeed-speed_ahead) << ", " << carSpace << ", " << TransAvg << endl;
-
                 }
                 if(now_U>par("maxAcceleration").doubleValue()){ //Ensure acceleration is not higher than max acceleration for vehicle type
                     now_U = par("maxAcceleration").doubleValue();
@@ -397,15 +390,16 @@ void ControllerService::handleControlDirectives(cMessage *msg){
             MapSkipMe[currentCarID]=false;
 
             //**
-            if(carSpace>0 && currentCarID%partition_size!=0 && simTime().dbl()>30){
+            if(carSpace>0){// && currentCarID%partition_size!=0 && simTime().dbl()>30){
                 carSpaceMean=((carSpaceMean*carSpaceCount)+carSpace)/(carSpaceCount+1);
                 carSquare=((carSquare*carSpaceCount)+(carSpace*carSpace))/(carSpaceCount+1);
+                carSpeedMean=((carSpeedMean*carSpaceCount)+carSpeed)/(carSpaceCount+1);
                 carSpaceCount++;
 
-                double carDesignSpace= platoon_gap<par("platoon_gap").doubleValue();
+                double carDesignSpace= par("platoon_gap").doubleValue();
                 //double spaceForce= ((carSpace-carSpaceMean)/(sqrt(carSquare-(carSpaceMean*carSpaceMean))))/((carSpaceMean*carSpaceMean)/carSquare);
                 double spaceForce= ((carSpace-carDesignSpace)/(sqrt(carSquare-(carDesignSpace*carDesignSpace))))/((carSpaceMean*carSpaceMean)/carSquare);
-                emit(spaceForce_,spaceForce);
+
                 if((ceil(spaceForce*100)/100)>lastTarget){
                     SpaceForceMean=((carLowCount*SpaceForceMean)+(spaceForce))/(carLowCount+1);
                     carLowCount++;
@@ -422,18 +416,18 @@ void ControllerService::handleControlDirectives(cMessage *msg){
             ctrlD->setCarID(currentCarID);ctrlD->setReadTime(MapvelHistTime[currentCarID]);
             ctrlD->setArrivalGate(lastGateIndex);
 
-            if(!(MapTmpActivePackets[i]==nullptr && currentCarID==0)){//Don't use estimates for lead vehicle
-                if(!blnCoalese){
-                    runAT = runAT + SimTime(50, SIMTIME_US);
-                    scheduleAt(runAT, ctrlD);//run at shorter spurts
-                    strDelivery=(char*)"1";
-                    EV << simTime() << " ControllerService::handleControlDirectives Car[" << currentCarID << "] QUICK delivery \n";
-                }else{
-                    runAT = runAT + SimTime(500, SIMTIME_US);
-                    scheduleAt(runAT, ctrlD);
-                    strDelivery=(char*)"0";
-                }
+
+            if(!blnCoalese){
+                runAT = runAT + SimTime(50, SIMTIME_US);
+                scheduleAt(runAT, ctrlD);//run at shorter spurts
+                strDelivery=(char*)"1";
+                EV << simTime() << " ControllerService::handleControlDirectives Car[" << currentCarID << "] QUICK delivery \n";
+            }else{
+                runAT = runAT + SimTime(500, SIMTIME_US);
+                scheduleAt(runAT, ctrlD);
+                strDelivery=(char*)"0";
             }
+
 
             //************************* CAT's MEAO ***********************/
             ControllerService::CarPacKey cpkt = {static_cast<int>(currentCarID),MapvelHistTime[currentCarID]};
@@ -474,9 +468,11 @@ void ControllerService::handleControlDirectives(cMessage *msg){
         }
         LastDelays.push_back(filteredDelay);
         emit(eRTT_,filteredDelay);
+        emit(spaceForce_,carSpeedMean*((carSpaceMean*carSpaceMean)/carSquare));
+        carSpaceMean=0;carSquare=0;carSpaceCount=0;carSpeedMean=0;
 
-        platoon_gap=par("platoon_gap").doubleValue()+20*(round((1+tanh((filteredDelay-0.08)/0.01))*10.0)/10.0);
-        if(platoon_gap>(1.5*par("platoon_gap").doubleValue())){
+        platoon_gap=par("platoon_gap").doubleValue()*(1+(round((tanh((filteredDelay-0.05)/0.05))*10.0)/10.0));
+        if(platoon_gap>(1.2*par("platoon_gap").doubleValue())){
             runAgain=false;
             wanted_Speed=0.9*wanted_Speed;
             if(wanted_Speed<10.0){
@@ -484,6 +480,7 @@ void ControllerService::handleControlDirectives(cMessage *msg){
             }
         }else{
             runAgain=true;
+            platoon_gap=par("platoon_gap").doubleValue();
             wanted_Speed=(1/0.9)*wanted_Speed;
             if(wanted_Speed>par("wanted_Speed").doubleValue()){
                 wanted_Speed=par("wanted_Speed").doubleValue();
@@ -497,60 +494,6 @@ void ControllerService::handleControlDirectives(cMessage *msg){
         LateEntries=0.0;
         //*/
     }
-    /*
-    if(simTime().dbl()>30){
-        if(ServedPackets>0 && (simTime()-LastSplit)>0.2){
-            EV << simTime() << " Late-Ratio " << (LateEntries/ServedPackets) << endl;
-            if((LateEntries/ServedPackets)>0.2){
-                runAgain=false;
-                slow_Factor=slow_Factor*0.8;
-                if(slow_Factor<0.25){
-                    slow_Factor=0.25;
-                }
-               /*
-                partition_size=rint(partition_size/2);
-                if(partition_size<1){
-                    partition_size=1;
-                }
-                EV << simTime() << " Partitioning, Size = " << partition_size << endl;
-
-                SpaceForceMean=0;carSpaceCount=0;carLowCount=0;
-                wanted_Speed=wanted_Speed*slow_Factor;
-                if(wanted_Speed<10.0){
-                    wanted_Speed=10.0;
-                }
-                LastSplit=simTime();
-                ServedPackets=0.0;
-                LateEntries=0.0;
-            }else if((LateEntries/ServedPackets)<0.1){
-               /*
-                partition_size=floor(partition_size*2);
-                if(partition_size>par("num_vehicles").intValue()){
-                    partition_size=par("num_vehicles").intValue();
-                }
-                carLeast=0;
-
-                runAgain=true;
-                SpaceForceMean=0;carSpaceCount=0;carLowCount=0;
-                wanted_Speed=wanted_Speed*(1/0.8);
-                if(wanted_Speed>par("wanted_Speed").doubleValue()){
-                    wanted_Speed=par("wanted_Speed").doubleValue();
-                }
-                slow_Factor=slow_Factor*(1/0.8);
-                if(slow_Factor>1.0){
-                    slow_Factor=1.0;
-                }
-                //
-                LastSplit=simTime();
-                ServedPackets=0.0;
-                LateEntries=0.0;
-            }
-            //LastSplit=simTime();
-            //ServedPackets=0.0;
-            //LateEntries=0.0;
-        }
-    }
-    //*/
     sumRTT_=0;
     RTT_counter_=0;
 }

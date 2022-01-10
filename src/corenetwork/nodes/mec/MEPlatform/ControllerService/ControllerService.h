@@ -102,6 +102,7 @@ class ControllerService : public cSimpleModule{
     static int carLowCount;
     static int carLeast;
     static double carSpaceMean;
+    static double carSpeedMean;
     static double SpaceForceMean;
     static double SpaceForceLow;
     static double carSquare;

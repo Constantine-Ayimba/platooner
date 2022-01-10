@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on vie 31 dic 2021 00:40:48 CET by Eclipse SUMO netedit Version 1.8.0
+<!-- generated on sáb 08 ene 2022 16:11:25 CET by Eclipse SUMO netedit Version 1.8.0
 <configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/netconvertConfiguration.xsd">
 
     <input>
@@ -38,91 +38,91 @@
 
 <net version="1.6" junctionCornerDetail="5" limitTurnSpeed="5.50" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/net_file.xsd">
 
-    <location netOffset="0.00,0.00" convBoundary="0.00,-100.00,1000.00,100.00" origBoundary="-10000000000.00,-10000000000.00,10000000000.00,10000000000.00" projParameter="!"/>
+    <location netOffset="0.00,0.00" convBoundary="3.48,-100.00,1001.11,100.74" origBoundary="-10000000000.00,-10000000000.00,10000000000.00,10000000000.00" projParameter="!"/>
 
     <edge id=":gneJ0_0" function="internal">
-        <lane id=":gneJ0_0_0" index="0" speed="6.08" length="7.74" shape="3.20,101.60 1.10,101.30 -0.40,100.40 -1.30,98.90 -1.60,96.80"/>
+        <lane id=":gneJ0_0_0" index="0" speed="7.39" length="2.65" shape="2.64,46.91 2.24,46.24 2.03,45.73 1.94,45.19 1.93,44.41"/>
     </edge>
     <edge id=":gneJ0_1" function="internal">
-        <lane id=":gneJ0_1_0" index="0" speed="3.90" length="2.58" shape="1.60,96.80 1.70,97.50 2.00,98.00 2.50,98.30 3.20,98.40"/>
+        <lane id=":gneJ0_1_0" index="0" speed="13.89" length="0.88" shape="5.13,44.41 5.13,44.67 5.16,44.85 5.23,45.02 5.36,45.24"/>
     </edge>
     <edge id=":gneJ1_0" function="internal">
-        <lane id=":gneJ1_0_0" index="0" speed="6.08" length="7.74" shape="1001.60,96.80 1001.30,98.90 1000.40,100.40 998.90,101.30 996.80,101.60"/>
+        <lane id=":gneJ1_0_0" index="0" speed="7.04" length="3.12" shape="1002.71,40.06 1002.69,40.97 1002.57,41.61 1002.29,42.18 1001.75,42.93"/>
     </edge>
     <edge id=":gneJ1_1" function="internal">
-        <lane id=":gneJ1_1_0" index="0" speed="3.90" length="2.58" shape="996.80,98.40 997.50,98.30 998.00,98.00 998.30,97.50 998.40,96.80"/>
+        <lane id=":gneJ1_1_0" index="0" speed="4.41" length="1.04" shape="999.19,41.02 999.37,40.77 999.46,40.57 999.50,40.36 999.51,40.06"/>
     </edge>
     <edge id=":gneJ2_0" function="internal">
-        <lane id=":gneJ2_0_0" index="0" speed="3.90" length="2.58" shape="998.40,-96.80 998.30,-97.50 998.00,-98.00 997.50,-98.30 996.80,-98.40"/>
+        <lane id=":gneJ2_0_0" index="0" speed="13.89" length="0.88" shape="999.51,-38.92 999.51,-39.18 999.48,-39.36 999.41,-39.52 999.28,-39.75"/>
     </edge>
     <edge id=":gneJ2_1" function="internal">
-        <lane id=":gneJ2_1_0" index="0" speed="6.08" length="7.74" shape="996.80,-101.60 998.90,-101.30 1000.40,-100.40 1001.30,-98.90 1001.60,-96.80"/>
+        <lane id=":gneJ2_1_0" index="0" speed="7.42" length="2.63" shape="1002.01,-41.40 1002.41,-40.73 1002.61,-40.23 1002.70,-39.69 1002.71,-38.92"/>
     </edge>
     <edge id=":gneJ3_0" function="internal">
-        <lane id=":gneJ3_0_0" index="0" speed="6.08" length="7.74" shape="-1.60,-96.80 -1.30,-98.90 -0.40,-100.40 1.10,-101.30 3.20,-101.60"/>
+        <lane id=":gneJ3_0_0" index="0" speed="7.37" length="2.73" shape="1.88,-36.04 1.89,-36.85 1.98,-37.40 2.20,-37.92 2.61,-38.61"/>
     </edge>
     <edge id=":gneJ3_1" function="internal">
-        <lane id=":gneJ3_1_0" index="0" speed="3.90" length="2.58" shape="3.20,-98.40 2.50,-98.30 2.00,-98.00 1.70,-97.50 1.60,-96.80"/>
+        <lane id=":gneJ3_1_0" index="0" speed="13.89" length="0.91" shape="5.33,-36.90 5.19,-36.67 5.11,-36.50 5.09,-36.31 5.08,-36.05"/>
     </edge>
 
-    <edge id="-gneE0" from="gneJ1" to="gneJ0" priority="-1">
-        <lane id="-gneE0_0" index="0" speed="13.89" length="993.60" shape="996.80,101.60 3.20,101.60"/>
+    <edge id="-gneE0" from="gneJ1" to="gneJ0" priority="-1" shape="1001.11,41.12 977.55,72.61 950.26,88.07 906.14,100.13 96.38,100.74 73.29,99.58 47.78,94.00 22.48,75.99 3.53,45.31">
+        <lane id="-gneE0_0" index="0" speed="13.89" length="1043.73" shape="1001.75,42.93 978.63,73.84 950.87,89.56 906.36,101.73 96.34,102.34 73.08,101.17 47.12,95.49 21.29,77.11 2.64,46.91"/>
     </edge>
     <edge id="-gneE1" from="gneJ2" to="gneJ1" priority="-1">
-        <lane id="-gneE1_0" index="0" speed="13.89" length="193.60" shape="1001.60,-96.80 1001.60,96.80"/>
+        <lane id="-gneE1_0" index="0" speed="13.89" length="78.97" shape="1002.71,-38.92 1002.71,40.06"/>
     </edge>
-    <edge id="-gneE2" from="gneJ3" to="gneJ2" priority="-1">
-        <lane id="-gneE2_0" index="0" speed="13.89" length="993.60" shape="3.20,-101.60 996.80,-101.60"/>
+    <edge id="-gneE2" from="gneJ3" to="gneJ2" priority="-1" shape="3.48,-36.99 21.29,-65.28 43.44,-82.53 63.35,-92.45 88.03,-100.00 900.00,-100.00 950.83,-90.84 978.59,-76.71 1001.11,-39.81">
+        <lane id="-gneE2_0" index="0" speed="13.89" length="1049.05" shape="2.61,-38.61 20.09,-66.37 42.58,-83.89 62.76,-93.94 87.79,-101.60 900.14,-101.60 951.35,-92.37 979.72,-77.93 1002.01,-41.40"/>
     </edge>
     <edge id="-gneE3" from="gneJ0" to="gneJ3" priority="-1">
-        <lane id="-gneE3_0" index="0" speed="13.89" length="193.60" shape="-1.60,96.80 -1.60,-96.80"/>
+        <lane id="-gneE3_0" index="0" speed="13.89" length="80.46" shape="1.93,44.41 1.88,-36.04"/>
     </edge>
-    <edge id="gneE0" from="gneJ0" to="gneJ1" priority="-1" shape="0.00,100.00 100.00,100.00 1000.00,100.00">
-        <lane id="gneE0_0" index="0" speed="13.89" length="993.60" shape="3.20,98.40 100.00,98.40 996.80,98.40"/>
+    <edge id="gneE0" from="gneJ0" to="gneJ1" priority="-1" shape="3.53,45.31 22.17,75.84 47.69,93.99 72.76,99.28 96.41,100.71 906.18,100.19 950.19,87.68 977.61,72.57 1001.11,41.12">
+        <lane id="gneE0_0" index="0" speed="13.89" length="1037.37" shape="5.36,45.24 23.36,74.73 48.35,92.49 72.97,97.69 96.46,99.11 905.96,98.59 949.58,86.19 976.54,71.34 999.19,41.02"/>
     </edge>
     <edge id="gneE1" from="gneJ1" to="gneJ2" priority="-1">
-        <lane id="gneE1_0" index="0" speed="13.89" length="193.60" shape="998.40,96.80 998.40,-96.80"/>
+        <lane id="gneE1_0" index="0" speed="13.89" length="78.97" shape="999.51,40.06 999.51,-38.92"/>
     </edge>
-    <edge id="gneE2" from="gneJ2" to="gneJ3" priority="-1">
-        <lane id="gneE2_0" index="0" speed="13.89" length="993.60" shape="996.80,-98.40 3.20,-98.40"/>
+    <edge id="gneE2" from="gneJ2" to="gneJ3" priority="-1" shape="1001.11,-39.81 978.87,-76.62 950.80,-90.85 900.00,-100.00 87.32,-100.00 63.30,-92.27 43.76,-82.51 21.55,-64.97 3.48,-36.99">
+        <lane id="gneE2_0" index="0" speed="13.89" length="1042.36" shape="999.28,-39.75 977.74,-75.40 950.29,-89.32 899.86,-98.40 87.57,-98.40 63.91,-90.78 44.62,-81.15 22.75,-63.88 5.33,-36.90"/>
     </edge>
     <edge id="gneE3" from="gneJ3" to="gneJ0" priority="-1">
-        <lane id="gneE3_0" index="0" speed="13.89" length="193.60" shape="1.60,-96.80 1.60,96.80"/>
+        <lane id="gneE3_0" index="0" speed="13.89" length="80.46" shape="5.08,-36.05 5.13,44.41"/>
     </edge>
 
-    <junction id="gneJ0" type="priority" x="0.00" y="100.00" incLanes="-gneE0_0 gneE3_0" intLanes=":gneJ0_0_0 :gneJ0_1_0" shape="3.20,103.20 3.20,96.80 -3.20,96.80 -2.49,100.36 -1.60,101.60 -0.36,102.49 1.24,103.02">
+    <junction id="gneJ0" type="priority" x="3.53" y="45.31" incLanes="-gneE0_0 gneE3_0" intLanes=":gneJ0_0_0 :gneJ0_1_0" shape="1.27,47.74 6.73,44.41 0.33,44.41 0.37,45.72 0.46,46.17 0.62,46.61 0.89,47.10">
         <request index="0" response="00" foes="00" cont="0"/>
         <request index="1" response="00" foes="00" cont="0"/>
     </junction>
-    <junction id="gneJ1" type="priority" x="1000.00" y="100.00" incLanes="-gneE1_0 gneE0_0" intLanes=":gneJ1_0_0 :gneJ1_1_0" shape="1003.20,96.80 996.80,96.80 996.80,103.20 1000.36,102.49 1001.60,101.60 1002.49,100.36 1003.02,98.76">
+    <junction id="gneJ1" type="priority" x="1001.11" y="41.12" incLanes="-gneE1_0 gneE0_0" intLanes=":gneJ1_0_0 :gneJ1_1_0" shape="1004.31,40.06 997.91,40.06 1003.03,43.89 1003.90,42.63 1004.13,42.12 1004.25,41.59 1004.30,40.93">
         <request index="0" response="00" foes="00" cont="0"/>
         <request index="1" response="00" foes="00" cont="0"/>
     </junction>
-    <junction id="gneJ2" type="priority" x="1000.00" y="-100.00" incLanes="gneE1_0 -gneE2_0" intLanes=":gneJ2_0_0 :gneJ2_1_0" shape="996.80,-96.80 1003.20,-96.80 1002.49,-100.36 1001.60,-101.60 1000.36,-102.49 998.76,-103.02 996.80,-103.20">
+    <junction id="gneJ2" type="priority" x="1001.11" y="-39.81" incLanes="gneE1_0 -gneE2_0" intLanes=":gneJ2_0_0 :gneJ2_1_0" shape="997.91,-38.92 1004.31,-38.92 1004.27,-40.21 1004.18,-40.67 1004.02,-41.10 1003.76,-41.59 1003.38,-42.23">
         <request index="0" response="00" foes="00" cont="0"/>
         <request index="1" response="00" foes="00" cont="0"/>
     </junction>
-    <junction id="gneJ3" type="priority" x="0.00" y="-100.00" incLanes="-gneE3_0 gneE2_0" intLanes=":gneJ3_0_0 :gneJ3_1_0" shape="-3.20,-96.80 3.20,-96.80 3.20,-103.20 -0.36,-102.49 -1.60,-101.60 -2.49,-100.36 -3.02,-98.76">
+    <junction id="gneJ3" type="priority" x="3.48" y="-36.99" incLanes="-gneE3_0 gneE2_0" intLanes=":gneJ3_0_0 :gneJ3_1_0" shape="0.28,-36.04 6.68,-36.05 1.26,-39.46 0.58,-38.30 0.41,-37.86 0.32,-37.39 0.29,-36.81">
         <request index="0" response="00" foes="00" cont="0"/>
         <request index="1" response="00" foes="00" cont="0"/>
     </junction>
 
-    <connection from="-gneE0" to="-gneE3" fromLane="0" toLane="0" via=":gneJ0_0_0" dir="l" state="M"/>
-    <connection from="-gneE1" to="-gneE0" fromLane="0" toLane="0" via=":gneJ1_0_0" dir="l" state="M"/>
-    <connection from="-gneE2" to="-gneE1" fromLane="0" toLane="0" via=":gneJ2_1_0" dir="l" state="M"/>
-    <connection from="-gneE3" to="-gneE2" fromLane="0" toLane="0" via=":gneJ3_0_0" dir="l" state="M"/>
-    <connection from="gneE0" to="gneE1" fromLane="0" toLane="0" via=":gneJ1_1_0" dir="r" state="M"/>
-    <connection from="gneE1" to="gneE2" fromLane="0" toLane="0" via=":gneJ2_0_0" dir="r" state="M"/>
-    <connection from="gneE2" to="gneE3" fromLane="0" toLane="0" via=":gneJ3_1_0" dir="r" state="M"/>
-    <connection from="gneE3" to="gneE0" fromLane="0" toLane="0" via=":gneJ0_1_0" dir="r" state="M"/>
+    <connection from="-gneE0" to="-gneE3" fromLane="0" toLane="0" via=":gneJ0_0_0" dir="s" state="M"/>
+    <connection from="-gneE1" to="-gneE0" fromLane="0" toLane="0" via=":gneJ1_0_0" dir="s" state="M"/>
+    <connection from="-gneE2" to="-gneE1" fromLane="0" toLane="0" via=":gneJ2_1_0" dir="s" state="M"/>
+    <connection from="-gneE3" to="-gneE2" fromLane="0" toLane="0" via=":gneJ3_0_0" dir="s" state="M"/>
+    <connection from="gneE0" to="gneE1" fromLane="0" toLane="0" via=":gneJ1_1_0" dir="s" state="M"/>
+    <connection from="gneE1" to="gneE2" fromLane="0" toLane="0" via=":gneJ2_0_0" dir="s" state="M"/>
+    <connection from="gneE2" to="gneE3" fromLane="0" toLane="0" via=":gneJ3_1_0" dir="s" state="M"/>
+    <connection from="gneE3" to="gneE0" fromLane="0" toLane="0" via=":gneJ0_1_0" dir="s" state="M"/>
 
-    <connection from=":gneJ0_0" to="-gneE3" fromLane="0" toLane="0" dir="l" state="M"/>
-    <connection from=":gneJ0_1" to="gneE0" fromLane="0" toLane="0" dir="r" state="M"/>
-    <connection from=":gneJ1_0" to="-gneE0" fromLane="0" toLane="0" dir="l" state="M"/>
-    <connection from=":gneJ1_1" to="gneE1" fromLane="0" toLane="0" dir="r" state="M"/>
-    <connection from=":gneJ2_0" to="gneE2" fromLane="0" toLane="0" dir="r" state="M"/>
-    <connection from=":gneJ2_1" to="-gneE1" fromLane="0" toLane="0" dir="l" state="M"/>
-    <connection from=":gneJ3_0" to="-gneE2" fromLane="0" toLane="0" dir="l" state="M"/>
-    <connection from=":gneJ3_1" to="gneE3" fromLane="0" toLane="0" dir="r" state="M"/>
+    <connection from=":gneJ0_0" to="-gneE3" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":gneJ0_1" to="gneE0" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":gneJ1_0" to="-gneE0" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":gneJ1_1" to="gneE1" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":gneJ2_0" to="gneE2" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":gneJ2_1" to="-gneE1" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":gneJ3_0" to="-gneE2" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":gneJ3_1" to="gneE3" fromLane="0" toLane="0" dir="s" state="M"/>
 
 </net>
