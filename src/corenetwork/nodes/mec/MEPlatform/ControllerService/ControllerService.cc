@@ -472,16 +472,16 @@ void ControllerService::handleControlDirectives(cMessage *msg){
         carSpaceMean=0;carSquare=0;carSpaceCount=0;carSpeedMean=0;
 
         platoon_gap=par("platoon_gap").doubleValue()*(1+(round((tanh((filteredDelay-0.05)/0.05))*10.0)/10.0));
-        if(platoon_gap>(1.2*par("platoon_gap").doubleValue())){
+        if(platoon_gap>((1.0+par("psi_sensitivity").doubleValue())*par("platoon_gap").doubleValue())){
             runAgain=false;
-            wanted_Speed=0.9*wanted_Speed;
+            wanted_Speed=0.8*wanted_Speed;
             if(wanted_Speed<10.0){
                 wanted_Speed=10.0;
             }
         }else{
             runAgain=true;
             platoon_gap=par("platoon_gap").doubleValue();
-            wanted_Speed=(1/0.9)*wanted_Speed;
+            wanted_Speed=(1/0.8)*wanted_Speed;
             if(wanted_Speed>par("wanted_Speed").doubleValue()){
                 wanted_Speed=par("wanted_Speed").doubleValue();
             }

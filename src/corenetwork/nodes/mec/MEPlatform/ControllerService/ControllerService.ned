@@ -27,6 +27,7 @@ simple ControllerService like IMEService
 		double eta=default(1.0);//damping ratio
 		double omega = default(0.2);//controller bandwidth
 		double platoon_gap = default(5.0);
+		double psi_sensitivity = default(0.3);
 		double platoon_AltGap = default(10.0);
 		double head_Time = default(1.5);
 		int num_vehicles = default(10);
