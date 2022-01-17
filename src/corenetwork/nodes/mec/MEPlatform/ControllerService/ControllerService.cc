@@ -120,6 +120,7 @@ void ControllerService::initialize(int stage)
     LastSplit=simTime();
 
     eRTT_ = registerSignal("eRTT");
+    RawRTT_ = registerSignal("RawRTT");
     LeadAcc_ = registerSignal("LeadAcc");
     spaceForce_ = registerSignal("spaceForce");
     spaceMean_ = registerSignal("spaceMean");
@@ -235,7 +236,7 @@ void ControllerService::handleIncomingReport(cMessage *msg){
 }
 void ControllerService::handleControlDirectives(cMessage *msg){
     if(cPackQ.empty()) return;//in case there's no new vehicle report since last update don't bother
-
+    emit(RawRTT_,AvgDelays);
     LastDelays.push_back(AvgDelays);
     packetsReceived=0;
 
@@ -324,11 +325,12 @@ void ControllerService::handleControlDirectives(cMessage *msg){
 
                 if(currentCarID==1){
                     acc_ahead = MapaccHistVal[currentCarID-1]; // Platoon leader, use actual acceleration
+                    /*
                     if(carSpace<0 || carSpace> 10*par("platoon_gap").doubleValue()){
                         carSpace=10*par("platoon_gap").doubleValue();
                         runAgain=true;
                         wanted_Speed=par("wanted_Speed").doubleValue();
-                    }
+                    }*/
                 }else{
                     acc_ahead = MapaccParams[currentCarID-1]; // Use controller assigned acceleration
                 }
@@ -474,14 +476,14 @@ void ControllerService::handleControlDirectives(cMessage *msg){
         platoon_gap=par("platoon_gap").doubleValue()*(1+(round((tanh((filteredDelay-0.05)/0.05))*10.0)/10.0));
         if(platoon_gap>((1.0+par("psi_sensitivity").doubleValue())*par("platoon_gap").doubleValue())){
             runAgain=false;
-            wanted_Speed=0.8*wanted_Speed;
+            wanted_Speed=0.9*wanted_Speed;
             if(wanted_Speed<10.0){
                 wanted_Speed=10.0;
             }
         }else{
             runAgain=true;
             platoon_gap=par("platoon_gap").doubleValue();
-            wanted_Speed=(1/0.8)*wanted_Speed;
+            wanted_Speed=(1/0.9)*wanted_Speed;
             if(wanted_Speed>par("wanted_Speed").doubleValue()){
                 wanted_Speed=par("wanted_Speed").doubleValue();
             }

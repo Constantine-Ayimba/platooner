@@ -41,7 +41,9 @@ simple ControllerService like IMEService
         @signal[LeadSpeed];
         @statistic[LeadSpeed](title="Speed of leader"; unit="mps"; source="LeadSpeed"; record=timeavg,mean,vector,sum);
         @signal[eRTT];
-        @statistic[eRTT](title="Empirical Round Trip Time"; unit="s"; source="eRTT"; record=timeavg,mean,vector,sum);
+        @statistic[eRTT](title="Filtered Empirical Round Trip Time"; unit="s"; source="eRTT"; record=timeavg,mean,vector,sum);
+        @signal[RawRTT];
+        @statistic[RawRTT](title="Empirical Round Trip Time"; unit="s"; source="RawRTT"; record=timeavg,mean,vector,sum);
         
         @signal[spaceForce];
         @statistic[spaceForce](title="Normalised spacing between cars"; unit="m"; source="spaceForce"; record=timeavg,mean,vector,sum);

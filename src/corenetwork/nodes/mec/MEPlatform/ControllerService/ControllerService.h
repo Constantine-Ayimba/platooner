@@ -168,6 +168,7 @@ class ControllerService : public cSimpleModule{
     simsignal_t LeadSpeed_;
     simsignal_t FFSpeed_;
     simsignal_t eRTT_;
+    simsignal_t RawRTT_;
     simsignal_t LeadAcc_;
     simsignal_t spaceForce_;
     simsignal_t spaceMean_;
